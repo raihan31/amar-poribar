@@ -98,7 +98,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-NOTIF-04 | M1 | done | 1a5934b78 | 2026-11-11 |  |
 | T-NOTIF-05 | M1 | done | 0f343e09c | 2026-11-11 |  |
 | T-NOTIF-06 | M1 | done | f8a0baf20 | 2026-11-11 |  |
-| T-NOTIF-07 | M3 | todo |  |  |  |
+| T-NOTIF-07 | M3 | done | cb94da7 | 2026-12-04 | invites: existing-account path only (families sends SMS) |
 | T-NOTIF-08 | M3 | todo |  |  |  |
 | T-COMM-01 | M3 | done | 60a727d | 2026-12-04 |  |
 | T-COMM-02 | M3 | todo |  |  |  |
