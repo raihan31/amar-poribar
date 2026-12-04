@@ -1,9 +1,39 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { NotImplemented } from "../notifications/index.js";
+import { createAuthz } from "./app/authz.js";
+import { registerWsHandlers } from "./app/ws-handlers.js";
+import { commsRoutes } from "./http/routes.js";
 export * from "./events.js";
+
+/** A system card posted into a family conversation (budget alert, member joined, …). */
+export interface SystemCard {
+  card: string;
+  text?: string;
+  meta?: Record<string, unknown>;
+}
+
+/** Numbers only, for staff screens (DEC-18). */
+export interface CommsCounts {
+  conversations: number;
+  messagesLast30d: number;
+  voiceNotesLast30d: number;
+  callsLast30d: number;
+  mediaBytes: number;
+}
 
 /** Public surface of the comms module. Other modules may import only this file (SRS R1). */
 export interface CommsFacade {
   readonly name: "comms";
+  /** Posts a `kind='system'` message into the family's group (or a direct) conversation. Stub until T-COMM-07. */
+  publishSystemMessage(familyId: string, conversationKind: "group" | "direct", card: SystemCard): Promise<void>;
+  /** True while the user rings or is joined in an unfinished call (busy detection). Stub until T-COMM-16. */
+  hasLiveCall(userId: string): Promise<boolean>;
+  /** The user's own messages and nudges for a data export. Stub until T-COMM-20. */
+  exportUserData(userId: string): Promise<unknown>;
+  /** Erases the user's comms data. Stub until T-COMM-20. */
+  eraseUser(userId: string): Promise<void>;
+  /** @staff-safe Counts only, never message content. Stub until T-COMM-20. */
+  getCommsCounts(familyId: string): Promise<CommsCounts>;
 }
 
 declare module "../../platform/module.js" {
@@ -12,10 +42,25 @@ declare module "../../platform/module.js" {
   }
 }
 
+const notYet = (what: string) => () => Promise.reject(new NotImplemented(`comms.${what}`));
+
 export const commsModule: ModuleDefinition<CommsFacade> = {
   name: "comms",
   dependsOn: ["families", "identity", "notifications"],
-  register() {
-    return { name: "comms" };
+  register(app, ctx) {
+    const families = ctx.facades.families;
+    if (!families) throw new Error("comms: families must be registered first");
+    const authz = createAuthz({ db: ctx.db, families });
+    // No hub without a database connection (unit tests, OpenAPI build) or on a worker.
+    if (ctx.realtime) registerWsHandlers({ db: ctx.db, hub: ctx.realtime, authz });
+    commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
+    return {
+      name: "comms",
+      publishSystemMessage: notYet("publishSystemMessage"),
+      hasLiveCall: notYet("hasLiveCall"),
+      exportUserData: notYet("exportUserData"),
+      eraseUser: notYet("eraseUser"),
+      getCommsCounts: notYet("getCommsCounts"),
+    };
   },
 };
