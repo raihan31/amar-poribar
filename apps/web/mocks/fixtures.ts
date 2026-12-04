@@ -36,6 +36,17 @@ const CATEGORIES: Array<[string, string, string]> = [
   ["rent", "বাড়িভাড়া", "Rent"],
 ];
 
+/** Buzz phrase catalogue as seeded by T-COMM-08 (`GET /v1/nudge-phrases`). */
+export const NUDGE_PHRASES: Array<{ id: string; textBn: string; textEn: string }> = [
+  { id: "come_eat", textBn: "খেতে আসুন", textEn: "Come and eat" },
+  { id: "call_me", textBn: "ফোন করুন", textEn: "Please call" },
+  { id: "come_home", textBn: "বাড়ি আসুন", textEn: "Come home" },
+  { id: "log_expense", textBn: "খরচ লিখুন", textEn: "Log your spending" },
+  { id: "take_medicine", textBn: "ওষুধ খান", textEn: "Take your medicine" },
+  { id: "just_calling", textBn: "শুধু ডাকছি", textEn: "Just thinking of you" },
+  { id: "budget_over", textBn: "বাজেট শেষ", textEn: "Budget is over" },
+];
+
 /** The design's demo family "রহিম পরিবার": 5 members, 120 transactions, budgets, accounts, categories. */
 export function demoFamily(): DemoFamily {
   const family: Family = { id: fid("f", 1), name: "রহিম পরিবার", role: "owner" };

@@ -52,10 +52,13 @@ export type CallFrame = z.infer<typeof callFrame>;
 export const serverFrameSchema = z.discriminatedUnion("t", [
   loose("nudge", {
     nudgeId: z.string(),
-    from: z.string(),
+    // SRS §5.4 names `from`; T-COMM-09 sends `{ id, name }`, so accept a bare user id too.
+    from: z.union([z.string(), z.looseObject({ id: z.string(), name: z.string().nullable().optional() })]),
     phraseId: z.string(),
     phrase: z.string(),
     intensity: z.enum(["soft", "medium", "strong"]),
+    /** Recipient's quiet hours are on (FR-NUDGE-06): no vibration, no speech. */
+    quiet: z.boolean().optional(),
   }),
   loose("nudge.state", {
     nudgeId: z.string(),
