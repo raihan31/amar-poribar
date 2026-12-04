@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/redirects.dart';
 import '../../../core/l10n/l10n_x.dart';
 import '../../../core/money/money_format.dart';
+import '../../../core/permissions/permission_gate.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../data/sync/nearby_transport.dart';
 import '../../../data/sync/p2p_transport.dart';
@@ -102,6 +103,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final family = ref.read(activeFamilyProvider);
     if (family == null) {
       setState(() => _status = context.l10n.sync_nearby_needLogin);
+      return;
+    }
+    final allowed = await ref
+        .read(permissionGateProvider)
+        .ensure(PermissionKind.nearby, context);
+    if (!mounted) return;
+    if (!allowed.isGranted) {
+      setState(() => _status = context.l10n.sync_nearby_failed);
       return;
     }
     final engine = PeerSyncEngine(

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:nearby_connections/nearby_connections.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import 'p2p_transport.dart';
 
@@ -29,20 +28,6 @@ class NearbyTransport implements P2pTransport {
   @override
   int get maxMessageBytes => 30000;
 
-  /// Runtime permissions Nearby needs (Android 12+ Bluetooth and Android 13+ Wi-Fi devices, plus location on older).
-  static Future<bool> ensurePermissions() async {
-    final results = await [
-      Permission.location,
-      Permission.bluetoothScan,
-      Permission.bluetoothAdvertise,
-      Permission.bluetoothConnect,
-      Permission.nearbyWifiDevices,
-    ].request();
-    // Permissions that don't exist on the running Android version report as granted or restricted.
-    return results.values
-        .every((s) => s.isGranted || s.isLimited || s.isRestricted);
-  }
-
   @override
   Future<void> start(
     String deviceName,
@@ -50,9 +35,7 @@ class NearbyTransport implements P2pTransport {
   ) async {
     _name = deviceName;
     _approve = approve;
-    if (!await ensurePermissions()) {
-      throw StateError('Nearby permissions were not granted');
-    }
+    // Runtime permissions are asked by the caller through PermissionGate (PermissionKind.nearby).
     await _nearby.startAdvertising(
       deviceName,
       _strategy,
