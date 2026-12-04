@@ -225,7 +225,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-69 | M6 | todo |  |  |  |
 | T-MOB-70 | M6 | todo |  |  |  |
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
-| T-MOB-72 | M3 | todo |  |  |  |
+| T-MOB-72 | M3 | done | 8400010 | 2026-12-04 | Android build not verifiable locally (no SDK); CI |
 | T-MOB-73 | M4 | todo |  |  |  |
 | T-MOB-74 | M3 | todo |  |  |  |
 | T-MOB-75 | M0 | done | 1210cafa0 | 2026-11-10 |  |
