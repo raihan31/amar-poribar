@@ -189,7 +189,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-33 | M2 | done | 55bef7645 | 2026-11-13 |  |
 | T-MOB-34 | M2 | done | 0bfa437 | 2026-11-11 |  |
 | T-MOB-35 | M2 | done | 00354fb | 2026-11-13 |  |
-| T-MOB-36 | M3 | todo |  |  |  |
+| T-MOB-36 | M3 | done | 198d13b | 2026-12-04 | lifecycle provider not yet watched in app.dart |
 | T-MOB-37 | M3 | todo |  |  |  |
 | T-MOB-38 | M3 | todo |  |  |  |
 | T-MOB-39 | M3 | todo |  |  |  |
