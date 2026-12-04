@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from "msw";
-import { demoFamily } from "./fixtures";
+import { demoFamily, fid } from "./fixtures";
 
 // server.ts binds itself here (avoids a circular import between handlers and server).
 let target: { use: (...h: HttpHandler[]) => void } | null = null;
@@ -12,6 +12,33 @@ const demo = demoFamily();
 const deletedTxns = new Map<string, number>();
 const rules = new Map<string, { id: string; pattern: string; categoryId: string }>();
 const F = `*/v1/families/:familyId`;
+/** F3 demo inbox, newest first (mock mode). */
+const inbox = [
+  [
+    "budget_threshold",
+    "বাজেট ৮০% শেষ",
+    "বাজারের বাজেটের ৮০% খরচ হয়ে গেছে।",
+    "বাজারের বাজেটের আশি শতাংশ খরচ হয়ে গেছে।",
+  ],
+  [
+    "daily_reminder",
+    "আজকের খরচ লিখেছেন?",
+    "দিন শেষ হয়ে এল। আজকের খরচ লিখে রাখুন।",
+    "দিন শেষ হয়ে এল। আজকের খরচ লিখে রাখুন।",
+  ],
+  ["bill_due", "বিল দেওয়ার সময়", "বাসা ভাড়া ২ দিন পর। ৳ ১২,০০০।", "বাসা ভাড়া দুই দিন পর। বারো হাজার টাকা।"],
+].map(([kind, title, body, speechText], i) => ({
+  id: fid("n", i + 1),
+  kind,
+  title,
+  body,
+  speechText,
+  data: {},
+  familyId: demo.family.id,
+  readAt: null,
+  seq: 3 - i,
+  createdAt: new Date(Date.UTC(2026, 0, 28 - i, 15, 0, 0)).toISOString(),
+}));
 
 /** One handler per route a screen uses; all answer from the deterministic demo family. */
 export const handlers: HttpHandler[] = [
@@ -138,6 +165,9 @@ export const handlers: HttpHandler[] = [
     HttpResponse.json(demo.members.map((m, i) => ({ userId: m.userId, online: i % 2 === 0, lastSeenAt: null }))),
   ),
   http.get(`${F}/activity`, () => HttpResponse.json([])),
+  http.get("*/v1/inbox", () => HttpResponse.json({ items: inbox, nextCursor: null, unread: inbox.length })),
+  http.post("*/v1/inbox/read", () => HttpResponse.json({ updated: 0 })),
+  http.delete("*/v1/inbox/:itemId", () => new HttpResponse(null, { status: 204 })),
   http.get(`${F}/ai/summary`, ({ request }) => {
     const month = new URL(request.url).searchParams.get("month") ?? "2026-01";
     return HttpResponse.json({

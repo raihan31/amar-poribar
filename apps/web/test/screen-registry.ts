@@ -18,6 +18,7 @@ export const implementedScreens: Record<string, string> = {
   AddExpense: "app/(app)/add/page.tsx",
   Profile: "app/(app)/profile/page.tsx",
   FamilySwitch: "app/(app)/switch-family/page.tsx",
+  Notifications: "app/(app)/notifications/page.tsx",
 };
 
 /** Design screens the web app does not implement (mobile only). */

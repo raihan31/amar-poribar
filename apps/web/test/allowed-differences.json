@@ -33,5 +33,10 @@
     "screen": "AddExpense",
     "string": "আটশো পঞ্চাশ টাকা",
     "reason": "Amount in words is generated from the typed amount."
+  },
+  {
+    "screen": "Notifications",
+    "string": "আজকের খরচ লিখেছেন",
+    "reason": "Inbox titles and bodies come from the server's notification templates (T-NOTIF), not the web catalogue."
   }
 ]
