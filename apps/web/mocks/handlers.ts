@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from "msw";
-import { demoFamily } from "./fixtures";
+import { NUDGE_PHRASES, demoFamily } from "./fixtures";
 
 // server.ts binds itself here (avoids a circular import between handlers and server).
 let target: { use: (...h: HttpHandler[]) => void } | null = null;
@@ -11,6 +11,8 @@ const demo = demoFamily();
 /** Mock-mode state for delete / restore (txn id -> deleted at ms) and learned merchant rules. */
 const deletedTxns = new Map<string, number>();
 const rules = new Map<string, { id: string; pattern: string; categoryId: string }>();
+/** Mock buzz rate limit: send times (ms) per recipient. */
+const nudgeLog = new Map<string, number[]>();
 const F = `*/v1/families/:familyId`;
 
 /** One handler per route a screen uses; all answer from the deterministic demo family. */
@@ -149,6 +151,55 @@ export const handlers: HttpHandler[] = [
     });
   }),
   http.post(`${F}/ai/ask`, () => HttpResponse.json({ answer: "এ মাসে বাজারে খরচ হয়েছে ৳ ১৬,৮০০।", usedAi: true })),
+  // Buzz (T-COMM-08/09/10 contract): phrase catalogue, send with the 3-per-minute limit, seen, reply.
+  http.get("*/v1/nudge-phrases", ({ request }) => {
+    const en = new URL(request.url).searchParams.get("locale") === "en";
+    return HttpResponse.json({ items: NUDGE_PHRASES.map((p) => ({ ...p, text: en ? p.textEn : p.textBn })) });
+  }),
+  http.post(`${F}/nudges`, async ({ request }) => {
+    const body = (await request.json()) as { recipientIds?: string[] };
+    const ids = body.recipientIds ?? [];
+    const now = Date.now();
+    for (const id of ids) {
+      const recent = (nudgeLog.get(id) ?? []).filter((at) => now - at < 60_000);
+      if (recent.length >= 3) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "nudge_rate_limited",
+              message: "Too many buzzes",
+              details: { recipientId: id, retryAfterSeconds: Math.ceil((60_000 - (now - recent[0]!)) / 1000) },
+            },
+          },
+          { status: 429 },
+        );
+      }
+    }
+    for (const id of ids) nudgeLog.set(id, [...(nudgeLog.get(id) ?? []).filter((at) => now - at < 60_000), now]);
+    return HttpResponse.json(
+      {
+        items: ids.map((recipientId) => ({
+          nudgeId: crypto.randomUUID(),
+          recipientId,
+          state: "sent",
+          quietNow: false,
+        })),
+      },
+      { status: 201 },
+    );
+  }),
+  http.post("*/v1/nudges/:nudgeId/seen", ({ params }) =>
+    HttpResponse.json({ id: String(params.nudgeId), state: "seen", reply: null }),
+  ),
+  http.post("*/v1/nudges/:nudgeId/reply", async ({ params, request }) => {
+    const { reply } = (await request.json()) as { reply?: string };
+    return HttpResponse.json({
+      id: String(params.nudgeId),
+      state: "replied",
+      reply: reply ?? null,
+      ...(reply === "call" ? { startCall: true } : {}),
+    });
+  }),
   // Mock-mode sign-in: code 123456 works, anything else is a wrong code (5 tries).
   http.post("*/api/auth/otp/request", () => HttpResponse.json({ sent: true, devCode: "123456" })),
   http.post("*/api/auth/otp/verify", async ({ request }) => {

@@ -33,5 +33,35 @@
     "screen": "AddExpense",
     "string": "আটশো পঞ্চাশ টাকা",
     "reason": "Amount in words is generated from the typed amount."
+  },
+  {
+    "screen": "Buzz",
+    "string": "খেতে আসুন",
+    "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "string": "ফোন করুন",
+    "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "string": "বাড়ি আসুন",
+    "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "string": "খরচ লিখুন",
+    "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "string": "ওষুধ খান",
+    "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "string": "শুধু ডাকছি",
+    "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
   }
 ]
