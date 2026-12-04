@@ -5,6 +5,7 @@ import "@/styles/shell.css";
 import { AT_COOKIE, RT_COOKIE } from "@/lib/auth/cookies";
 import { FamilyProvider } from "@/components/shell/FamilyProvider";
 import { TabBar } from "@/components/shell/TabBar";
+import { RealtimeProvider } from "@/lib/realtime/RealtimeProvider";
 
 // Session guard for every signed-in screen; the middleware does the same for first loads.
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -12,10 +13,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!jar.has(AT_COOKIE) && !jar.has(RT_COOKIE)) redirect("/login");
   return (
     <FamilyProvider>
-      <div className="app-shell">
-        <div className="app-content">{children}</div>
-        <TabBar />
-      </div>
+      {/* FamilyProvider renders children only once a family is active, so the socket never opens without one. */}
+      <RealtimeProvider>
+        <div className="app-shell">
+          <div className="app-content">{children}</div>
+          <TabBar />
+        </div>
+      </RealtimeProvider>
     </FamilyProvider>
   );
 }
