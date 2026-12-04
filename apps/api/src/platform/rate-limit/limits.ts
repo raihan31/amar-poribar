@@ -11,6 +11,8 @@ export const LIMITS = {
   messagesPerMinute: { limit: 60, windowSeconds: 60 },
   uploadsPerDay: { limit: 40, windowSeconds: 86400 },
   callInvitesPerHour: { limit: 10, windowSeconds: 3600 },
+  /** `POST /v1/me/export` (FR-PRIV-03). */
+  exportsPerDay: { limit: 3, windowSeconds: 86400 },
   apiPerUserPerMinute: { limit: 300, windowSeconds: 60 },
   apiPerIpPerMinute: { limit: 60, windowSeconds: 60 },
 } as const satisfies Record<string, RateRule>;

@@ -1,7 +1,25 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import type { ExportDeps } from "./app/export-job.js";
+import { registerPrivacyHooks } from "./app/privacy-hooks.js";
 import { POLICY_VERSION } from "./domain/policy.js";
+import { exportRoutes } from "./http/export-routes.js";
 import { policyRoutes } from "./http/policy-routes.js";
+import { exportCleanupJob, exportJob } from "./jobs.js";
 export * from "./events.js";
+/**
+ * Hook registry types (FR-PRIV-03/04). Modules register through `ctx.privacyHooks.registerExportHook(name, fn)`
+ * and `ctx.privacyHooks.registerEraseHook(name, fn)` in `register()`; the registry object lives in the platform
+ * layer so registering needs no import of this module (SRS §3.3: privacy depends on the others, not the reverse).
+ */
+export type {
+  EraseContext,
+  EraseHook,
+  EraseReport,
+  ExportFile,
+  ExportHook,
+  ExportSection,
+  PrivacyHooks,
+} from "./app/export-registry.js";
 
 /** The current privacy policy version; `identity.consents` records it on acceptance (FR-AUTH-10). */
 export function getCurrentPolicyVersion(): string {
@@ -23,8 +41,25 @@ declare module "../../platform/module.js" {
 export const privacyModule: ModuleDefinition<PrivacyFacade> = {
   name: "privacy",
   dependsOn: ["identity", "families", "ledger", "comms"],
-  register(app) {
+  register(app, ctx) {
     policyRoutes(app);
+    // The policy endpoint is public and needs no services (unit tests register the module with an empty ctx).
+    if (ctx.privacyHooks) {
+      const deps: ExportDeps = {
+        db: ctx.db,
+        bus: ctx.bus,
+        jobs: ctx.jobs,
+        storage: ctx.storage,
+        limiter: ctx.limiter,
+        hooks: ctx.privacyHooks,
+        clock: ctx.clock,
+        logger: ctx.logger,
+      };
+      registerPrivacyHooks(ctx.privacyHooks, deps);
+      exportRoutes(app, deps);
+      ctx.jobs.register(exportJob(deps));
+      ctx.jobs.register(exportCleanupJob(deps));
+    }
     return { name: "privacy", getCurrentPolicyVersion };
   },
 };
