@@ -4,6 +4,13 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Device speech recogniser (FR-VOICE-01). No audio is uploaded by the app. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Voice notes and family calls (T-MOB-72): camera for video, audio routing for speaker/earpiece.
+         No FOREGROUND_SERVICE in P2: a call ends if the app is killed. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- Phones without a camera or microphone can still install the app (text-only / audio-only fallbacks). -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- Nearby Connections (device-to-device sync with no internet) -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
@@ -29,6 +36,7 @@
         android:label="amar_poribar"
         android:name="${applicationName}"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

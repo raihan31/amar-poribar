@@ -1,42 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-import '../../../core/l10n/l10n_x.dart';
+import '../../../core/permissions/permission_gate.dart';
 import '../../../data/database/local_store.dart';
-import '../../../ui/permission_explainer.dart';
 
 const pushAskedKey = 'push_permission_asked';
 
-/// Asks for `POST_NOTIFICATIONS` (Android 13+) once, the first time after login, behind the
-/// explainer sheet (T-MOB-72 board). Returns true when the permission is granted.
-/// [request] is injectable for tests.
+/// Asks for `POST_NOTIFICATIONS` (Android 13+) once, the first time after login, through the
+/// [PermissionGate] explainer (T-MOB-72). Returns true when the permission is granted. When it is
+/// not, the app keeps the in-app inbox and foreground polling (FR-NOTIF-08).
 Future<bool> askPushPermissionOnce(
   BuildContext context,
   LocalStore store, {
-  Future<bool> Function()? request,
+  PermissionGate? gate,
 }) async {
   if (await store.getMeta(pushAskedKey) != null) return false;
   if (!context.mounted) return false;
-  final l10n = context.l10n;
-  var allowed = false;
-  await PermissionExplainer.show<void>(
-    context,
-    PermissionExplainer(
-      icon: Icons.notifications_active,
-      title: l10n.push_permission_title,
-      body: l10n.push_permission_body,
-      allowLabel: l10n.push_permission_allow,
-      onAllow: () {
-        allowed = true;
-        Navigator.of(context).pop();
-      },
-      onLater: () => Navigator.of(context).pop(),
-    ),
-  );
+  final result = await (gate ?? PermissionGate())
+      .ensure(PermissionKind.notifications, context);
   await store.setMeta(pushAskedKey, '1');
-  if (!allowed) return false;
-  return (request ?? _systemRequest)();
+  return result.isGranted;
 }
-
-Future<bool> _systemRequest() async =>
-    (await Permission.notification.request()).isGranted;
