@@ -44,7 +44,7 @@ export async function onInviteCreated(deps: InviteDeliveryDeps, event: DomainEve
         kind: "invite",
         title: "পরিবারে আমন্ত্রণ",
         body: `${inviterName} আপনাকে ${familyName} পরিবারে ডাকছেন`,
-        data: { token: p.token },
+        data: { token: p.token, inviteId: p.inviteId, familyId: p.familyId, role: p.role },
         params: { inviter: inviterName, family: familyName },
       });
     } else {
