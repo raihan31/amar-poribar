@@ -1,5 +1,6 @@
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
+import 'package:amar_poribar/data/realtime/realtime_providers.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
@@ -13,6 +14,7 @@ import 'package:amar_poribar/presentation/providers/auth_provider.dart';
 import 'package:amar_poribar/presentation/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'fake_realtime_server.dart';
 import 'fake_voice_service.dart';
 
 /// A clock tests can move by hand.
@@ -49,5 +51,9 @@ List<Override> defaultFakes({
       budgetRepositoryProvider.overrideWithValue(FakeBudgetRepository()),
       // Budgets: the app-wide spoken-alert listener opens a database stream; tests start it by hand.
       spokenAlertWiringProvider.overrideWith((ref) {}),
+      // Realtime (T-MOB-36): never a real socket in widget tests. To drive events, pass
+      // `realtimeFakes(server)` in the test's overrides.
+      realtimeConnectorProvider.overrideWithValue(FakeRealtimeServer().connect),
+      connectivityChangesProvider.overrideWithValue(const Stream.empty()),
       // <feature fakes go here>
     ];

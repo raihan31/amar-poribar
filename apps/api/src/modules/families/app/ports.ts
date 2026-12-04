@@ -1,10 +1,13 @@
+import type { Role } from "@amar-poribar/shared";
+
 /** Outbound capabilities `families` needs but does not own. Wired at module registration (SRS 3.1). */
 export interface InviteNotifyArgs {
   userId: string;
   kind: "invite";
   title: string;
   body: string;
-  data: { token: string };
+  /** `inviteId` keys the notification's dedupe; `familyId` and `role` let the app show and accept it (T-NOTIF-07). */
+  data: { token: string; inviteId?: string; familyId?: string; role?: Role };
   /** Template parameters for implementations that render their own copy. */
   params: { inviter: string; family: string };
 }

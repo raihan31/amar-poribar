@@ -1,5 +1,6 @@
 import type { InboxKind } from "@amar-poribar/shared";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
+import { deliverInvite, registerNotificationHandlers, type HandlerDeps } from "./app/handlers.js";
 import { createNotifier, type Notifier, type NotifierIdentity } from "./app/notifier.js";
 import type { NotifyInput, NotifyResult, Preferences } from "./app/notify-types.js";
 import { isQuietNowFor, readPreferences } from "./app/preferences.js";
@@ -97,18 +98,19 @@ export const notificationsModule: ModuleDefinition<NotificationsFacade> = {
     });
     ctx.jobs.register(notifier.retryJob);
     notifiers.set(ctx.db, notifier);
-    // Invite delivery (T-FAM-05): families asks for an inbox item through this port, never importing us.
-    ctx.facades.families?.bindInvitePorts({
-      notify: async (a) => {
-        await notify(ctx, {
-          userIds: [a.userId],
-          kind: a.kind,
-          params: a.params,
-          data: a.data,
-          dedupeKey: `invite:${a.data.token}`,
-        });
-      },
-    });
+    const families = ctx.facades.families;
+    if (!families) throw new Error("notifications: families facade is required");
+    const handlerDeps: HandlerDeps = {
+      notify: (input) => notifier.notify(input),
+      getMemberRoles: (familyId) => families.getMemberRoles(familyId),
+      getProfile: (userId) => identity.getProfile(userId),
+      clock: ctx.clock,
+      warn: (msg, details) => ctx.logger.warn(details ?? {}, msg),
+    };
+    // Other modules' facts become notifications here; no publisher imports this module (T-NOTIF-07).
+    registerNotificationHandlers(ctx.bus, handlerDeps);
+    // Invite delivery (T-FAM-05): families asks for an inbox item and push through this port, never importing us.
+    families.bindInvitePorts({ notify: (a) => deliverInvite(handlerDeps, a) });
     return { name: "notifications", notify, getPreferences, isQuietNow };
   },
 };

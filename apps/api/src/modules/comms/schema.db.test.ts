@@ -90,7 +90,8 @@ describe("comms schema", () => {
 
   it("nudge state check", async () => {
     await t.sql`insert into comms.nudge_phrases (id, text_bn, text_en, sort)
-                values ('come_eat', 'খেতে আসুন', 'Come and eat', 1)`;
+                values ('come_eat', 'খেতে আসুন', 'Come and eat', 1)
+                on conflict do nothing`; // seeded by 0024_comms_seed_phrases (T-COMM-08)
     const insert = (id: number, state: string | undefined, extra: { intensity?: string; reply?: string } = {}) =>
       t.sql`insert into comms.nudges (id, family_id, sender_id, recipient_id, phrase_id, intensity, state, reply)
             values (${uuid(id)}, ${FAMILY}, ${USER_A}, ${USER_B}, 'come_eat', ${extra.intensity ?? "soft"},

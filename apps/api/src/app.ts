@@ -20,6 +20,7 @@ import type { ModuleContext } from "./platform/module.js";
 import { registerOpenApi } from "./platform/openapi/plugin.js";
 import { apiVersion } from "./platform/openapi/version.js";
 import { createPorts, type Ports } from "./platform/ports/index.js";
+import { createPrivacyHooks, type PrivacyHooks } from "./platform/privacy-hooks.js";
 import { DbLimiter, MemoryLimiter, type Limiter } from "./platform/rate-limit/limiter.js";
 import { rateLimitPlugin } from "./platform/rate-limit/plugin.js";
 import { PgFanout, type Fanout } from "./platform/realtime/fanout.js";
@@ -47,6 +48,8 @@ export interface AppDeps {
   clock?: () => Date;
   /** Drain the outbox continuously (ROLE=worker|all in the server). Needs `sql`. */
   outboxLoop?: boolean;
+  /** Pre-filled privacy hook registry (tests add stub hooks); the app creates an empty one when absent. */
+  privacyHooks?: PrivacyHooks;
   /** Share an event bus the caller can drain (tests); the app creates its own when absent. */
   bus?: EventBus;
 }
@@ -130,6 +133,7 @@ export async function buildApp({ config, db, deps = {} }: BuildAppOptions) {
     limiter,
     realtime: undefined,
     ports,
+    privacyHooks: deps.privacyHooks ?? createPrivacyHooks(),
     clock: deps.clock ?? (() => new Date()),
     facades: {},
   };

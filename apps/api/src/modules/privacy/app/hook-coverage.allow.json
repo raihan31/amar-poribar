@@ -1,0 +1,14 @@
+{
+  "$comment": "Read by hook-coverage.test.ts. noPersonalData: owners of tables that hold no user-linked rows (checked: they must have no user_id/created_by/sender_id/owner_id column). pendingHooks: modules whose export and erase hooks are built in their own tasks (see T-PRIV-04); remove the entry in the task that adds the hooks (the test fails while an entry is stale).",
+  "noPersonalData": {
+    "platform": "outbox, jobs, flags, rate-limit buckets, health samples and realtime cursors hold ids and counters only"
+  },
+  "pendingHooks": {
+    "identity": "T-ID hooks (T-PRIV-04 table: identity)",
+    "families": "T-FAM hooks (T-PRIV-04 table: families)",
+    "ledger": "T-LED hooks (T-PRIV-04 table: ledger)",
+    "notifications": "T-NOTIF hooks (T-PRIV-04 table: notifications)",
+    "recurring": "T-REC hooks (T-PRIV-04 table: recurring)",
+    "comms": "T-COMM-20 privacy hooks (T-PRIV-04 table: comms)"
+  }
+}

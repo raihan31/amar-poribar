@@ -98,7 +98,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-NOTIF-04 | M1 | done | 1a5934b78 | 2026-11-11 |  |
 | T-NOTIF-05 | M1 | done | 0f343e09c | 2026-11-11 |  |
 | T-NOTIF-06 | M1 | done | f8a0baf20 | 2026-11-11 |  |
-| T-NOTIF-07 | M3 | todo |  |  |  |
+| T-NOTIF-07 | M3 | done | cb94da7 | 2026-12-04 | invites: existing-account path only (families sends SMS) |
 | T-NOTIF-08 | M3 | todo |  |  |  |
 | T-COMM-01 | M3 | done | 60a727d | 2026-12-04 |  |
 | T-COMM-02 | M3 | todo |  |  |  |
@@ -135,7 +135,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-BILL-07 | M8 | todo |  |  |  |
 | T-BILL-08 | M8 | todo |  |  |  |
 | T-PRIV-01 | M1 | done | 60cca5053 | 2026-11-11 |  |
-| T-PRIV-02 | M5 | todo |  |  |  |
+| T-PRIV-02 | M5 | done | f0c5434 | 2026-12-04 | registry in platform layer (ctx.privacyHooks); URL 300s cap |
 | T-PRIV-03 | M5 | todo |  |  |  |
 | T-PRIV-04 | M5 | todo |  |  |  |
 | T-PRIV-05 | M5 | todo |  |  |  |
@@ -189,7 +189,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-33 | M2 | done | 55bef7645 | 2026-11-13 |  |
 | T-MOB-34 | M2 | done | 0bfa437 | 2026-11-11 |  |
 | T-MOB-35 | M2 | done | 00354fb | 2026-11-13 |  |
-| T-MOB-36 | M3 | todo |  |  |  |
+| T-MOB-36 | M3 | done | 198d13b | 2026-12-04 | lifecycle provider not yet watched in app.dart |
 | T-MOB-37 | M3 | todo |  |  |  |
 | T-MOB-38 | M3 | todo |  |  |  |
 | T-MOB-39 | M3 | todo |  |  |  |
@@ -225,7 +225,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-69 | M6 | todo |  |  |  |
 | T-MOB-70 | M6 | todo |  |  |  |
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
-| T-MOB-72 | M3 | todo |  |  |  |
+| T-MOB-72 | M3 | done | 8400010 | 2026-12-04 | Android build not verifiable locally (no SDK); CI |
 | T-MOB-73 | M4 | todo |  |  |  |
 | T-MOB-74 | M3 | todo |  |  |  |
 | T-MOB-75 | M0 | done | 1210cafa0 | 2026-11-10 |  |
@@ -258,11 +258,11 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-25 | M7 | todo |  |  |  |
 | T-WEB-26 | M7 | todo |  |  |  |
 | T-WEB-27 | M8 | todo |  |  |  |
-| T-WEB-28 | M3 | todo |  |  |  |
+| T-WEB-28 | M3 | done | 5d7c140 | 2026-12-04 | mark-read sends {ids}; no bell link yet |
 | T-WEB-29 | M7 | todo |  |  |  |
 | T-WEB-30 | M5 | todo |  |  |  |
-| T-WEB-31 | M3 | todo |  |  |  |
-| T-WEB-32 | M3 | todo |  |  |  |
+| T-WEB-31 | M3 | done | 7b306f3 | 2026-12-04 | frames carry objects under message/item |
+| T-WEB-32 | M3 | done | 3c9568b | 2026-12-04 | nudge frame from accepts {id,name} |
 | T-WEB-33 | M3 | todo |  |  |  |
 | T-WEB-34 | M3 | todo |  |  |  |
 | T-WEB-35 | M6 | todo |  |  |  |

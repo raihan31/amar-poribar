@@ -4,6 +4,7 @@ import 'package:amar_poribar/data/database/local_store.dart';
 import 'package:amar_poribar/domain/models/api/me.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
 import 'package:amar_poribar/features/family/state/active_family.dart';
+import 'package:amar_poribar/features/family/state/budgets_provider.dart';
 import 'package:amar_poribar/features/family/state/family_providers.dart';
 import 'package:amar_poribar/features/home/data/home_repository.dart';
 import 'package:amar_poribar/features/home/state/home_providers.dart';
@@ -80,7 +81,7 @@ void main() {
   test('the top budget is the highest level, then the fullest', () async {
     Map<String, dynamic> b(String id, String level, int spent) => {
           'id': id,
-          'month': '2026-11',
+          'month': currentBudgetMonth(),
           'limitPaisa': 1000000,
           'spentPaisa': spent,
           'level': level,
