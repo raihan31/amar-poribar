@@ -4,11 +4,12 @@ import type { EventBus } from "./events/bus.js";
 import type { Flags } from "./flags/flags.js";
 import type { Jobs } from "./jobs/jobs.js";
 import type { Ports } from "./ports/index.js";
+import type { PrivacyHooks } from "./privacy-hooks.js";
 import type { Limiter } from "./rate-limit/limiter.js";
 import type { Hub } from "./realtime/hub.js";
 import type { ObjectStorage } from "./storage/storage.js";
 
-export type { EventBus, Flags, Hub, Jobs, Limiter, ObjectStorage, Ports };
+export type { EventBus, Flags, Hub, Jobs, Limiter, ObjectStorage, Ports, PrivacyHooks };
 
 /**
  * Configuration visible to modules: the parsed `Config` plus the AI client. Modules read only the keys they
@@ -33,6 +34,8 @@ export interface ModuleContext {
   realtime: Hub | undefined;
   /** SMS, push and payment adapters (fakes unless configured). */
   ports: Ports;
+  /** Export and erase hooks every module with personal data registers (FR-PRIV-03/04); read by `privacy`. */
+  privacyHooks: PrivacyHooks;
   clock: () => Date;
   facades: Partial<Facades>;
 }

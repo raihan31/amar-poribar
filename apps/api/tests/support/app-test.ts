@@ -4,6 +4,8 @@ import { buildApp } from "../../src/app.js";
 import type { AiClient } from "../../src/modules/ai/index.js";
 import type { Db, Sql } from "../../src/platform/db.js";
 import { createJobs } from "../../src/platform/jobs/jobs.js";
+import type { PrivacyHooks } from "../../src/platform/privacy-hooks.js";
+import type { ObjectStorage } from "../../src/platform/storage/storage.js";
 import { LocalFanout } from "../../src/platform/realtime/fanout.js";
 import { testConfig } from "./config.js";
 import { MemoryPush } from "../../src/platform/ports/fakes/memory-push.js";
@@ -53,6 +55,10 @@ export interface BuildTestAppOptions {
   clock?: () => Date;
   /** Stand-in for the Claude client (see `modules/ai/infra/fake-claude.ts`); absent means AI is unavailable. */
   anthropic?: AiClient;
+  /** Object storage (default: in memory); pass an S3 adapter for MinIO tests. */
+  storage?: ObjectStorage;
+  /** Privacy hook registry pre-filled with stub hooks. */
+  privacyHooks?: PrivacyHooks;
 }
 
 /** The full app wired with fakes: memory SMS/push, memory limiter, fixed clock. */
@@ -68,6 +74,7 @@ export async function buildTestApp(opts: BuildTestAppOptions) {
     clock: opts.clock ?? (() => FIXED_NOW),
   };
   const bus = new EventBus();
+  const jobs = createJobs({ inline: true });
   const app = await buildApp({
     config: testConfig(),
     db: opts.db,
@@ -75,11 +82,13 @@ export async function buildTestApp(opts: BuildTestAppOptions) {
       sql: opts.sql,
       ports: { sms: fakes.sms, push: fakes.push },
       limiter: fakes.limiter,
-      jobs: createJobs({ inline: true }),
+      jobs,
       fanout: new LocalFanout(),
       clock: fakes.clock,
       bus,
       ...(opts.anthropic ? { anthropic: opts.anthropic } : {}),
+      ...(opts.storage ? { storage: opts.storage } : {}),
+      ...(opts.privacyHooks ? { privacyHooks: opts.privacyHooks } : {}),
     },
   });
   await app.ready();
@@ -101,7 +110,7 @@ export async function buildTestApp(opts: BuildTestAppOptions) {
   /** Deliver pending outbox events to their handlers (the app has no background loop in tests). */
   const drain = () => drainOnce(opts.db, bus);
 
-  return { app, db: opts.db, fakes, drain, login, as, close: () => app.close() };
+  return { app, db: opts.db, fakes, jobs, drain, login, as, close: () => app.close() };
 }
 
 export type TestApp = Awaited<ReturnType<typeof buildTestApp>>;
