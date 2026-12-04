@@ -262,7 +262,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-29 | M7 | todo |  |  |  |
 | T-WEB-30 | M5 | todo |  |  |  |
 | T-WEB-31 | M3 | done | 7b306f3 | 2026-12-04 | frames carry objects under message/item |
-| T-WEB-32 | M3 | todo |  |  |  |
+| T-WEB-32 | M3 | done | 3c9568b | 2026-12-04 | nudge frame from accepts {id,name} |
 | T-WEB-33 | M3 | todo |  |  |  |
 | T-WEB-34 | M3 | todo |  |  |  |
 | T-WEB-35 | M6 | todo |  |  |  |
