@@ -258,7 +258,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-25 | M7 | todo |  |  |  |
 | T-WEB-26 | M7 | todo |  |  |  |
 | T-WEB-27 | M8 | todo |  |  |  |
-| T-WEB-28 | M3 | todo |  |  |  |
+| T-WEB-28 | M3 | done | 5d7c140 | 2026-12-04 | mark-read sends {ids}; no bell link yet |
 | T-WEB-29 | M7 | todo |  |  |  |
 | T-WEB-30 | M5 | todo |  |  |  |
 | T-WEB-31 | M3 | done | 7b306f3 | 2026-12-04 | frames carry objects under message/item |
