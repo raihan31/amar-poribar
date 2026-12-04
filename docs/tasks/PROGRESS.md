@@ -135,7 +135,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-BILL-07 | M8 | todo |  |  |  |
 | T-BILL-08 | M8 | todo |  |  |  |
 | T-PRIV-01 | M1 | done | 60cca5053 | 2026-11-11 |  |
-| T-PRIV-02 | M5 | todo |  |  |  |
+| T-PRIV-02 | M5 | done | f0c5434 | 2026-12-04 | registry in platform layer (ctx.privacyHooks); URL 300s cap |
 | T-PRIV-03 | M5 | todo |  |  |  |
 | T-PRIV-04 | M5 | todo |  |  |  |
 | T-PRIV-05 | M5 | todo |  |  |  |
