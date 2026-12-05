@@ -183,6 +183,13 @@
       "when": 1796462855312,
       "tag": "0025_notifications_job_state",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796466791108,
+      "tag": "0026_comms_job_state",
+      "breakpoints": true
     }
   ]
 }

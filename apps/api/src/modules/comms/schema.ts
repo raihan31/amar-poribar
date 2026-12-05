@@ -181,3 +181,9 @@ export const callParticipants = commsSchema.table(
     index("call_participants_user_state_idx").on(t.userId, t.state),
   ],
 );
+
+/** One row per finished one-off maintenance job, e.g. the conversation backfill (T-COMM-03). */
+export const jobState = commsSchema.table("job_state", {
+  name: text("name").primaryKey(),
+  doneAt: timestamp("done_at", { withTimezone: true }).notNull(),
+});
