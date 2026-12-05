@@ -169,6 +169,13 @@
       "when": 1796419860022,
       "tag": "0023_comms_init",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796423028614,
+      "tag": "0024_notifications_job_state",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { deliverInvite, registerNotificationHandlers, type HandlerDeps } from ".
 import { createNotifier, type Notifier, type NotifierIdentity } from "./app/notifier.js";
 import type { NotifyInput, NotifyResult, Preferences } from "./app/notify-types.js";
 import { isQuietNowFor, readPreferences } from "./app/preferences.js";
+import { UNBOUND_REMINDER_PORTS, type ReminderPorts } from "./app/reminders.js";
 import { inboxRoutes } from "./http/inbox-routes.js";
 import { preferencesRoutes } from "./http/preferences-routes.js";
 import { notificationsRoutes } from "./http/routes.js";
@@ -11,6 +12,7 @@ import { testSinkRoutes } from "./http/test-sink-routes.js";
 import { createFcmSender } from "./infra/fcm-sender.js";
 import { FakePushSender } from "./infra/fake-sender.js";
 import type { PushSender } from "./infra/push-sender.js";
+import { reminderJobs } from "./jobs.js";
 export * from "./events.js";
 
 export type { InboxKind };
@@ -24,6 +26,7 @@ export class NotImplemented extends Error {
 }
 
 export type { DeliveryChannel, InboxItemDto, NotifyInput, NotifyResult, Preferences } from "./app/notify-types.js";
+export type { DueBillReminder, ReminderPorts } from "./app/reminders.js";
 
 /** One notifier per database handle, set in `register`. */
 const notifiers = new WeakMap<object, Notifier>();
@@ -54,6 +57,11 @@ export interface NotificationsFacade {
   notify: typeof notify;
   getPreferences: typeof getPreferences;
   isQuietNow: typeof isQuietNow;
+  /**
+   * Supplies `ledger.hasLoggedToday` and `recurring.listDueReminders` to the reminder jobs (T-NOTIF-08). Called by
+   * the composition layer, since notifications may not depend on those modules (SRS §3.3).
+   */
+  bindReminderPorts(ports: Partial<ReminderPorts>): void;
 }
 
 declare module "../../platform/module.js" {
@@ -111,23 +119,48 @@ export const notificationsModule: ModuleDefinition<NotificationsFacade> = {
     registerNotificationHandlers(ctx.bus, handlerDeps);
     // Invite delivery (T-FAM-05): families asks for an inbox item and push through this port, never importing us.
     families.bindInvitePorts({ notify: (a) => deliverInvite(handlerDeps, a) });
-    return { name: "notifications", notify, getPreferences, isQuietNow };
+    // Reminder jobs (FR-NOT-02, FR-NOT-03): ledger and recurring arrive later through bindReminderPorts.
+    let reminderPorts: ReminderPorts = UNBOUND_REMINDER_PORTS;
+    const reminders = reminderJobs({
+      db: ctx.db,
+      clock: ctx.clock,
+      ports: () => reminderPorts,
+      listMemberUserIds: (after, limit) => families.listMemberUserIds(after, limit),
+      getMemberRoles: (familyId) => families.getMemberRoles(familyId),
+      enqueue: (name, data, opts) => ctx.jobs.send(name, data, opts),
+      warn: (msg, details) => ctx.logger.warn(details ?? {}, msg),
+      notify: (input) => notifier.notify(input),
+    });
+    for (const def of reminders) ctx.jobs.register(def);
+    return {
+      name: "notifications",
+      notify,
+      getPreferences,
+      isQuietNow,
+      bindReminderPorts(ports) {
+        reminderPorts = { ...reminderPorts, ...ports };
+      },
+    };
   },
 };
 
-/** Device directory calls that identity gains in T-ID-09; until then there are no push targets. */
-interface DeviceDirectory {
-  listPushTargets: NotifierIdentity["listPushTargets"];
-  removeDeviceToken: NotifierIdentity["removeDeviceToken"];
-}
-
+/** Push targets come from identity's device directory (`listDeviceTokens`, `removeToken`, T-ID-09). */
 function notifierIdentity(ctx: ModuleContext): NotifierIdentity {
   const identity = ctx.facades.identity;
   if (!identity) throw new Error("notifications: identity facade is required");
-  const devices = identity as Partial<DeviceDirectory>;
   return {
     getProfile: (id) => identity.getUser(id),
-    listPushTargets: (ids) => devices.listPushTargets?.(ids) ?? Promise.resolve([]),
-    removeDeviceToken: (token) => devices.removeDeviceToken?.(token) ?? Promise.resolve(),
+    listPushTargets: async (ids) => {
+      if (ids.length === 0) return [];
+      const [tokens, users] = await Promise.all([identity.listDeviceTokens(ids), identity.getUsers(ids)]);
+      return tokens.map((t) => ({
+        userId: t.userId,
+        deviceId: t.deviceId,
+        platform: t.platform,
+        fcmToken: t.token,
+        locale: users.get(t.userId)?.locale ?? "bn",
+      }));
+    },
+    removeDeviceToken: (token) => identity.removeToken(token),
   };
 }
