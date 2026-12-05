@@ -89,6 +89,10 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { ...fam(c), inviteId: "00000000-0000-4000-8000-000000000000" },
   }),
   "GET /v1/families/{familyId}/members": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/nudges": (c) => ({
+    params: fam(c),
+    body: { phraseId: "come_eat", recipientIds: [c.userId] },
+  }),
   "GET /v1/families/{familyId}/entitlements": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/transfer-ownership": (c) => ({ params: fam(c), body: { toUserId: c.userId } }),
   "DELETE /v1/families/{familyId}/members/{userId}": (c) => ({ params: { ...fam(c), userId: c.userId } }),

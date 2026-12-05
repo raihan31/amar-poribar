@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { NUDGE_INTENSITIES } from "../ws.js";
+
+// ----- buzz (T-COMM-09) -----
+
+/** Where a buzz comes from: the Buzz screen, or the "tell someone" button of a budget alert (FR-BUD-06). */
+export const NUDGE_SOURCES = ["manual", "budget_alert"] as const;
+export type NudgeSource = (typeof NUDGE_SOURCES)[number];
+
+/** Delivery states of a buzz (FR-NUDGE-04). */
+export const NUDGE_STATES = ["sent", "delivered", "seen", "replied"] as const;
+export type NudgeState = (typeof NUDGE_STATES)[number];
+
+/** A buzz goes to at most six members at once. */
+export const MAX_NUDGE_RECIPIENTS = 6;
+
+/** `POST /v1/families/:familyId/nudges` body (FR-NUDGE-01). */
+export const SendNudgeSchema = z.object({
+  recipientIds: z.array(z.uuid()).min(1).max(MAX_NUDGE_RECIPIENTS),
+  phraseId: z.string().min(1).max(64),
+  intensity: z.enum(NUDGE_INTENSITIES).default("medium"),
+  source: z.enum(NUDGE_SOURCES).default("manual"),
+  sourceRef: z.string().max(200).nullable().optional(),
+});
+export type SendNudgeInput = z.input<typeof SendNudgeSchema>;
+export type SendNudge = z.output<typeof SendNudgeSchema>;
+
+/** One recipient's buzz in the send response; `quietNow` lets the sender show "চুপ সময়, পরে দেখবেন" (FR-NUDGE-06). */
+export const SentNudgeSchema = z.object({
+  nudgeId: z.uuid(),
+  recipientId: z.uuid(),
+  state: z.enum(NUDGE_STATES),
+  quietNow: z.boolean(),
+});
+export type SentNudge = z.infer<typeof SentNudgeSchema>;
+
+/** `201` response of `POST /v1/families/:familyId/nudges`. */
+export const SendNudgeResponseSchema = z.object({ items: z.array(SentNudgeSchema) });
+export type SendNudgeResponse = z.infer<typeof SendNudgeResponseSchema>;

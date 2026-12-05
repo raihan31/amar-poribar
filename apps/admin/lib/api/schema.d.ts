@@ -1243,6 +1243,88 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/families/{familyId}/nudges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default medium
+                         * @enum {string}
+                         */
+                        intensity?: "soft" | "medium" | "strong";
+                        phraseId: string;
+                        recipientIds: string[];
+                        /**
+                         * @default manual
+                         * @enum {string}
+                         */
+                        source?: "manual" | "budget_alert";
+                        sourceRef?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                nudgeId: string;
+                                quietNow: boolean;
+                                /** Format: uuid */
+                                recipientId: string;
+                                /** @enum {string} */
+                                state: "sent" | "delivered" | "seen" | "replied";
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "4XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                };
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/families/{familyId}/recurring": {
         parameters: {
             query?: never;

@@ -3,6 +3,7 @@ export * from "./categories.js";
 export * from "./icons.js";
 export * from "./schemas.js";
 export * from "./schemas/notifications.js";
+export * from "./schemas/comms.js";
 export * from "./ws.js";
 export * from "./i18n/index.js";
 export * from "./words.js";
