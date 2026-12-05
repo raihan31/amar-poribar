@@ -81,6 +81,12 @@ class CommsApi {
     await _t.send('DELETE', '/v1/messages/$messageId');
   }
 
+  Future<MediaDownload> mediaDownload(String mediaId) async =>
+      MediaDownload.fromJson(
+        await _t.send('GET', '/v1/media/${Uri.encodeComponent(mediaId)}')
+            as Map<String, dynamic>,
+      );
+
   /// `GET /v1/nudge-phrases?locale=` (T-COMM-08): `{items:[{id, text, textBn, textEn}]}` in
   /// catalogue order (also accepts a bare list). `sort` is the position when the server sends
   /// none. Rows without an id or Bangla text are skipped.

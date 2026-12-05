@@ -744,6 +744,7 @@
   "settings_quietTo": "শেষ",
   "settings_quietSave": "রাখুন",
   "settings_csv": "খরচের তালিকা নামান (CSV)",
+  "settings_wifiMediaAutoDownload": "ওয়াইফাইতে নিজে নামাবে",
   "settings_catalog": "খাত ও অ্যাকাউন্ট",
   "settings_privacy": "গোপনীয়তা নীতি",
   "settings_delete": "আমার তথ্য মুছে দিন",
@@ -794,7 +795,14 @@
     }
   },
   "chat_playVoice": "শুনুন",
+  "chat_downloadMedia": "নামান",
+  "chat_downloadMediaSize": "নামান · {size} এমবি",
+  "@chat_downloadMediaSize": {"placeholders": {"size": {"type": "String"}}},
+  "chat_voiceMediaLabel": "ভয়েস মেসেজ, {sender}, {duration}",
+  "@chat_voiceMediaLabel": {"placeholders": {"sender": {"type": "String"}, "duration": {"type": "String"}}},
   "chat_playVideo": "ভিডিও দেখুন",
+  "chat_pauseMedia": "বিরতি দিন",
+  "chat_mediaPlaybackError": "চালানো যায়নি। আবার চেষ্টা করুন।",
   "chat_cardBuzz": "{from} {to}কে কম্পন দিয়েছেন: {phrase}",
   "@chat_cardBuzz": {
     "placeholders": {

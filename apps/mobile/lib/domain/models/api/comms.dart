@@ -105,6 +105,28 @@ class Message {
   Map<String, dynamic> toJson() => _$MessageToJson(this);
 }
 
+/// Short-lived authorization to download a chat attachment.
+class MediaDownload {
+  const MediaDownload({
+    required this.url,
+    required this.expiresAt,
+    this.contentType,
+    this.bytes,
+  });
+
+  final Uri url;
+  final DateTime expiresAt;
+  final String? contentType;
+  final int? bytes;
+
+  factory MediaDownload.fromJson(Map<String, dynamic> json) => MediaDownload(
+        url: Uri.parse(json['url'] as String),
+        expiresAt: DateTime.parse(json['expiresAt'] as String),
+        contentType: json['contentType'] as String?,
+        bytes: (json['bytes'] as num?)?.toInt(),
+      );
+}
+
 @JsonSerializable(explicitToJson: true)
 class Nudge {
   final String id;

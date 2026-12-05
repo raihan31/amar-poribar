@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:amar_poribar/core/audio/voice_player.dart';
 import 'package:amar_poribar/core/theme/ui_scale.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
+import 'package:amar_poribar/features/chat/state/media_cache_provider.dart';
 import 'package:amar_poribar/features/chat/ui/chat_format.dart';
 import 'package:amar_poribar/features/chat/ui/chat_screen.dart';
 import 'package:amar_poribar/features/chat/widgets/day_chip.dart';
@@ -10,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../helpers/fake_chat_media.dart';
 import '../../helpers/fake_voice_service.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -79,6 +84,14 @@ Future<FakeVoiceService> _pump(
     overrides: [
       chatRepositoryProvider.overrideWithValue(repo),
       chatClockProvider.overrideWithValue(clock.now),
+      mediaCacheProvider.overrideWithValue(
+        FakeChatMediaCache(file: File('cached-chat-media.m4a')),
+      ),
+      voicePlayerProvider.overrideWith((ref) {
+        final player = FakeChatVoicePlayer();
+        ref.onDispose(player.dispose);
+        return player;
+      }),
       ...overrides,
     ],
   );

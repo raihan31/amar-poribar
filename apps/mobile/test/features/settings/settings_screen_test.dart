@@ -108,6 +108,41 @@ void main() {
     expect(appContainer(tester).read(preferencesProvider).quietStart, '22:00');
   });
 
+  testWidgets('Wi-Fi media auto-download defaults on and saves locally',
+      (tester) async {
+    await pumpApp(
+      tester,
+      const SettingsScreen(),
+      overrides: [
+        preferencesPushProvider.overrideWithValue((_) async {
+          fail('A device media setting must not update the server profile');
+        }),
+      ],
+    );
+    await tester.pumpAndSettle();
+    final container = appContainer(tester);
+    expect(container.read(wifiMediaAutoDownloadProvider), isTrue);
+
+    final toggle =
+        find.byKey(const Key('settings_wifi_media_auto_download_switch'));
+    await tester.scrollUntilVisible(toggle, 150);
+    expect(find.text('ওয়াইফাইতে নিজে নামাবে'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(container.read(wifiMediaAutoDownloadProvider), isFalse);
+
+    final store = container.read(localStoreProvider);
+    expect(
+      await tester
+          .runAsync(() => store.getMeta(PrefKeys.wifiMediaAutoDownload)),
+      '0',
+    );
+    container.invalidate(preferencesProvider);
+    await tester
+        .runAsync(() => container.read(preferencesProvider.notifier).loaded);
+    expect(container.read(wifiMediaAutoDownloadProvider), isFalse);
+  });
+
   testWidgets('simple mode switch and links', (tester) async {
     final visited = <String>[];
     final router = GoRouter(
@@ -143,14 +178,15 @@ void main() {
     expect(appContainer(tester).read(preferencesProvider).simpleMode, isTrue);
 
     for (final (key, path) in [
+      ('settings_profile', '/profile'),
       ('settings_catalog', '/accounts'),
       ('settings_tutorial', '/tutorial'),
       ('settings_privacy', '/consent/policy'),
       ('settings_delete', '/delete-account'),
-      ('settings_profile', '/profile'),
     ]) {
-      await tester.ensureVisible(find.byKey(Key(key)));
-      await tester.tap(find.byKey(Key(key)));
+      final row = find.byKey(Key(key));
+      await tester.scrollUntilVisible(row, 150);
+      await tester.tap(row);
       await tester.pumpAndSettle();
       expect(visited.last, path);
       router.pop();

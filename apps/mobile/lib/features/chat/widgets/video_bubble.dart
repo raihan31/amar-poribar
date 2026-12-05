@@ -7,7 +7,7 @@ import 'chat_palette.dart';
 import 'text_bubble.dart';
 
 /// A video message (FR-VMSG-01 bubble): 190×124, 56 dp play disc, caption
-/// "তানভীরের ভিডিও · ০:২৪". The player is a later task; [onPlay] is its hook.
+/// "তানভীরের ভিডিও · ০:২৪".
 /// Board: Chat.dc.html.
 class VideoBubble extends StatelessWidget {
   const VideoBubble({
@@ -17,6 +17,9 @@ class VideoBubble extends StatelessWidget {
     this.sender,
     this.senderId = '',
     this.onPlay,
+    this.icon = Icons.play_arrow,
+    this.actionLabel,
+    this.status,
   });
 
   final String caption;
@@ -24,6 +27,9 @@ class VideoBubble extends StatelessWidget {
   final Member? sender;
   final String senderId;
   final VoidCallback? onPlay;
+  final IconData icon;
+  final String? actionLabel;
+  final String? status;
 
   static const Size size = Size(190, 124);
   static const double discSize = 56;
@@ -34,8 +40,9 @@ class VideoBubble extends StatelessWidget {
     final tile = Semantics(
       container: true,
       button: true,
-      label: '${context.l10n.chat_playVideo}, $caption',
+      label: '${actionLabel ?? context.l10n.chat_playVideo}, $caption',
       excludeSemantics: true,
+      onTap: onPlay,
       child: Material(
         color: ChatPalette.video,
         shape: RoundedRectangleBorder(borderRadius: radius),
@@ -54,8 +61,8 @@ class VideoBubble extends StatelessWidget {
                       color: AppTokens.white,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.play_arrow,
+                    child: Icon(
+                      icon,
                       size: 30,
                       color: ChatPalette.video,
                     ),
@@ -65,13 +72,18 @@ class VideoBubble extends StatelessWidget {
                   left: 12,
                   right: 8,
                   bottom: 8,
-                  child: Text(
-                    caption,
+                  child: DefaultTextStyle.merge(
+                    style:
+                        const TextStyle(fontSize: 13, color: AppTokens.white),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTokens.white,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(caption),
+                        if (status != null) Text(status!),
+                      ],
                     ),
                   ),
                 ),

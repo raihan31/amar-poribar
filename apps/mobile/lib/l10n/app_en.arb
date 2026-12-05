@@ -630,6 +630,7 @@
   "settings_quietTo": "To",
   "settings_quietSave": "Save",
   "settings_csv": "Download expense list (CSV)",
+  "settings_wifiMediaAutoDownload": "Auto-download media on Wi-Fi",
   "settings_catalog": "Categories and accounts",
   "settings_privacy": "Privacy policy",
   "settings_delete": "Delete my data",
@@ -681,6 +682,13 @@
   },
   "chat_playVoice": "Listen",
   "chat_playVideo": "Watch video",
+  "chat_downloadMedia": "Download",
+  "chat_downloadMediaSize": "Download · {size} MB",
+  "@chat_downloadMediaSize": {"placeholders": {"size": {"type": "String"}}},
+  "chat_voiceMediaLabel": "Voice message, {sender}, {duration}",
+  "@chat_voiceMediaLabel": {"placeholders": {"sender": {"type": "String"}, "duration": {"type": "String"}}},
+  "chat_pauseMedia": "Pause",
+  "chat_mediaPlaybackError": "Couldn't play this. Try again.",
   "chat_cardBuzz": "{from} buzzed {to}: {phrase}",
   "@chat_cardBuzz": {
     "placeholders": {

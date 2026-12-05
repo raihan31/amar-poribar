@@ -1,4 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final networkStatusProvider = Provider<NetworkStatus>((_) => NetworkStatus());
 
 enum NetworkKind { wifi, mobile, none }
 
