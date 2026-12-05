@@ -469,6 +469,10 @@ export const webBn = {
   "buzz.in.speaking": '"{phrase}" বলা হচ্ছে',
   "buzz.in.quiet": "চুপ সময় · আওয়াজ বন্ধ",
   "buzz.in.someone": "পরিবারের একজন",
+  "push.title": "খবর পেতে অনুমতি দিন",
+  "push.body": "অ্যাপ বন্ধ থাকলেও কম্পন, নতুন কথা, ভিডিও কল আর বাজেটের খবর এই ব্রাউজারে আসবে।",
+  "push.allow": "অনুমতি দিন",
+  "push.later": "পরে",
 } as const;
 
 export type WebKey = keyof typeof webBn;
@@ -944,4 +948,9 @@ export const webEn: Record<WebKey, string> = {
   "buzz.in.speaking": 'Saying "{phrase}"',
   "buzz.in.quiet": "Quiet hours · sound off",
   "buzz.in.someone": "A family member",
+  "push.title": "Allow notifications",
+  "push.body":
+    "Buzzes, new messages, video calls and budget alerts will reach this browser even when the app is closed.",
+  "push.allow": "Allow",
+  "push.later": "Later",
 };
