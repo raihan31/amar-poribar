@@ -593,5 +593,9 @@
   "perm_nearby_title": "Find nearby phones",
   "perm_nearby_body": "Syncing with a nearby phone without internet needs Bluetooth and Wi-Fi.",
   "perm_fullScreen_title": "Full-screen calls",
-  "perm_fullScreen_body": "Allow this so family calls show on the full screen even when the phone is locked."
+  "perm_fullScreen_body": "Allow this so family calls show on the full screen even when the phone is locked.",
+  "call_quality_good": "Good connection",
+  "call_quality_weak": "Weak connection",
+  "call_quality_none": "No connection",
+  "call_quality_audioOnly": "Audio only"
 }

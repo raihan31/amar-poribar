@@ -139,6 +139,18 @@ const callSignalTypes = {
   'call.end',
 };
 
+/// Call signalling types the client sends (T-COMM-17): `call.accept` / `call.reject` go only
+/// client→server; the server answers with `call.accepted` / `call.rejected`.
+const clientCallSignalTypes = {
+  'call.invite',
+  'call.accept',
+  'call.reject',
+  'call.offer',
+  'call.answer',
+  'call.ice',
+  'call.end',
+};
+
 /// `nudge`: someone buzzed this user.
 final class NudgeEvent extends RealtimeEvent {
   const NudgeEvent({
@@ -327,9 +339,9 @@ class ClientFrame {
         {'conversationId': conversationId, 'upTo': upTo},
       );
 
-  /// WebRTC signalling; [type] is one of [callSignalTypes].
+  /// WebRTC signalling; [type] is one of [clientCallSignalTypes].
   factory ClientFrame.callSignal(String type, Map<String, Object?> payload) {
-    if (!callSignalTypes.contains(type)) {
+    if (!clientCallSignalTypes.contains(type)) {
       throw ArgumentError.value(type, 'type', 'not a call.* signal type');
     }
     return ClientFrame._(type, Map.unmodifiable(payload));

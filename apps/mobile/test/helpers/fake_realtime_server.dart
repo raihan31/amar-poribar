@@ -64,6 +64,10 @@ class FakeRealtimeServer {
   /// Number of `connect()` calls (including refused ones).
   int connectCount = 0;
 
+  /// Sees every client frame after it is recorded (e.g. `FakeCallRelay` routing `call.*`).
+  void Function(FakeServerSocket from, Map<String, dynamic> frame)?
+      onClientFrame;
+
   final List<FakeServerSocket> _open = [];
 
   /// Sockets currently open.
@@ -108,6 +112,7 @@ class FakeRealtimeServer {
   void _receive(FakeServerSocket from, Object? data) {
     final j = jsonDecode(data as String) as Map<String, dynamic>;
     frames.add(j);
+    onClientFrame?.call(from, j);
     final t = j['t'];
     final id = j['id'] as String?;
     if (t == 'ping') {
