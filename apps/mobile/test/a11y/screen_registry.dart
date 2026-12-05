@@ -9,6 +9,9 @@ import 'package:amar_poribar/features/auth/ui/session_expired_screen.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
 import 'package:amar_poribar/features/budgets/ui/budgets_screen.dart';
+import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
+import 'package:amar_poribar/features/chat/state/chat_providers.dart';
+import 'package:amar_poribar/features/chat/ui/chat_screen.dart';
 import 'package:amar_poribar/features/entry/data/fake_entry_repository.dart';
 import 'package:amar_poribar/features/entry/state/entry_controller.dart';
 import 'package:amar_poribar/features/entry/state/sms_paste_controller.dart';
@@ -214,6 +217,16 @@ void registerAllScreens() {
         ),
       ),
       homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
+    ],
+  );
+  registerScreen(
+    '3',
+    Routes.conversation,
+    (c) => const ChatScreen(conversationId: FakeChatRepository.groupId),
+    needs: [
+      chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
     ],
   );
   registerScreen(
