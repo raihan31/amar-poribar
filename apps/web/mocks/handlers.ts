@@ -63,6 +63,13 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json({ version: "2026-01", text: locale === "en" ? "Privacy policy" : "গোপনীয়তা নীতি" });
   }),
   http.post("*/v1/me/consents", () => new HttpResponse(null, { status: 204 })),
+  // Shape of GET /v1/me/consents (identity consents.ts); voice notes not yet accepted in the demo.
+  http.get("*/v1/me/consents", () =>
+    HttpResponse.json({
+      privacyPolicy: { acceptedVersion: "2026-01", current: "2026-01", needsAcceptance: false },
+      voiceNotes: { accepted: false },
+    }),
+  ),
   http.get("*/v1/invites/:token", () =>
     HttpResponse.json({
       familyName: demo.family.name,

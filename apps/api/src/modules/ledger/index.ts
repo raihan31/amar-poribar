@@ -9,6 +9,7 @@ import {
   countTransactions,
   getCategoriesByKeys,
   getLastActivity,
+  hasLoggedToday,
   listAccounts,
   listCategories,
   listVisibleTransactions,
@@ -72,6 +73,8 @@ export interface LedgerFacade {
   /** `max(updated_at)` over the family's transactions, or null when it has none. */
   getLastActivity(familyId: string): Promise<Date | null>;
   countTransactions(familyId: string): Promise<number>;
+  /** FR-NOT-02: the user created a transaction (any family) on this Asia/Dhaka date, YYYY-MM-DD. */
+  hasLoggedToday(userId: string, dhakaDate: string): Promise<boolean>;
   /** Same rules as POST: member role, refs, HLC stamp and event. A retry with the same client id returns the row. */
   createTransaction(familyId: string, actor: { userId: string }, input: CreateTransactionInput): Promise<Transaction>;
   /** 400 `invalid_category` / `invalid_account` unless the category and account belong to this family. */
@@ -136,6 +139,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       getCategoriesByKeys: (familyId, keys) => getCategoriesByKeys(deps, familyId, keys),
       getLastActivity: (familyId) => getLastActivity(deps, familyId),
       countTransactions: (familyId) => countTransactions(deps, familyId),
+      hasLoggedToday: (userId, dhakaDate) => hasLoggedToday(deps, userId, dhakaDate),
       createTransaction: async (familyId, actor, data) => {
         const { role } = await deps.families.requireRole(familyId, actor.userId, "member", { write: true });
         return (await createTransaction(deps, { familyId, actor: { userId: actor.userId, role }, data })).row;

@@ -17,6 +17,8 @@ export interface TenantCtx {
   festivalId: string;
   recurringId: string;
   txnId: string;
+  /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
+  exportRequestId: string;
 }
 
 export interface RouteRequest {
@@ -133,6 +135,7 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "POST /v1/families/{familyId}/transactions/{txnId}/restore": (c) => ({
     params: { ...fam(c), txnId: c.txnId },
   }),
+  "GET /v1/me/export/{requestId}": (c) => ({ params: { requestId: c.exportRequestId } }),
   "PATCH /v1/families/{familyId}/transactions/{txnId}": (c) => ({
     params: { ...fam(c), txnId: c.txnId },
     body: { note: "Hijacked" },
@@ -185,6 +188,7 @@ export async function seedFamilyA(call: Call, ownerToken: string): Promise<Tenan
     }),
     "transaction",
   );
+  const exportReq = must<{ requestId: string }>(await call("POST", "/v1/me/export", { token }), "export request");
   return {
     familyId: family.id,
     userId: me.user.id,
@@ -193,6 +197,7 @@ export async function seedFamilyA(call: Call, ownerToken: string): Promise<Tenan
     festivalId: festival.id,
     recurringId: recurring.id,
     txnId: txn.id,
+    exportRequestId: exportReq.requestId,
   };
 }
 

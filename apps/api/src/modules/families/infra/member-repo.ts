@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray } from "drizzle-orm";
 import type { Role } from "@amar-poribar/shared";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
@@ -56,6 +56,17 @@ export const memberRepo = {
       .select({ userId: familyMembers.userId, role: familyMembers.role })
       .from(familyMembers)
       .where(eq(familyMembers.familyId, familyId));
+  },
+
+  /** Distinct member user ids greater than `after`, ascending, at most `limit`. */
+  async listUserIdsPage(x: Executor, after: string | null, limit: number): Promise<string[]> {
+    const rows = await x
+      .selectDistinct({ userId: familyMembers.userId })
+      .from(familyMembers)
+      .where(after ? gt(familyMembers.userId, after) : undefined)
+      .orderBy(asc(familyMembers.userId))
+      .limit(limit);
+    return rows.map((r) => r.userId);
   },
 
   async countMembers(x: Executor, familyId: string): Promise<number> {

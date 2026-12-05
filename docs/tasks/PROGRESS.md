@@ -99,15 +99,15 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-NOTIF-05 | M1 | done | 0f343e09c | 2026-11-11 |  |
 | T-NOTIF-06 | M1 | done | f8a0baf20 | 2026-11-11 |  |
 | T-NOTIF-07 | M3 | done | cb94da7 | 2026-12-04 | invites: existing-account path only (families sends SMS) |
-| T-NOTIF-08 | M3 | todo |  |  |  |
+| T-NOTIF-08 | M3 | done | 60defec | 2026-12-05 | migration renumbered to 0025; push gap fixed |
 | T-COMM-01 | M3 | done | 60a727d | 2026-12-04 |  |
-| T-COMM-02 | M3 | todo |  |  |  |
+| T-COMM-02 | M3 | done | b103ed3 | 2026-12-05 | unbound frames answer err invalid; facade stubs for later tasks |
 | T-COMM-03 | M3 | todo |  |  |  |
 | T-COMM-04 | M3 | todo |  |  |  |
 | T-COMM-05 | M3 | todo |  |  |  |
 | T-COMM-06 | M3 | todo |  |  |  |
 | T-COMM-07 | M3 | todo |  |  |  |
-| T-COMM-08 | M3 | todo |  |  |  |
+| T-COMM-08 | M3 | done | 7b64188 | 2026-12-05 | routes wired by T-COMM-02 |
 | T-COMM-09 | M3 | todo |  |  |  |
 | T-COMM-10 | M3 | todo |  |  |  |
 | T-COMM-11 | M3 | todo |  |  |  |
@@ -192,9 +192,9 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-36 | M3 | done | 198d13b | 2026-12-04 | lifecycle provider not yet watched in app.dart |
 | T-MOB-37 | M3 | done | 58c8418 | 2026-12-05 | schema v7 |
 | T-MOB-38 | M3 | todo |  |  |  |
-| T-MOB-39 | M3 | todo |  |  |  |
+| T-MOB-39 | M3 | done | 10a3dae | 2026-12-05 | goldens generated on Windows |
 | T-MOB-40 | M3 | todo |  |  |  |
-| T-MOB-41 | M3 | todo |  |  |  |
+| T-MOB-41 | M3 | done | 44c729c | 2026-12-05 | schema v8 |
 | T-MOB-42 | M3 | todo |  |  |  |
 | T-MOB-43 | M3 | todo |  |  |  |
 | T-MOB-44 | M3 | done | 079dc3e | 2026-12-05 | app.dart now watches realtimeLifecycleProvider |
@@ -264,9 +264,9 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-31 | M3 | done | 7b306f3 | 2026-12-04 | frames carry objects under message/item |
 | T-WEB-32 | M3 | done | 3c9568b | 2026-12-04 | nudge frame from accepts {id,name} |
 | T-WEB-33 | M3 | done | 6ac581f | 2026-12-05 | comms API via local types + mocks; separate IndexedDB outbox.messages |
-| T-WEB-34 | M3 | todo |  |  |  |
+| T-WEB-34 | M3 | done | 1d4fac2 | 2026-12-05 | comms media API via mocks |
 | T-WEB-35 | M6 | todo |  |  |  |
-| T-WEB-36 | M3 | todo |  |  |  |
+| T-WEB-36 | M3 | done | 463c3dc | 2026-12-05 | FCM behind port; separate SW scope |
 | T-WEB-37 | M2 | done | 3ba8d81a9 | 2026-11-11 |  |
 | T-WEB-38 | M2 | done | 0a992654f | 2026-11-13 |  |
 | T-WEB-39 | M3 | todo |  |  |  |

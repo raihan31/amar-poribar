@@ -1,4 +1,5 @@
 import { HttpError } from "../../../platform/errors.js";
+import { dayRange } from "../../../platform/time/month.js";
 import type { Viewer } from "../domain/viewer.js";
 import { catalogRepo, type Account, type Category, type Executor } from "../infra/catalog.repo.js";
 import { queryRepo, type VisibleFilter } from "../infra/query-repo.js";
@@ -41,6 +42,12 @@ export function getLastActivity(deps: LedgerDeps, familyId: string): Promise<Dat
 
 export function countTransactions(deps: LedgerDeps, familyId: string): Promise<number> {
   return queryRepo.countTransactions(deps.db, familyId);
+}
+
+/** FR-NOT-02: whether the user logged anything on this Asia/Dhaka date (YYYY-MM-DD), in any family. */
+export function hasLoggedToday(deps: Pick<LedgerDeps, "db">, userId: string, dhakaDate: string): Promise<boolean> {
+  const { start, end } = dayRange(dhakaDate, dhakaDate);
+  return queryRepo.createdAnyBetween(deps.db, userId, start, end);
 }
 
 /** Category and account must belong to this family (tenant isolation, NFR-06). */

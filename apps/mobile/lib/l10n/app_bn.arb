@@ -576,6 +576,61 @@
       }
     }
   },
+  "buzz_title": "কম্পন পাঠান",
+  "buzz_subtitle": "ফোন কাঁপবে, আওয়াজ ছাড়াই মনে করিয়ে দিন।",
+  "buzz_who": "কাকে?",
+  "buzz_what": "কী বলবেন?",
+  "buzz_howStrong": "কত জোরে?",
+  "buzz_soft": "আস্তে ·",
+  "buzz_medium": "মাঝারি ··",
+  "buzz_strong": "জোরে ···",
+  "buzz_sendOne": "{name}কে কম্পন পাঠান",
+  "@buzz_sendOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_sendMany": "{count} জনকে কম্পন পাঠান",
+  "@buzz_sendMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionOne": "{owner} ফোনে \"{phrase}\" লেখা দেখাবে এবং ফোন কাঁপবে।",
+  "@buzz_captionOne": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionMany": "সবার ফোনে \"{phrase}\" লেখা দেখাবে এবং ফোন কাঁপবে।",
+  "@buzz_captionMany": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_quietNote": "{names}: চুপ সময়, পরে দেখবেন",
+  "@buzz_quietNote": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_rateLimited": "একটু পরে আবার চেষ্টা করুন।",
+  "buzz_sent": "পাঠানো হয়েছে",
+  "buzz_failed": "পাঠানো যায়নি। আবার চেষ্টা করুন।",
+  "buzz_noMembers": "পরিবারে আর কেউ নেই। আগে কাউকে যোগ করুন।",
   "budget_add": "+ বাজেট দিন",
   "budget_listen": "শুনুন",
   "budget_allOk": "সব বাজেট ঠিক আছে",
@@ -711,5 +766,104 @@
   "call_quality_good": "ভালো সংযোগ",
   "call_quality_weak": "দুর্বল সংযোগ",
   "call_quality_none": "সংযোগ নেই",
-  "call_quality_audioOnly": "শুধু কথা চলছে"
+  "call_quality_audioOnly": "শুধু কথা চলছে",
+  "chat_back": "পেছনে",
+  "chat_videoCall": "ভিডিও কল",
+  "chat_everyone": "সবাই",
+  "chat_me": "আমার",
+  "chat_voiceCaption": "{owner} ভয়েস · {duration}",
+  "@chat_voiceCaption": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_videoCaption": "{owner} ভিডিও · {duration}",
+  "@chat_videoCaption": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_playVoice": "শুনুন",
+  "chat_playVideo": "ভিডিও দেখুন",
+  "chat_cardBuzz": "{from} {to}কে কম্পন দিয়েছেন: {phrase}",
+  "@chat_cardBuzz": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardBuzzReply": "{name} উত্তর দিয়েছেন: {reply}",
+  "@chat_cardBuzzReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardExpense": "{name} খরচ লিখেছেন: {category} {amount}",
+  "@chat_cardExpense": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCall": "{name} ভিডিও কল করেছিলেন · {duration}",
+  "@chat_cardCall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCallMissed": "মিস্ড কল",
+  "chat_cardJoined": "{name} পরিবারে যোগ দিয়েছেন",
+  "@chat_cardJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_buzzDelivered": "পৌঁছেছে",
+  "chat_buzzSeen": "দেখেছে",
+  "chat_receiptSending": "পাঠানো হচ্ছে",
+  "chat_receiptSent": "পাঠানো হয়েছে",
+  "chat_receiptDelivered": "পৌঁছেছে",
+  "chat_receiptRead": "পড়েছে",
+  "chat_receiptFailed": "পাঠানো যায়নি",
+  "chat_listen": "শুনুন",
+  "chat_deleteForEveryone": "সবার কাছ থেকে মুছুন",
+  "chat_deleted": "মুছে ফেলা হয়েছে",
+  "chat_deleteFailed": "মোছা যায়নি। আবার চেষ্টা করুন।",
+  "chat_deleteTooLate": "২৪ ঘণ্টা পার হয়ে গেছে, আর মোছা যাবে না"
 }

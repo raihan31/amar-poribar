@@ -8,6 +8,8 @@ import { useT } from "@/lib/i18n/useT";
 import { Avatar } from "../../ui/Avatar";
 import { IconButton } from "../../ui/IconButton";
 import { ReceiptTicks, receiptState } from "./ReceiptTicks";
+import { VideoBubble } from "./VideoBubble";
+import { VoicePlayer } from "./VoicePlayer";
 
 export interface MessageBubbleProps {
   message: ChatMessage;
@@ -24,7 +26,8 @@ export interface MessageBubbleProps {
 
 /**
  * One chat message (design `Chat`): others white on the left with avatar and name, mine green on the
- * right with receipt words. Text messages have "শুনুন"; deleted ones show "মুছে ফেলা হয়েছে".
+ * right with receipt words. Text messages have "শুনুন"; voice notes play in place (`VoicePlayer`),
+ * video messages open full screen (`VideoBubble`); deleted ones show "মুছে ফেলা হয়েছে".
  */
 export function MessageBubble({ message, mine, senderName, time, onSpeak, onDelete, onRetry }: MessageBubbleProps) {
   const t = useT();
@@ -36,8 +39,12 @@ export function MessageBubble({ message, mine, senderName, time, onSpeak, onDele
 
   let body: ReactNode;
   if (deleted) body = <p className="chat-body chat-body--deleted">{t("chat.deleted")}</p>;
+  else if (message.kind === "voice" && (message.media?.id || message.localBlob))
+    body = <VoicePlayer message={message} mine={mine} senderName={senderName} />;
+  else if (message.kind === "video" && (message.media?.id || message.localBlob))
+    body = <VideoBubble message={message} mine={mine} senderName={senderName} />;
   else if (message.kind === "voice" || message.kind === "video") {
-    // Playable bubbles arrive with T-WEB-34; until then the kind and length are shown.
+    // No media object (e.g. expired): only the kind and length.
     const label = t(message.kind === "voice" ? "chat.voice" : "chat.video");
     body = <p className="chat-body">{ms === null ? label : t("chat.withDuration", { label, d: duration(ms, num) })}</p>;
   } else body = <p className="chat-body">{text}</p>;
@@ -47,7 +54,7 @@ export function MessageBubble({ message, mine, senderName, time, onSpeak, onDele
   return (
     <div className={mine ? "chat-msg chat-msg--mine" : "chat-msg"} data-testid="chat-message">
       {!mine && <Avatar name={senderName || "?"} size={36} />}
-      <div className="chat-bubble">
+      <div className={message.kind === "video" && !deleted ? "chat-bubble chat-bubble--video" : "chat-bubble"}>
         {!mine && senderName && <div className="chat-sender">{senderName}</div>}
         {body}
         <div className="chat-meta">
