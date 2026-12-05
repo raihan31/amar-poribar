@@ -11,6 +11,7 @@ import { GreetingHeader } from "@/components/features/home/GreetingHeader";
 import { HomeSimple } from "@/components/features/home/HomeSimple";
 import { MonthCard } from "@/components/features/home/MonthCard";
 import { SpeakButton } from "@/components/features/home/SpeakButton";
+import { PushPrompt } from "@/components/features/notifications/PushPrompt";
 import { useFamily } from "@/components/shell/useFamily";
 import {
   useActivity,
@@ -66,6 +67,8 @@ export default function HomePage() {
       <GreetingHeader name={meName} familyName={family.name} />
       {summary.data && <MonthCard summary={summary.data} speechText={ai.data?.speechText} />}
       <BudgetStrip rows={budgets.data ?? []} tell={tell} canTell={!viewer} />
+      {/* Asked only after the family's first recorded action (web push, T-WEB-36). */}
+      <PushPrompt ready={(activity.data?.length ?? 0) > 0} />
       {viewer ? <p className="home-readonly">{t("role.readOnly")}</p> : <SpeakButton />}
       <ActionTiles />
       <FamilyRow members={members.data ?? []} online={online} />
