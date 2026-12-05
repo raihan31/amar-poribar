@@ -1,4 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from "msw";
+import { chatHandlers } from "./chat";
 import { NUDGE_PHRASES, demoFamily, fid } from "./fixtures";
 
 // server.ts binds itself here (avoids a circular import between handlers and server).
@@ -230,6 +231,8 @@ export const handlers: HttpHandler[] = [
       ...(reply === "call" ? { startCall: true } : {}),
     });
   }),
+  // Chat (T-WEB-33): conversations, messages, receipts, delete.
+  ...chatHandlers,
   // Mock-mode sign-in: code 123456 works, anything else is a wrong code (5 tries).
   http.post("*/api/auth/otp/request", () => HttpResponse.json({ sent: true, devCode: "123456" })),
   http.post("*/api/auth/otp/verify", async ({ request }) => {

@@ -68,5 +68,25 @@
     "screen": "Buzz",
     "string": "শুধু ডাকছি",
     "reason": "Buzz phrases come from the server catalogue GET /v1/nudge-phrases (FR-NUDGE-01)."
+  },
+  {
+    "screen": "ChatList",
+    "string": "কম্পন: খেতে আসুন",
+    "reason": "Buzz preview is composed from chat.prevBuzz and the phrase of the last buzz."
+  },
+  {
+    "screen": "ChatList",
+    "string": "রবিবার",
+    "reason": "Weekday of the last message comes from Intl.DateTimeFormat in the user's locale."
+  },
+  {
+    "screen": "Chat",
+    "string": "আজ বাজারে ইলিশ উঠেছে, নেব",
+    "reason": "Sample message text; real bubbles show what family members wrote."
+  },
+  {
+    "screen": "Chat",
+    "string": "হ্যাঁ, দুই কেজি নিন",
+    "reason": "Sample message text; real bubbles show what family members wrote."
   }
 ]
