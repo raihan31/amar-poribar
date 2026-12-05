@@ -190,7 +190,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-34 | M2 | done | 0bfa437 | 2026-11-11 |  |
 | T-MOB-35 | M2 | done | 00354fb | 2026-11-13 |  |
 | T-MOB-36 | M3 | done | 198d13b | 2026-12-04 | lifecycle provider not yet watched in app.dart |
-| T-MOB-37 | M3 | todo |  |  |  |
+| T-MOB-37 | M3 | done | 58c8418 | 2026-12-05 | schema v7 |
 | T-MOB-38 | M3 | todo |  |  |  |
 | T-MOB-39 | M3 | todo |  |  |  |
 | T-MOB-40 | M3 | todo |  |  |  |
@@ -221,7 +221,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-65 | M8 | todo |  |  |  |
 | T-MOB-66 | M8 | todo |  |  |  |
 | T-MOB-67 | M6 | todo |  |  |  |
-| T-MOB-68 | M6 | todo |  |  |  |
+| T-MOB-68 | M6 | done | ae966b7 | 2026-12-05 | WebRtcCallEngine + loopback integration test need a device |
 | T-MOB-69 | M6 | todo |  |  |  |
 | T-MOB-70 | M6 | todo |  |  |  |
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
