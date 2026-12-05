@@ -20,6 +20,8 @@ export const implementedScreens: Record<string, string> = {
   FamilySwitch: "app/(app)/switch-family/page.tsx",
   Notifications: "app/(app)/notifications/page.tsx",
   Buzz: "app/(app)/buzz/page.tsx",
+  ChatList: "app/(app)/chat/page.tsx",
+  Chat: "app/(app)/chat/[conversationId]/page.tsx",
 };
 
 /** Design screens the web app does not implement (mobile only). */
