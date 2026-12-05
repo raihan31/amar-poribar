@@ -154,3 +154,78 @@ class InboxItems extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Chat conversations (T-MOB-37, FR-CHAT-01, -04). Server-authoritative and not HLC-synced
+/// (DEC-14): filled from `GET /v1/families/:id/conversations` and realtime events.
+@DataClassName('ConversationRow')
+class Conversations extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId => text()();
+  TextColumn get kind => text()(); // group | direct
+  TextColumn get title => text()(); // "সবাই" or the other person's name
+  TextColumn get otherUserId => text().nullable()();
+  TextColumn get lastMessageId => text().nullable()();
+  TextColumn get lastPreview => text().withDefault(const Constant(''))();
+  // text | voice | video | nudge | expense | call | system
+  TextColumn get lastKind => text().withDefault(const Constant('text'))();
+  TextColumn get lastAt => text().nullable()();
+  IntColumn get unread => integer().withDefault(const Constant(0))();
+  TextColumn get lastReadMessageId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The last 500 messages per conversation (FR-CHAT-06). A message still in [OutboxMessages] has
+/// `id == clientId` and receipt `sending` until the server's copy replaces it.
+@DataClassName('MessageRow')
+@TableIndex.sql(
+  'CREATE INDEX msg_conv_time ON messages (conversation_id, created_at DESC)',
+)
+class Messages extends Table {
+  TextColumn get id => text()();
+  TextColumn get conversationId => text()();
+  TextColumn get clientId => text().nullable()();
+  TextColumn get senderId => text()();
+  TextColumn get kind => text()();
+  TextColumn get body => text().nullable()();
+  TextColumn get mediaId => text().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  TextColumn get metaJson => text().withDefault(const Constant('{}'))();
+  TextColumn get createdAt => text()();
+  TextColumn get deletedAt => text().nullable()();
+  // sending | sent | delivered | read | failed
+  TextColumn get receipt => text().withDefault(const Constant('sent'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Messages composed here that the server has not accepted yet, sent in [createdAt] order.
+@DataClassName('OutboxMessageRow')
+class OutboxMessages extends Table {
+  TextColumn get clientId => text()();
+  TextColumn get conversationId => text()();
+  TextColumn get kind => text()();
+  TextColumn get body => text().nullable()();
+  TextColumn get localMediaPath => text().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  TextColumn get createdAt => text()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {clientId};
+}
+
+/// Downloaded voice/video files. Trimming messages never removes these rows.
+@DataClassName('MediaCacheRow')
+class MediaCache extends Table {
+  TextColumn get mediaId => text()();
+  TextColumn get localPath => text()();
+  IntColumn get bytes => integer()();
+  TextColumn get lastAccess => text()();
+
+  @override
+  Set<Column> get primaryKey => {mediaId};
+}

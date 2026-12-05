@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/chat/state/chat_providers.dart';
 import '../ui/bottom_tabs.dart';
 
-/// Unread chat messages across all conversations. Zero until T-MOB-37 provides the real count.
-final totalUnreadProvider = Provider<int>((ref) => 0);
+export '../features/chat/state/chat_providers.dart' show totalUnreadProvider;
 
 /// The five-tab frame around the shell branches.
 class AppShell extends ConsumerWidget {

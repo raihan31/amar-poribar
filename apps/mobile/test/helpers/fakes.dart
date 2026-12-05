@@ -3,6 +3,8 @@ import 'package:amar_poribar/data/database/local_store.dart';
 import 'package:amar_poribar/data/realtime/realtime_providers.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
+import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
+import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
 import 'package:amar_poribar/features/family/data/invite_repository.dart';
 import 'package:amar_poribar/features/family/state/family_providers.dart';
@@ -55,5 +57,6 @@ List<Override> defaultFakes({
       // `realtimeFakes(server)` in the test's overrides.
       realtimeConnectorProvider.overrideWithValue(FakeRealtimeServer().connect),
       connectivityChangesProvider.overrideWithValue(const Stream.empty()),
+      chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
       // <feature fakes go here>
     ];
