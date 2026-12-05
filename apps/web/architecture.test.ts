@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = __dirname;
@@ -20,7 +20,7 @@ function walk(dir: string, out: string[] = []): string[] {
 describe("architecture", () => {
   it("only api client calls fetch", () => {
     const offenders = walk(root)
-      .map((f) => relative(root, f))
+      .map((f) => relative(root, f).split(sep).join("/"))
       .filter((f) => !ALLOWED.some((re) => re.test(f)))
       .filter((f) => /(^|[^.\w])fetch\s*\(/.test(readFileSync(join(root, f), "utf8")));
     expect(offenders).toEqual([]);
