@@ -199,7 +199,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-43 | M3 | todo |  |  |  |
 | T-MOB-44 | M3 | done | 079dc3e | 2026-12-05 | app.dart now watches realtimeLifecycleProvider |
 | T-MOB-45 | M3 | todo |  |  |  |
-| T-MOB-46 | M3 | todo |  |  |  |
+| T-MOB-46 | M3 | done | ca9ff71 | 2026-12-05 | 59 targeted tests; full Flutter 742 passed, 1 skipped; analyze clean |
 | T-MOB-47 | M3 | todo |  |  |  |
 | T-MOB-48 | M4 | todo |  |  |  |
 | T-MOB-49 | M4 | todo |  |  |  |
