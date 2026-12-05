@@ -1,9 +1,13 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { NotImplemented } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
+import { getPhrase, type Phrase } from "./app/phrases.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
+import { phraseRoutes } from "./http/phrase-routes.js";
 import { commsRoutes } from "./http/routes.js";
 export * from "./events.js";
+
+export type { Phrase };
 
 /** A system card posted into a family conversation (budget alert, member joined, …). */
 export interface SystemCard {
@@ -24,6 +28,8 @@ export interface CommsCounts {
 /** Public surface of the comms module. Other modules may import only this file (SRS R1). */
 export interface CommsFacade {
   readonly name: "comms";
+  /** A buzz phrase by id (active or not), null when unknown (FR-NUDGE-01). */
+  getPhrase(id: string): Promise<Phrase | null>;
   /** Posts a `kind='system'` message into the family's group (or a direct) conversation. Stub until T-COMM-07. */
   publishSystemMessage(familyId: string, conversationKind: "group" | "direct", card: SystemCard): Promise<void>;
   /** True while the user rings or is joined in an unfinished call (busy detection). Stub until T-COMM-16. */
@@ -54,8 +60,10 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     // No hub without a database connection (unit tests, OpenAPI build) or on a worker.
     if (ctx.realtime) registerWsHandlers({ db: ctx.db, hub: ctx.realtime, authz });
     commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
+    phraseRoutes(app, { db: ctx.db });
     return {
       name: "comms",
+      getPhrase: (id) => getPhrase(ctx.db, id),
       publishSystemMessage: notYet("publishSystemMessage"),
       hasLiveCall: notYet("hasLiveCall"),
       exportUserData: notYet("exportUserData"),
