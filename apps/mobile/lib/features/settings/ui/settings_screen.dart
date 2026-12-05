@@ -369,6 +369,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            _Card(
+              children: [
+                _Row(
+                  title: l10n.settings_wifiMediaAutoDownload,
+                  trailing: _Switch(
+                    key: const Key('settings_wifi_media_auto_download_switch'),
+                    label: l10n.settings_wifiMediaAutoDownload,
+                    on: prefs.wifiMediaAutoDownload,
+                    onChanged: (v) => _run(ctl.setWifiMediaAutoDownload(v)),
+                  ),
+                  last: true,
+                ),
+              ],
+            ),
           ],
         ),
       ),

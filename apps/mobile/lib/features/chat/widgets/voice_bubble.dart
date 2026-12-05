@@ -6,7 +6,7 @@ import 'chat_palette.dart';
 import 'text_bubble.dart';
 
 /// A voice note (FR-VNOTE-03 bubble): 52 dp play button, waveform and "দাদির ভয়েস · ০:১৮".
-/// Playback itself is T-MOB-46; [onPlay] is its hook. Board: Chat.dc.html.
+/// Board: Chat.dc.html.
 class VoiceBubble extends StatelessWidget {
   const VoiceBubble({
     super.key,
@@ -16,6 +16,12 @@ class VoiceBubble extends StatelessWidget {
     this.sender,
     this.senderId = '',
     this.onPlay,
+    this.icon = Icons.play_arrow,
+    this.actionLabel,
+    this.messageLabel,
+    this.status,
+    this.position,
+    this.speedControl,
   });
 
   final String caption;
@@ -26,6 +32,12 @@ class VoiceBubble extends StatelessWidget {
   final Member? sender;
   final String senderId;
   final VoidCallback? onPlay;
+  final IconData icon;
+  final String? actionLabel;
+  final String? messageLabel;
+  final String? status;
+  final double? position;
+  final Widget? speedControl;
 
   static const double playSize = 52;
 
@@ -49,8 +61,9 @@ class VoiceBubble extends StatelessWidget {
           Semantics(
             container: true,
             button: true,
-            label: l10n.chat_playVoice,
+            label: actionLabel ?? l10n.chat_playVoice,
             excludeSemantics: true,
+            onTap: onPlay,
             child: Material(
               color: p.green,
               shape: const CircleBorder(),
@@ -60,7 +73,7 @@ class VoiceBubble extends StatelessWidget {
                 child: SizedBox(
                   width: playSize,
                   height: playSize,
-                  child: Icon(Icons.play_arrow, size: 28, color: p.onGreen),
+                  child: Icon(icon, size: 28, color: p.onGreen),
                 ),
               ),
             ),
@@ -71,13 +84,30 @@ class VoiceBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ExcludeSemantics(child: _Waveform(color: p.green)),
+                ExcludeSemantics(
+                  child: _Waveform(
+                    color: p.green,
+                    unplayedColor: p.muted,
+                    progress: position,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(caption, style: TextStyle(fontSize: 12, color: p.muted)),
+                Semantics(
+                  label: messageLabel,
+                  container: messageLabel != null,
+                  excludeSemantics: messageLabel != null,
+                  child: Text(
+                    caption,
+                    style: TextStyle(fontSize: 12, color: p.muted),
+                  ),
+                ),
+                if (status != null)
+                  Text(status!, style: TextStyle(fontSize: 12, color: p.muted)),
                 if (footer != null) footer!,
               ],
             ),
           ),
+          if (speedControl != null) speedControl!,
         ],
       ),
     );
@@ -100,9 +130,15 @@ class VoiceBubble extends StatelessWidget {
 }
 
 class _Waveform extends StatelessWidget {
-  const _Waveform({required this.color});
+  const _Waveform({
+    required this.color,
+    required this.unplayedColor,
+    this.progress,
+  });
 
   final Color color;
+  final Color unplayedColor;
+  final double? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +154,10 @@ class _Waveform extends StatelessWidget {
               width: 4,
               height: VoiceBubble.bars[i],
               decoration: BoxDecoration(
-                color: color,
+                color: progress == null ||
+                        (i + 1) / VoiceBubble.bars.length <= progress!
+                    ? color
+                    : unplayedColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

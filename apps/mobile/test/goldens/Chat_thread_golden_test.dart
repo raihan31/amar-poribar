@@ -1,8 +1,13 @@
 // ignore_for_file: file_names
+import 'dart:io';
+
+import 'package:amar_poribar/core/audio/voice_player.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
+import 'package:amar_poribar/features/chat/state/media_cache_provider.dart';
 import 'package:amar_poribar/features/chat/ui/chat_screen.dart';
 
+import '../helpers/fake_chat_media.dart';
 import 'golden_config.dart';
 
 /// Board: Chat.dc.html, in the board's order. 12:00 UTC = 18:00 in Dhaka.
@@ -79,6 +84,14 @@ void main() {
     chatRepositoryProvider.overrideWithValue(
       FakeChatRepository(messages: _thread),
     ),
+    mediaCacheProvider.overrideWithValue(
+      FakeChatMediaCache(file: File('cached-chat-media.m4a')),
+    ),
+    voicePlayerProvider.overrideWith((ref) {
+      final player = FakeChatVoicePlayer();
+      ref.onDispose(player.dispose);
+      return player;
+    }),
   ];
   goldenScreen(
     'Chat_thread',

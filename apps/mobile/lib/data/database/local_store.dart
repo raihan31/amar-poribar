@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -94,10 +95,18 @@ class LocalStore {
       .into(db.meta)
       .insertOnConflictUpdate(MetaCompanion.insert(key: key, value: value));
 
-  /// Deletes every local row (transactions, caches, queued entries, meta) but keeps this
-  /// device's node id. Used when a different person signs in on this phone (T-MOB-16).
+  /// Deletes local rows and downloaded media but keeps this device's node id.
+  /// Used when a different person signs in on this phone (T-MOB-16).
   Future<void> wipeLocalData() async {
     await db.transaction(() async {
+      for (final entry in await db.select(db.mediaCache).get()) {
+        final file = File(entry.localPath);
+        try {
+          await file.delete();
+        } on FileSystemException {
+          if (await file.exists()) rethrow;
+        }
+      }
       for (final table in db.allTables) {
         if (table == db.meta) {
           await (db.delete(db.meta)..where((m) => m.key.equals(_nodeKey).not()))
