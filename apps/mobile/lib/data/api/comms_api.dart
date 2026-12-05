@@ -81,18 +81,45 @@ class CommsApi {
     await _t.send('DELETE', '/v1/messages/$messageId');
   }
 
-  Future<PhraseCatalogue> nudgePhrases() async => PhraseCatalogue.fromJson(
-        await _t.send('GET', '/v1/nudge-phrases') as Map<String, dynamic>,
+  /// `GET /v1/nudge-phrases?locale=` (T-COMM-08): `{items:[{id, text, textBn, textEn}]}` in
+  /// catalogue order (also accepts a bare list). `sort` is the position when the server sends
+  /// none. Rows without an id or Bangla text are skipped.
+  Future<List<NudgePhrase>> nudgePhrases({String locale = 'bn'}) async {
+    final json = await _t.send('GET', '/v1/nudge-phrases?locale=$locale');
+    final rows = json is Map ? json['items'] : json;
+    if (rows is! List) return const [];
+    final out = <NudgePhrase>[];
+    for (final r in rows) {
+      if (r is! Map) continue;
+      final id = r['id'];
+      final bn = r['textBn'] ?? (locale == 'bn' ? r['text'] : null);
+      final en = r['textEn'] ?? (locale == 'en' ? r['text'] : null);
+      if (id is! String || id.isEmpty || bn is! String || bn.isEmpty) continue;
+      final sort = r['sort'];
+      out.add(
+        NudgePhrase(
+          id: id,
+          textBn: bn,
+          textEn: en is String ? en : bn,
+          sort: sort is int ? sort : out.length + 1,
+        ),
       );
+    }
+    return out;
+  }
 
-  Future<Nudge> sendNudge(String familyId, Map<String, dynamic> body) async =>
-      Nudge.fromJson(
-        await _t.send('POST', '/v1/families/$familyId/nudges', body: body)
-            as Map<String, dynamic>,
-      );
+  /// `POST /v1/families/:id/nudges {recipientIds, phraseId, intensity}` (T-COMM-09). Returns the
+  /// raw body: `{items:[{nudgeId, recipientId, state, quietNow}]}` (or `{nudges:[{id, …}]}`).
+  Future<Object?> sendNudge(String familyId, Map<String, dynamic> body) =>
+      _t.send('POST', '/v1/families/$familyId/nudges', body: body);
 
   Future<void> replyNudge(String nudgeId, String reply) async {
     await _t.send('POST', '/v1/nudges/$nudgeId/reply', body: {'reply': reply});
+  }
+
+  /// The card of a received buzz was opened (FR-NUDGE-04).
+  Future<void> markNudgeSeen(String nudgeId) async {
+    await _t.send('POST', '/v1/nudges/$nudgeId/seen', body: const {});
   }
 
   Future<IceServers> iceServers() async => IceServers.fromJson(

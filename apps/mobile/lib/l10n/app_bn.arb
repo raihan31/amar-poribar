@@ -576,6 +576,61 @@
       }
     }
   },
+  "buzz_title": "কম্পন পাঠান",
+  "buzz_subtitle": "ফোন কাঁপবে, আওয়াজ ছাড়াই মনে করিয়ে দিন।",
+  "buzz_who": "কাকে?",
+  "buzz_what": "কী বলবেন?",
+  "buzz_howStrong": "কত জোরে?",
+  "buzz_soft": "আস্তে ·",
+  "buzz_medium": "মাঝারি ··",
+  "buzz_strong": "জোরে ···",
+  "buzz_sendOne": "{name}কে কম্পন পাঠান",
+  "@buzz_sendOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_sendMany": "{count} জনকে কম্পন পাঠান",
+  "@buzz_sendMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionOne": "{owner} ফোনে \"{phrase}\" লেখা দেখাবে এবং ফোন কাঁপবে।",
+  "@buzz_captionOne": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionMany": "সবার ফোনে \"{phrase}\" লেখা দেখাবে এবং ফোন কাঁপবে।",
+  "@buzz_captionMany": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_quietNote": "{names}: চুপ সময়, পরে দেখবেন",
+  "@buzz_quietNote": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_rateLimited": "একটু পরে আবার চেষ্টা করুন।",
+  "buzz_sent": "পাঠানো হয়েছে",
+  "buzz_failed": "পাঠানো যায়নি। আবার চেষ্টা করুন।",
+  "buzz_noMembers": "পরিবারে আর কেউ নেই। আগে কাউকে যোগ করুন।",
   "budget_add": "+ বাজেট দিন",
   "budget_listen": "শুনুন",
   "budget_allOk": "সব বাজেট ঠিক আছে",

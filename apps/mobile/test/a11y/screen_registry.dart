@@ -12,6 +12,8 @@ import 'package:amar_poribar/features/budgets/ui/budgets_screen.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/chat/ui/chat_screen.dart';
+import 'package:amar_poribar/features/buzz/state/buzz_providers.dart';
+import 'package:amar_poribar/features/buzz/ui/buzz_screen.dart';
 import 'package:amar_poribar/features/entry/data/fake_entry_repository.dart';
 import 'package:amar_poribar/features/entry/state/entry_controller.dart';
 import 'package:amar_poribar/features/entry/state/sms_paste_controller.dart';
@@ -31,6 +33,8 @@ import 'package:amar_poribar/features/onboarding/data/onboarding_repository.dart
 import 'package:amar_poribar/features/onboarding/ui/consent_screen.dart';
 import 'package:amar_poribar/features/onboarding/ui/tutorial_screen.dart';
 import 'package:amar_poribar/features/onboarding/ui/welcome_screen.dart';
+import 'package:amar_poribar/features/presence/data/presence_repository.dart';
+import 'package:amar_poribar/features/presence/state/presence_provider.dart';
 import 'package:amar_poribar/features/settings/state/preferences_controller.dart';
 import 'package:amar_poribar/features/settings/ui/settings_screen.dart';
 import 'package:amar_poribar/features/summary/data/fake_summary_repository.dart';
@@ -230,6 +234,20 @@ void registerAllScreens() {
     ],
   );
   registerScreen(
+    '2',
+    Routes.buzz,
+    (c) => const BuzzScreen(),
+    needs: [
+      nudgeRepositoryProvider.overrideWithValue(FakeNudgeRepository()),
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
+    ],
+  );
+  registerScreen(
     'B6',
     Routes.settings,
     (c) => const SettingsScreen(),
@@ -258,6 +276,7 @@ const List<String> kAllRoutes = [
   Routes.summary,
   Routes.budget,
   Routes.list,
+  Routes.buzz,
 ];
 
 /// Pre-existing screens not yet in the audit. Each screen task removes its

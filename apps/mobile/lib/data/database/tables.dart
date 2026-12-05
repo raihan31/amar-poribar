@@ -229,3 +229,35 @@ class MediaCache extends Table {
   @override
   Set<Column> get primaryKey => {mediaId};
 }
+
+/// Buzzes I sent and received (T-MOB-41, FR-NUDGE-01, -04). Server-authoritative and not
+/// HLC-synced (DEC-14): rows come from the send response and realtime `nudge` / `nudge.state`
+/// frames. [state] only moves forward: sent → delivered → seen → replied.
+@DataClassName('NudgeLogRow')
+class NudgeLog extends Table {
+  TextColumn get id => text()();
+  TextColumn get direction => text()(); // sent | received
+  TextColumn get otherUserId => text()();
+  TextColumn get phraseId => text()();
+  TextColumn get phraseText => text()();
+  TextColumn get intensity => text()(); // soft | medium | strong
+  TextColumn get state => text()(); // sent | delivered | seen | replied
+  TextColumn get reply => text().nullable()(); // coming | later | call
+  TextColumn get createdAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The buzz phrase catalogue (`GET /v1/nudge-phrases`), seeded with the seven SRS phrases so
+/// screen 2 works offline (FR-NUDGE-01).
+@DataClassName('NudgePhraseRow')
+class NudgePhrases extends Table {
+  TextColumn get id => text()();
+  TextColumn get textBn => text()();
+  TextColumn get textEn => text()();
+  IntColumn get sort => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

@@ -479,6 +479,61 @@
   "budget_statusWarning": "{percent}% used · careful",
   "budget_statusExceeded": "Budget over · {amount} extra",
   "budget_buzz": "Buzz {name}",
+  "buzz_title": "Send a buzz",
+  "buzz_subtitle": "Their phone vibrates: a reminder without any sound.",
+  "buzz_who": "To whom?",
+  "buzz_what": "What to say?",
+  "buzz_howStrong": "How strong?",
+  "buzz_soft": "Soft ·",
+  "buzz_medium": "Medium ··",
+  "buzz_strong": "Strong ···",
+  "buzz_sendOne": "Buzz {name}",
+  "@buzz_sendOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_sendMany": "Buzz {count} people",
+  "@buzz_sendMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionOne": "{owner} phone will show \"{phrase}\" and vibrate.",
+  "@buzz_captionOne": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionMany": "Everyone's phone will show \"{phrase}\" and vibrate.",
+  "@buzz_captionMany": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_quietNote": "{names}: quiet hours, they will see it later",
+  "@buzz_quietNote": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_rateLimited": "Please try again in a little while.",
+  "buzz_sent": "Sent",
+  "buzz_failed": "Could not send. Please try again.",
+  "buzz_noMembers": "No one else in the family yet. Add someone first.",
   "budget_add": "+ Set a budget",
   "budget_listen": "Listen",
   "budget_allOk": "All budgets are fine",
