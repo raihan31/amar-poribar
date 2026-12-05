@@ -101,13 +101,13 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-NOTIF-07 | M3 | done | cb94da7 | 2026-12-04 | invites: existing-account path only (families sends SMS) |
 | T-NOTIF-08 | M3 | todo |  |  |  |
 | T-COMM-01 | M3 | done | 60a727d | 2026-12-04 |  |
-| T-COMM-02 | M3 | todo |  |  |  |
+| T-COMM-02 | M3 | done | b103ed3 | 2026-12-05 | unbound frames answer err invalid; facade stubs for later tasks |
 | T-COMM-03 | M3 | todo |  |  |  |
 | T-COMM-04 | M3 | todo |  |  |  |
 | T-COMM-05 | M3 | todo |  |  |  |
 | T-COMM-06 | M3 | todo |  |  |  |
 | T-COMM-07 | M3 | todo |  |  |  |
-| T-COMM-08 | M3 | todo |  |  |  |
+| T-COMM-08 | M3 | done | 7b64188 | 2026-12-05 | routes wired by T-COMM-02 |
 | T-COMM-09 | M3 | todo |  |  |  |
 | T-COMM-10 | M3 | todo |  |  |  |
 | T-COMM-11 | M3 | todo |  |  |  |
