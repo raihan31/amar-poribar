@@ -1,10 +1,13 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { NotImplemented } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
+import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
+import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { commsRoutes } from "./http/routes.js";
+import { backfillConversationsJob } from "./jobs.js";
 export * from "./events.js";
 
 export type { Phrase };
@@ -61,6 +64,23 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     if (ctx.realtime) registerWsHandlers({ db: ctx.db, hub: ctx.realtime, authz });
     commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
     phraseRoutes(app, { db: ctx.db });
+
+    // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
+    registerMembershipHandlers(ctx.bus, { db: ctx.db, families, clock: ctx.clock });
+    ctx.jobs.register(backfillConversationsJob({ db: ctx.db, families, clock: ctx.clock }));
+    if (ctx.realtime) {
+      // Only an API instance with a database enqueues it (never unit tests or the OpenAPI build).
+      app.addHook("onReady", async () => {
+        // This hook runs before the app-level one that starts the queue; `start` is idempotent.
+        await ctx.jobs.start();
+        try {
+          if (!(await backfillPending(ctx.db))) return;
+          await ctx.jobs.send(BACKFILL_JOB, {}, { singletonKey: BACKFILL_JOB });
+        } catch (err) {
+          ctx.logger.error({ err: String(err) }, "comms: could not enqueue the conversation backfill");
+        }
+      });
+    }
     return {
       name: "comms",
       getPhrase: (id) => getPhrase(ctx.db, id),
