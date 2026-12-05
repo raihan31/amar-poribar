@@ -707,5 +707,9 @@
   "perm_nearby_title": "কাছের ফোন খোঁজার অনুমতি",
   "perm_nearby_body": "ইন্টারনেট ছাড়া পাশের ফোনের সাথে হিসাব মেলাতে ব্লুটুথ ও ওয়াই-ফাই লাগবে।",
   "perm_fullScreen_title": "কলের পর্দার অনুমতি",
-  "perm_fullScreen_body": "ফোন লক থাকলেও পরিবারের কল পুরো পর্দায় দেখাতে এই অনুমতি দিন।"
+  "perm_fullScreen_body": "ফোন লক থাকলেও পরিবারের কল পুরো পর্দায় দেখাতে এই অনুমতি দিন।",
+  "call_quality_good": "ভালো সংযোগ",
+  "call_quality_weak": "দুর্বল সংযোগ",
+  "call_quality_none": "সংযোগ নেই",
+  "call_quality_audioOnly": "শুধু কথা চলছে"
 }
