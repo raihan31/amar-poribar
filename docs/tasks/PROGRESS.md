@@ -266,7 +266,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-33 | M3 | done | 6ac581f | 2026-12-05 | comms API via local types + mocks; separate IndexedDB outbox.messages |
 | T-WEB-34 | M3 | todo |  |  |  |
 | T-WEB-35 | M6 | todo |  |  |  |
-| T-WEB-36 | M3 | todo |  |  |  |
+| T-WEB-36 | M3 | done | 463c3dc | 2026-12-05 | FCM behind port; separate SW scope |
 | T-WEB-37 | M2 | done | 3ba8d81a9 | 2026-11-11 |  |
 | T-WEB-38 | M2 | done | 0a992654f | 2026-11-13 |  |
 | T-WEB-39 | M3 | todo |  |  |  |
