@@ -22,6 +22,7 @@ export const implementedScreens: Record<string, string> = {
   Buzz: "app/(app)/buzz/page.tsx",
   ChatList: "app/(app)/chat/page.tsx",
   Chat: "app/(app)/chat/[conversationId]/page.tsx",
+  VoiceNote: "app/(app)/voice-note/page.tsx",
 };
 
 /** Design screens the web app does not implement (mobile only). */

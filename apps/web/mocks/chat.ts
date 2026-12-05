@@ -2,7 +2,8 @@ import { http, HttpResponse, type HttpHandler } from "msw";
 import { demoFamily, fid } from "./fixtures";
 
 /**
- * Mock comms routes (T-COMM-04/05/06 contracts) for tests and `AP_MOCK=1` until the API serves them.
+ * Mock comms routes (T-COMM-04/05/06, media T-COMM-13/14 contracts) for tests and `AP_MOCK=1` until
+ * the API serves them. Media uploads go to an in-memory "bucket" behind `/v1/mock-storage/:id`.
  * State lives in memory: sends are idempotent on the client id (AC-18), reads reset unread, deletes
  * leave tombstones.
  */
@@ -32,7 +33,31 @@ const M = demo.members.map((m) => m.userId);
 const nameOf = (id: string) => demo.members.find((m) => m.userId === id)?.name ?? "";
 const [abbu, ammu, , dadi, tanvir] = M as [string, string, string, string, string];
 
+interface MockMedia {
+  id: string;
+  conversationId: string;
+  kind: "voice" | "video";
+  mime: string;
+  durationMs: number;
+  bytes: number;
+  status: "pending" | "ready";
+  data: ArrayBuffer | null;
+  thumbId?: string;
+}
+
+/** Limits of T-COMM-13/14 and the accepted types of FR-VNOTE-02 / T-WEB §0.5. */
+const MEDIA_RULES = {
+  voice: {
+    maxMs: 60_000,
+    maxBytes: 614_400,
+    mimes: ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"],
+  },
+  video: { maxMs: 30_000, maxBytes: 8_388_608, mimes: ["video/mp4", "video/webm"] },
+} as const;
+
 let conversations: MockConversation[] = [];
+let media = new Map<string, MockMedia>();
+let mediaSeq = 0;
 let messages: MockMessage[] = [];
 let seq = 0;
 
@@ -49,6 +74,8 @@ function add(m: Omit<MockMessage, "id" | "clientId" | "media" | "meta" | "delete
 
 export function resetChatMock(now = Date.now()): void {
   seq = 0;
+  mediaSeq = 0;
+  media = new Map();
   const at = (minutesAgo: number) => new Date(now - minutesAgo * 60_000).toISOString();
   conversations = [
     { id: fid("v", 1), kind: "group", title: "সবাই", memberIds: M, lastRead: {} },
@@ -106,6 +133,18 @@ export function resetChatMock(now = Date.now()): void {
     createdAt: at(5),
     media: { id: fid("x", 1), durationMs: 12_000 },
   });
+  for (const m of messages)
+    if (m.media)
+      media.set(m.media.id, {
+        id: m.media.id,
+        conversationId: m.conversationId,
+        kind: m.kind === "video" ? "video" : "voice",
+        mime: m.kind === "video" ? "video/mp4" : "audio/mp4",
+        durationMs: m.media.durationMs,
+        bytes: 0,
+        status: "ready",
+        data: null,
+      });
   // Everyone else has read the group up to the last message, so the sender sees "পড়েছে".
   for (const id of [ammu, dadi, tanvir]) conversations[0]!.lastRead[id] = messages[messages.length - 2]!.id;
 }
@@ -130,6 +169,107 @@ function toJson(m: MockMessage, me: string) {
 }
 
 const ME = abbu;
+
+const problem = (status: number, code: string) => HttpResponse.json({ error: { code, message: code } }, { status });
+
+/** One second of silence as WAV, served for seeded notes that have no uploaded bytes. */
+function silence(): ArrayBuffer {
+  const rate = 8000;
+  const buf = new ArrayBuffer(44 + rate);
+  const v = new DataView(buf);
+  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF");
+  v.setUint32(4, 36 + rate, true);
+  str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  str(36, "data");
+  v.setUint32(40, rate, true);
+  new Uint8Array(buf, 44).fill(128);
+  return buf;
+}
+
+/** Presigned PUT stand-in: goes through the BFF proxy, so it needs the CSRF header like any write. */
+function mockUpload(id: string, mime: string) {
+  return {
+    url: `/api/proxy/v1/mock-storage/${id}`,
+    method: "PUT",
+    headers: { "Content-Type": mime, "x-ap-csrf": "1" },
+    expiresAt: new Date(Date.now() + 600_000).toISOString(),
+  };
+}
+
+function presign(kind: "voice" | "video") {
+  return async ({
+    params,
+    request,
+  }: {
+    params: Record<string, string | readonly string[] | undefined>;
+    request: Request;
+  }) => {
+    const b = (await request.json()) as { durationMs: number; bytes: number; mime: string; thumbBytes?: number };
+    const rule = MEDIA_RULES[kind];
+    if (!conversations.some((c) => c.id === params.cid)) return problem(404, "not_found");
+    if (b.durationMs > rule.maxMs || b.bytes > rule.maxBytes) return problem(413, "media_too_large");
+    if (!(rule.mimes as readonly string[]).includes(b.mime)) return problem(415, "media_type");
+    mediaSeq += 1;
+    const id = fid("y", mediaSeq);
+    const row: MockMedia = {
+      id,
+      conversationId: String(params.cid),
+      kind,
+      mime: b.mime,
+      durationMs: b.durationMs,
+      bytes: b.bytes,
+      status: "pending",
+      data: null,
+    };
+    media.set(id, row);
+    if (kind === "voice") return HttpResponse.json({ mediaId: id, upload: mockUpload(id, b.mime) });
+    const thumbId = `${id}-t`;
+    row.thumbId = thumbId;
+    media.set(thumbId, { ...row, id: thumbId, mime: "image/jpeg", bytes: b.thumbBytes ?? 0 });
+    return HttpResponse.json({
+      mediaId: id,
+      uploads: { video: mockUpload(id, b.mime), video_thumb: mockUpload(thumbId, "image/jpeg") },
+    });
+  };
+}
+
+function confirm(kind: "voice" | "video") {
+  return async ({
+    params,
+    request,
+  }: {
+    params: Record<string, string | readonly string[] | undefined>;
+    request: Request;
+  }) => {
+    const { clientId } = (await request.json()) as { clientId: string };
+    const m = media.get(String(params.id));
+    if (!m || m.kind !== kind) return problem(404, "not_found");
+    const existing = messages.find((x) => x.conversationId === m.conversationId && x.clientId === clientId);
+    if (existing) return HttpResponse.json(toJson(existing, ME));
+    if (!m.data) return problem(409, "upload_mismatch");
+    m.status = "ready";
+    if (m.thumbId) media.get(m.thumbId)!.status = "ready";
+    add({
+      conversationId: m.conversationId,
+      clientId,
+      senderId: ME,
+      kind,
+      body: null,
+      createdAt: new Date().toISOString(),
+      media: { id: m.id, durationMs: m.durationMs },
+      meta: m.thumbId ? { durationMs: m.durationMs, thumbMediaId: m.thumbId } : { durationMs: m.durationMs },
+    });
+    return HttpResponse.json(toJson(messages[messages.length - 1]!, ME), { status: 201 });
+  };
+}
 
 export const chatHandlers: HttpHandler[] = [
   http.get(`${F}/conversations`, () => {
@@ -210,6 +350,36 @@ export const chatHandlers: HttpHandler[] = [
     if (!c) return HttpResponse.json({ error: { code: "not_found", message: "Not found" } }, { status: 404 });
     if ((c.lastRead[ME] ?? "") < upTo) c.lastRead[ME] = upTo;
     return HttpResponse.json({ lastReadMessageId: c.lastRead[ME] });
+  }),
+  http.post("*/v1/conversations/:cid/voice-notes", presign("voice")),
+  http.post("*/v1/conversations/:cid/video-messages", presign("video")),
+  http.post("*/v1/voice-notes/:id/confirm", confirm("voice")),
+  http.post("*/v1/video-messages/:id/confirm", confirm("video")),
+  http.put("*/v1/mock-storage/:id", async ({ params, request }) => {
+    const m = media.get(String(params.id));
+    if (!m) return problem(404, "not_found");
+    m.data = await request.arrayBuffer();
+    return new HttpResponse(null, { status: 200 });
+  }),
+  http.get("*/v1/mock-storage/:id", ({ params }) => {
+    const m = media.get(String(params.id));
+    if (!m || m.status !== "ready") return problem(404, "not_found");
+    const body = m.data && m.data.byteLength > 0 ? m.data : silence();
+    return new HttpResponse(body, { headers: { "content-type": m.data ? m.mime.split(";")[0]! : "audio/wav" } });
+  }),
+  http.get("*/v1/media/:id", ({ params }) => {
+    const m = media.get(String(params.id));
+    if (!m || m.status !== "ready") return problem(404, "not_found");
+    return HttpResponse.json(
+      {
+        url: `/api/proxy/v1/mock-storage/${m.id}`,
+        expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        contentType: m.mime,
+        bytes: m.bytes,
+        durationMs: m.durationMs,
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
   }),
   http.delete("*/v1/messages/:id", ({ params }) => {
     const m = messages.find((x) => x.id === params.id);
