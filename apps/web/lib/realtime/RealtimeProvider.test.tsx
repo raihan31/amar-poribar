@@ -63,10 +63,12 @@ beforeEach(async () => {
     // The `ws` client upgrades over plain HTTP, which MSW would otherwise reject as unhandled.
     http.get(`http://localhost:${ws.port}/v1/ws`, () => passthrough()),
     http.get("*/api/proxy/v1/families/fam-1/presence", () =>
-      HttpResponse.json([
-        { userId: "u1", online: true, lastSeenAt: null },
-        { userId: "u2", online: false, lastSeenAt: null },
-      ]),
+      HttpResponse.json({
+        items: [
+          { userId: "u1", online: true, lastSeenBucket: "now", quietNow: false },
+          { userId: "u2", online: false, lastSeenBucket: "earlier", quietNow: false },
+        ],
+      }),
     ),
   );
 });

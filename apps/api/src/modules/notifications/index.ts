@@ -3,7 +3,7 @@ import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { deliverInvite, registerNotificationHandlers, type HandlerDeps } from "./app/handlers.js";
 import { createNotifier, type Notifier, type NotifierIdentity } from "./app/notifier.js";
 import type { NotifyInput, NotifyResult, Preferences } from "./app/notify-types.js";
-import { isQuietNowFor, readPreferences } from "./app/preferences.js";
+import { isQuietNowFor, readPreferences, updatePreferences } from "./app/preferences.js";
 import { UNBOUND_REMINDER_PORTS, type ReminderPorts } from "./app/reminders.js";
 import { inboxRoutes } from "./http/inbox-routes.js";
 import { preferencesRoutes } from "./http/preferences-routes.js";
@@ -51,12 +51,18 @@ export function isQuietNow(ctx: ModuleContext, userId: string): Promise<boolean>
   return isQuietNowFor(ctx.db, userId, ctx.clock());
 }
 
+/** Sets the user's "hide my presence" switch (FR-PRES-02); used by comms' `presence.hide` frame (T-COMM-12). */
+export async function setHidePresence(ctx: ModuleContext, userId: string, hide: boolean): Promise<void> {
+  await updatePreferences(ctx.db, userId, { hidePresence: hide });
+}
+
 /** Public surface of the notifications module. Other modules may import only this file (SRS R1). */
 export interface NotificationsFacade {
   readonly name: "notifications";
   notify: typeof notify;
   getPreferences: typeof getPreferences;
   isQuietNow: typeof isQuietNow;
+  setHidePresence: typeof setHidePresence;
   /**
    * Supplies `ledger.hasLoggedToday` and `recurring.listDueReminders` to the reminder jobs (T-NOTIF-08). Called by
    * the composition layer, since notifications may not depend on those modules (SRS §3.3).
@@ -75,7 +81,7 @@ export const notificationsModule: ModuleDefinition<NotificationsFacade> = {
   dependsOn: ["identity", "families"],
   async register(app, ctx) {
     notificationsRoutes(app);
-    preferencesRoutes(app, { db: ctx.db });
+    preferencesRoutes(app, { db: ctx.db, bus: ctx.bus });
     inboxRoutes(app, { db: ctx.db, clock: ctx.clock });
     // Chosen by PUSH_DRIVER; handed to app/notifier.ts below.
     const cfg = (ctx.config ?? {}) as { pushDriver?: "fcm" | "fake"; fcmCredentialsJson?: string };
@@ -137,6 +143,7 @@ export const notificationsModule: ModuleDefinition<NotificationsFacade> = {
       notify,
       getPreferences,
       isQuietNow,
+      setHidePresence,
       bindReminderPorts(ports) {
         reminderPorts = { ...reminderPorts, ...ports };
       },

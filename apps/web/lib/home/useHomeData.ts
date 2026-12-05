@@ -8,7 +8,11 @@ import type { BudgetRow, Member } from "@/lib/types";
 export interface PresenceRow {
   userId: string;
   online: boolean;
+  /** Set from a live `presence` frame's `ts`; the server list never sends exact times (DEC-15). */
   lastSeenAt?: string | null;
+  /** From `GET /v1/families/:id/presence` (T-COMM-12). */
+  lastSeenBucket?: "now" | "today_morning" | "today_noon" | "today_evening" | "yesterday" | "earlier";
+  quietNow?: boolean;
 }
 
 export interface ActivityItem {
@@ -55,7 +59,11 @@ export function useFamilyMembers(familyId: string) {
 export function usePresence(familyId: string) {
   return useQuery({
     queryKey: qk.family(familyId).presence(),
-    queryFn: () => api<PresenceRow[]>(`/v1/families/${familyId}/presence`),
+    // The server answers `{items}` (T-COMM-12); a bare list is accepted too.
+    queryFn: async () => {
+      const r = await api<{ items: PresenceRow[] } | PresenceRow[]>(`/v1/families/${familyId}/presence`);
+      return Array.isArray(r) ? r : r.items;
+    },
     refetchInterval: 30_000,
   });
 }

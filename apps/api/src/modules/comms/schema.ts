@@ -187,3 +187,14 @@ export const jobState = commsSchema.table("job_state", {
   name: text("name").primaryKey(),
   doneAt: timestamp("done_at", { withTimezone: true }).notNull(),
 });
+
+/**
+ * Presence (T-COMM-12, DEC-15): when each user was last connected. `online` is set on the first socket and cleared
+ * on the debounced disconnect; exact times never leave the server (only `lastSeenBucket` words).
+ */
+export const presenceSeen = commsSchema.table("presence_seen", {
+  // identity.users.id
+  userId: uuid("user_id").primaryKey(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull(),
+  online: boolean("online").notNull().default(false),
+});

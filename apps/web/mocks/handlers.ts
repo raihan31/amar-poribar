@@ -172,7 +172,14 @@ export const handlers: HttpHandler[] = [
     });
   }),
   http.get(`${F}/presence`, () =>
-    HttpResponse.json(demo.members.map((m, i) => ({ userId: m.userId, online: i % 2 === 0, lastSeenAt: null }))),
+    HttpResponse.json({
+      items: demo.members.map((m, i) => ({
+        userId: m.userId,
+        online: i % 2 === 0,
+        lastSeenBucket: i % 2 === 0 ? "now" : "today_morning",
+        quietNow: false,
+      })),
+    }),
   ),
   http.get(`${F}/activity`, () => HttpResponse.json([])),
   http.get("*/v1/inbox", () => HttpResponse.json({ items: inbox, nextCursor: null, unread: inbox.length })),

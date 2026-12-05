@@ -59,6 +59,8 @@ export interface WsHandlersDeps {
   db: Db;
   hub: CommsHub;
   authz: CommsAuthz;
+  /** A false result drops a private or rate-limited typing frame silently. */
+  typingGate?: (userId: string, conversationId: string) => Promise<boolean>;
 }
 
 /**
@@ -67,7 +69,7 @@ export interface WsHandlersDeps {
  * conversation membership (`not_found`). Success is acknowledged by the hub; failures answer `err`.
  * Frames whose implementation has not been bound yet answer `invalid`.
  */
-export function registerWsHandlers({ db, hub, authz }: WsHandlersDeps): CommsWsRouter {
+export function registerWsHandlers({ db, hub, authz, typingGate }: WsHandlersDeps): CommsWsRouter {
   const routes = new Map<WsClientFrameType, Route>([
     ["typing", { schema: WsTypingClientFrameSchema, conversation: true }],
     ["msg.read", { schema: WsMsgReadFrameSchema, conversation: true }],
@@ -104,6 +106,7 @@ export function registerWsHandlers({ db, hub, authz }: WsHandlersDeps): CommsWsR
 
   // Typing indicator (screen Chat): relayed to the other current members, never stored.
   router.handle("typing", async ({ session, conversation }) => {
+    if (typingGate && !(await typingGate(session.userId, conversation!.id))) return;
     const members = await conversationsRepo.listCurrentMemberIds(db, conversation!.id);
     await Promise.all(
       members
