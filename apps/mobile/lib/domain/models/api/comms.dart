@@ -5,44 +5,101 @@ part 'comms.g.dart';
 // Shapes follow SRS 6.1 (module comms). No server route exists yet, so there
 // are no shared fixtures for these; they are not covered by the contract test.
 
+/// One item of `GET /v1/families/:id/conversations` (T-COMM-04).
 @JsonSerializable(explicitToJson: true)
 class Conversation {
   final String id;
-  final String familyId;
+  final String? familyId;
   final String kind; // group | direct
   final String? key;
+  final String? title;
   final int unread;
+  final ConversationLast? last;
+  final List<ConversationMember> members;
   const Conversation({
     required this.id,
-    required this.familyId,
+    this.familyId,
     required this.kind,
     this.key,
+    this.title,
     this.unread = 0,
+    this.last,
+    this.members = const [],
   });
   factory Conversation.fromJson(Map<String, dynamic> j) =>
       _$ConversationFromJson(j);
   Map<String, dynamic> toJson() => _$ConversationToJson(this);
 }
 
+/// The newest message of a conversation, as the list shows it.
+@JsonSerializable(explicitToJson: true)
+class ConversationLast {
+  final String id;
+  final String kind;
+  final String? preview;
+  final String? senderId;
+  final String createdAt;
+  const ConversationLast({
+    required this.id,
+    required this.kind,
+    this.preview,
+    this.senderId,
+    required this.createdAt,
+  });
+  factory ConversationLast.fromJson(Map<String, dynamic> j) =>
+      _$ConversationLastFromJson(j);
+  Map<String, dynamic> toJson() => _$ConversationLastToJson(this);
+}
+
+@JsonSerializable(explicitToJson: true)
+class ConversationMember {
+  final String userId;
+  final String? displayName;
+  const ConversationMember({required this.userId, this.displayName});
+  factory ConversationMember.fromJson(Map<String, dynamic> j) =>
+      _$ConversationMemberFromJson(j);
+  Map<String, dynamic> toJson() => _$ConversationMemberToJson(this);
+}
+
+/// Who has read one of my messages (T-COMM-06).
+@JsonSerializable(explicitToJson: true)
+class MessageReceipt {
+  final String userId;
+  final String? readAt;
+  const MessageReceipt({required this.userId, this.readAt});
+  factory MessageReceipt.fromJson(Map<String, dynamic> j) =>
+      _$MessageReceiptFromJson(j);
+  Map<String, dynamic> toJson() => _$MessageReceiptToJson(this);
+}
+
+/// A chat message (SRS §8.2, T-COMM-05). [senderId] is null for system cards.
 @JsonSerializable(explicitToJson: true)
 class Message {
   final String id;
   final String conversationId;
-  final String senderId;
+  final String? clientId;
+  final String? senderId;
   final String kind; // text | voice | video | system
   final String? body;
   final String? mediaId;
+  final int? durationMs;
+  final Map<String, dynamic> meta;
   final String createdAt;
   final String? deletedAt;
+  final List<MessageReceipt> receipts;
   const Message({
     required this.id,
     required this.conversationId,
-    required this.senderId,
+    this.clientId,
+    this.senderId,
     required this.kind,
     this.body,
     this.mediaId,
+    this.durationMs,
+    this.meta = const {},
     required this.createdAt,
     this.deletedAt,
+    this.receipts = const [],
   });
   factory Message.fromJson(Map<String, dynamic> j) => _$MessageFromJson(j);
   Map<String, dynamic> toJson() => _$MessageToJson(this);

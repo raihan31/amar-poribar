@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../app/push_wiring.dart' show deviceIdProvider;
+import '../../features/chat/state/chat_providers.dart'
+    show chatRepositoryProvider;
 import '../../features/family/state/active_family.dart';
 import '../../features/notifications/state/inbox_providers.dart';
 import '../../presentation/providers/auth_provider.dart';
@@ -38,6 +40,7 @@ final realtimeConnectorProvider = Provider<SocketConnector>((ref) {
 final realtimeCatchUpsProvider = Provider<List<CatchUp>>((ref) {
   return [
     CatchUpFn(() => ref.read(inboxRepositoryProvider).refresh()),
+    CatchUpFn(() => ref.read(chatRepositoryProvider).catchUp()),
   ];
 });
 

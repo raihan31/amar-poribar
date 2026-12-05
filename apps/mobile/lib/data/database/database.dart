@@ -20,6 +20,10 @@ part 'database.g.dart';
     Meta,
     PendingEntries,
     InboxItems,
+    Conversations,
+    Messages,
+    OutboxMessages,
+    MediaCache,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -39,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -71,6 +75,18 @@ class AppDatabase extends _$AppDatabase {
             );
           }
           if (from < 6) await m.createTable(inboxItems);
+          if (from < 7) {
+            await m.createTable(conversations);
+            await m.createTable(messages);
+            await m.createTable(outboxMessages);
+            await m.createTable(mediaCache);
+            // IF NOT EXISTS: tables are created with IF NOT EXISTS too, so a step that runs
+            // again (an older schema test migrating to v6, then reopening at v7) stays harmless.
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS msg_conv_time '
+              'ON messages (conversation_id, created_at DESC)',
+            );
+          }
         },
       );
 }

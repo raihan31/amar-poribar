@@ -2,15 +2,47 @@ import '../../domain/models/api/common.dart';
 import '../../domain/models/api/comms.dart';
 import 'api_transport.dart';
 
+/// `GET /v1/families/:id/conversations` (T-COMM-04): the items and the tab badge total.
+class ConversationList {
+  final List<Conversation> items;
+  final int totalUnread;
+  const ConversationList(this.items, this.totalUnread);
+}
+
 class CommsApi {
   final ApiTransport _t;
   CommsApi(this._t);
 
-  Future<List<Conversation>> conversations(String familyId) async => decodeList(
-        await _t.send('GET', '/v1/families/$familyId/conversations'),
-        Conversation.fromJson,
+  Future<List<Conversation>> conversations(String familyId) async =>
+      (await conversationList(familyId)).items;
+
+  /// The list with `totalUnread`. Accepts the `{totalUnread, items}` object of T-COMM-04 and a
+  /// bare list.
+  Future<ConversationList> conversationList(String familyId) async {
+    final json = await _t.send('GET', '/v1/families/$familyId/conversations');
+    if (json is Map<String, dynamic>) {
+      final items = decodeList(json['items'], Conversation.fromJson);
+      final total = json['totalUnread'];
+      return ConversationList(
+        items,
+        total is int ? total : items.fold(0, (s, c) => s + c.unread),
+      );
+    }
+    final items = decodeList(json, Conversation.fromJson);
+    return ConversationList(items, items.fold(0, (s, c) => s + c.unread));
+  }
+
+  /// Opens (or returns) the direct conversation with [withUserId].
+  Future<Conversation> openDirect(String familyId, String withUserId) async =>
+      Conversation.fromJson(
+        await _t.send(
+          'POST',
+          '/v1/families/$familyId/conversations',
+          body: {'withUserId': withUserId},
+        ) as Map<String, dynamic>,
       );
 
+  /// Newest first, up to 50 per page; [cursor] is a message id.
   Future<Page<Message>> messages(
     String conversationId, {
     String? cursor,
@@ -23,6 +55,7 @@ class CommsApi {
         Message.fromJson,
       );
 
+  /// Body `{id: <client UUID>, body}`; the same id twice returns the same message.
   Future<Message> sendMessage(
     String conversationId,
     Map<String, dynamic> body,
@@ -41,6 +74,11 @@ class CommsApi {
       '/v1/conversations/$conversationId/read',
       body: {'upTo': upToMessageId},
     );
+  }
+
+  /// Deletes my own message for everyone (within 24 h, FR-CHAT-07).
+  Future<void> deleteMessage(String messageId) async {
+    await _t.send('DELETE', '/v1/messages/$messageId');
   }
 
   Future<PhraseCatalogue> nudgePhrases() async => PhraseCatalogue.fromJson(
