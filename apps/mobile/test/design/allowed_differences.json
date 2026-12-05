@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "screen": "Chat",
+    "design": "আজ বাজারে ইলিশ উঠেছে, নেব",
+    "reason": "Sample message text on the board: user content from the chat repository, not app copy."
+  },
+  {
+    "screen": "Chat",
+    "design": "হ্যাঁ, দুই কেজি নিন",
+    "reason": "Sample message text on the board: user content from the chat repository, not app copy."
+  },
+  {
+    "screen": "Chat",
+    "design": "এখানে লিখুন…",
+    "reason": "Composer text field: the composer is T-MOB-40 (composer.dart), which adds its strings."
+  },
+  {
+    "screen": "Chat",
+    "design": "ভয়েস রেকর্ড",
+    "reason": "Composer mic button: the composer is T-MOB-40 (composer.dart), which adds its strings."
+  }
+]
