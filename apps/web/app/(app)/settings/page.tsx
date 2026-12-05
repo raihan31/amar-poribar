@@ -71,6 +71,7 @@ export default function SettingsPage() {
             />
           )}
           <QuietHoursRow start={prefs.quietStart} end={prefs.quietEnd} onChange={save} />
+          <SettingRow title={t("inbox.title")} href="/notifications" />
         </section>
 
         <section className="set-card">
