@@ -1,6 +1,6 @@
 import { makeFormatters } from "@/lib/i18n/format";
 import { translate, type TKey, type TVars } from "@/lib/i18n/useT";
-import { dividerLabel, duration, rowTime } from "./format";
+import { dividerLabel, duration, possessive, rowTime } from "./format";
 
 const f = makeFormatters({ locale: "bn", numerals: "bn" });
 const t = (k: TKey, v?: TVars) => translate("bn", k, v);
@@ -23,5 +23,13 @@ describe("chat format", () => {
   it("duration as m:ss in Bangla digits", () => {
     expect(duration(12_000, f.num)).toBe("০:১২");
     expect(duration(84_000, f.num)).toBe("১:২৪");
+  });
+
+  it("possessive names for media labels", () => {
+    expect(possessive("দাদি", "bn")).toBe("দাদির");
+    expect(possessive("আম্মু", "bn")).toBe("আম্মুর");
+    expect(possessive("তানভীর", "bn")).toBe("তানভীরের");
+    expect(possessive("Dadi", "en")).toBe("Dadi's");
+    expect(possessive("Abbas", "en")).toBe("Abbas'");
   });
 });

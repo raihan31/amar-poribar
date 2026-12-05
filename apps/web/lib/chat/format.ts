@@ -85,6 +85,17 @@ export function toChatMembers(rows: ReadonlyArray<Record<string, unknown>> | und
   }));
 }
 
+/** Owner form of a name: "দাদি" → "দাদির", "তানভীর" → "তানভীরের"; English "Dadi's". */
+export function possessive(name: string, locale: "bn" | "en"): string {
+  const n = name.trim();
+  if (!n) return n;
+  if (locale === "en") return /s$/i.test(n) ? `${n}'` : `${n}'s`;
+  const last = n.charCodeAt(n.length - 1);
+  // Ends in a vowel sign (া … ৌ) or an independent vowel (অ … ঔ): add "র"; after a consonant "ের".
+  const vowel = (last >= 0x09be && last <= 0x09cc) || (last >= 0x0985 && last <= 0x0994);
+  return `${n}${vowel ? "র" : "ের"}`;
+}
+
 export function durationMsOf(m: Pick<LastMessage, "media" | "meta">): number | null {
   const v = m.media?.durationMs ?? (m.meta as { durationMs?: unknown } | null | undefined)?.durationMs;
   return typeof v === "number" ? v : null;

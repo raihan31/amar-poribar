@@ -11,6 +11,7 @@ import {
   uuidv7,
   type OutgoingMessage,
 } from "@/lib/chat/outbox";
+import { flushMediaOutbox, retryMediaNote, useMediaOutbox, type MediaNote } from "@/lib/media/upload";
 import { prependItem } from "@/lib/realtime/bridge";
 import { useRealtime } from "@/lib/realtime/useRealtime";
 import { api } from "../client";
@@ -41,6 +42,8 @@ export interface ChatMessage {
   readBy?: string[];
   /** Client only: still in the outbox. */
   status?: "sending" | "failed";
+  /** Client only: a voice/video note waiting in `outbox.media`, playable before upload. */
+  localBlob?: Blob | null;
 }
 
 export interface LastMessage {
@@ -134,11 +137,30 @@ function pending(m: OutgoingMessage): ChatMessage {
   };
 }
 
+function pendingMedia(n: MediaNote): ChatMessage {
+  return {
+    id: n.id,
+    clientId: n.id,
+    conversationId: n.conversationId,
+    senderId: n.senderId,
+    kind: n.kind,
+    body: null,
+    media: { durationMs: n.durationMs },
+    localBlob: n.blob,
+    createdAt: n.queuedAt,
+    status: n.failed ? "failed" : "sending",
+  };
+}
+
 /**
  * Server pages (newest first) plus outbox entries, oldest first, each message once: a row is the same
  * message as another when its id or client id matches (own send echoed back over the socket).
  */
-export function mergeMessages(pages: MessagePage[] | undefined, queued: OutgoingMessage[]): ChatMessage[] {
+export function mergeMessages(
+  pages: MessagePage[] | undefined,
+  queued: OutgoingMessage[],
+  media: MediaNote[] = [],
+): ChatMessage[] {
   const seen = new Set<string>();
   const out: ChatMessage[] = [];
   for (const page of pages ?? []) {
@@ -150,7 +172,10 @@ export function mergeMessages(pages: MessagePage[] | undefined, queued: Outgoing
     }
   }
   out.reverse();
-  for (const q of queued) if (!seen.has(q.id)) out.push(pending(q));
+  const waiting = [...queued.map(pending), ...media.map(pendingMedia)].sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt),
+  );
+  for (const q of waiting) if (!seen.has(q.id)) out.push(q);
   return out;
 }
 
@@ -168,7 +193,8 @@ export function useMessages(familyId: string, conversationId: string) {
     maxPages: MAX_PAGES,
   });
   const queued = useChatOutbox(conversationId);
-  const messages = useMemo(() => mergeMessages(query.data?.pages, queued), [query.data, queued]);
+  const media = useMediaOutbox(conversationId);
+  const messages = useMemo(() => mergeMessages(query.data?.pages, queued, media), [query.data, queued, media]);
   return { ...query, messages };
 }
 
@@ -199,13 +225,35 @@ function asRow(m: OutgoingMessage, row: unknown): ChatMessage {
   };
 }
 
+/** The thread row for a confirmed voice/video note (T-WEB-34); the server's row wins where present. */
+export function mediaRow(
+  n: Pick<MediaNote, "id" | "conversationId" | "senderId" | "kind" | "durationMs">,
+  row: unknown,
+): ChatMessage {
+  const r = (row && typeof row === "object" ? row : {}) as Partial<ChatMessage>;
+  return {
+    ...r,
+    id: r.id ?? n.id,
+    clientId: r.clientId ?? n.id,
+    conversationId: r.conversationId ?? n.conversationId,
+    senderId: r.senderId ?? n.senderId,
+    kind: r.kind ?? n.kind,
+    body: r.body ?? null,
+    media: r.media ?? { durationMs: n.durationMs },
+    createdAt: r.createdAt ?? new Date().toISOString(),
+  };
+}
+
 /** Send, retry and flush through the outbox; stored rows go straight into the thread cache. */
 export function useChatSender(familyId: string) {
   const qc = useQueryClient();
-  const flush = useCallback(
-    () => flushChatOutbox({ onSent: (m, row) => storeSentMessage(qc, m.familyId, asRow(m, row)) }).catch(() => 0),
-    [qc],
-  );
+  const flush = useCallback(async () => {
+    const [text, media] = await Promise.all([
+      flushChatOutbox({ onSent: (m, row) => storeSentMessage(qc, m.familyId, asRow(m, row)) }).catch(() => 0),
+      flushMediaOutbox({ onSent: (n, row) => storeSentMessage(qc, n.familyId, mediaRow(n, row)) }).catch(() => 0),
+    ]);
+    return text + media;
+  }, [qc]);
   const send = useCallback(
     async (conversationId: string, body: string, senderId: string | null) => {
       await enqueueMessage({ id: uuidv7(), familyId, conversationId, body, senderId });
@@ -216,6 +264,7 @@ export function useChatSender(familyId: string) {
   const retry = useCallback(
     (id: string) => {
       retryMessage(id);
+      retryMediaNote(id);
       void flush();
     },
     [flush],

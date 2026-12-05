@@ -111,4 +111,26 @@ describe("conversation helpers", () => {
       ["c", "failed"],
     ]);
   });
+
+  it("waiting voice note shows as sending until the server copy arrives", () => {
+    const blob = new Blob(["x"]);
+    const note = {
+      id: "vn",
+      familyId: FAMILY,
+      conversationId: CID,
+      senderId: "u1",
+      kind: "voice" as const,
+      blob,
+      mime: "audio/webm;codecs=opus",
+      durationMs: 12_000,
+      queuedAt: "2026-12-05T12:00:00Z",
+      tries: 1,
+      failed: false,
+    };
+    const queued = mergeMessages([{ items: [msg("m1", "u2", "a")] }], [], [note]);
+    expect(queued[1]).toMatchObject({ id: "vn", kind: "voice", status: "sending", localBlob: blob });
+    const stored = mergeMessages([{ items: [{ ...msg("m9", "u1", ""), kind: "voice", clientId: "vn" }] }], [], [note]);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]!.status).toBeUndefined();
+  });
 });

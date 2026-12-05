@@ -46,6 +46,30 @@ describe("MessageBubble", () => {
     expect(onSpeak).toHaveBeenCalledWith(base.body);
   });
 
+  it("voice and video bubbles are playable", () => {
+    const media = { ...base, body: null, senderId: "u2" };
+    const { rerender } = render(
+      <MessageBubble
+        message={{ ...media, kind: "voice", media: { id: "md1", durationMs: 18_000 } }}
+        mine={false}
+        senderName="দাদি"
+        time=""
+      />,
+    );
+    expect(screen.getByRole("button", { name: "শুনুন" })).toBeInTheDocument();
+    expect(screen.getByText("দাদির ভয়েস · ০:১৮")).toBeInTheDocument();
+
+    rerender(
+      <MessageBubble
+        message={{ ...media, kind: "video", media: { id: "md2", durationMs: 24_000 } }}
+        mine={false}
+        senderName="তানভীর"
+        time=""
+      />,
+    );
+    expect(screen.getByRole("button", { name: "তানভীরের ভিডিও · ০:২৪" })).toBeInTheDocument();
+  });
+
   it("failed send offers retry", async () => {
     const onRetry = vi.fn();
     render(<MessageBubble message={{ ...base, status: "failed" }} mine senderName="" time="" onRetry={onRetry} />);
