@@ -41,6 +41,8 @@ export interface FamiliesFacade {
   /** The user's families with role, status, member limit and member count (family switcher, F2). */
   listMemberships(userId: string): Promise<MembershipSummary[]>;
   listMemberIds(familyId: string): Promise<string[]>;
+  /** Every user who belongs to at least one family, ascending by id, ids greater than `after` (daily reminder). */
+  listMemberUserIds(after: string | null, limit: number): Promise<string[]>;
   isMember(familyId: string, userId: string): Promise<boolean>;
   getMemberRoles(familyId: string): Promise<Map<string, Role>>;
   /** Display name (else phone) per user id; ids without a user are absent. Ledger uses it for member breakdowns. */
@@ -123,6 +125,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
       async listMemberIds(familyId) {
         return (await memberRepo.listMembers(ctx.db, familyId)).map((m) => m.userId);
       },
+      listMemberUserIds: (after, limit) => memberRepo.listUserIdsPage(ctx.db, after, limit),
       async isMember(familyId, userId) {
         return (await memberRepo.memberRole(ctx.db, familyId, userId)) !== null;
       },

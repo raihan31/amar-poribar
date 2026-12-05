@@ -46,7 +46,38 @@ export function dateLabel(iso: string, locale: Locale): string {
   }).format(d);
 }
 
-const isAdmin = (role: Role) => role === "owner" || role === "admin";
+export const isAdmin = (role: Role) => role === "owner" || role === "admin";
+
+/** The facts of one bill reminder (from `recurring.BillDue.v1` or the bill reminder sweep). */
+export interface BillDueFacts {
+  familyId: string;
+  templateId: string;
+  name: string;
+  amountPaisa: number;
+  dueOn: string;
+  days: number;
+}
+
+/** Prefix shared by every `bill_due` dedupe key of one bill occurrence, whatever the day count. */
+export const billDuePrefix = (templateId: string, dueOn: string) => `bill:${templateId}:${dueOn}:`;
+
+/** One `bill_due` notification (FR-NOT-03, FR-REC-03); the event handler and the safety-net sweep share it. */
+export function billDueNotification(p: BillDueFacts): Omit<NotifyInput, "userIds"> {
+  return {
+    familyId: p.familyId,
+    kind: "bill_due",
+    params: { name: p.name, days: p.days, amount: p.amountPaisa },
+    data: {
+      familyId: p.familyId,
+      templateId: p.templateId,
+      dueOn: p.dueOn,
+      daysBefore: p.days,
+      amountPaisa: p.amountPaisa,
+    },
+    dedupeKey: `${billDuePrefix(p.templateId, p.dueOn)}${p.days}`,
+    push: { priority: "normal", channel: "reminders" },
+  };
+}
 
 /**
  * Event handlers that turn other modules' facts into notifications (T-NOTIF-07, FR-BUD-02, FR-NOT-01, FR-NOT-03).
@@ -119,14 +150,16 @@ export function registerNotificationHandlers(bus: EventBus, deps: HandlerDeps): 
     const dueOn = p.dueOn ?? p.dueDate;
     const days = p.daysUntil ?? p.daysBefore ?? daysUntil(dueOn, dhakaDate(deps.clock()));
     const admins = await familyAdmins(p.familyId, "bill due");
-    await send(admins, "bill due", () => ({
-      familyId: p.familyId,
-      kind: "bill_due",
-      params: { name: p.name, days, amount: p.amountPaisa },
-      data: { familyId: p.familyId, templateId: p.templateId, dueOn, daysBefore: days, amountPaisa: p.amountPaisa },
-      dedupeKey: `bill:${p.templateId}:${dueOn}:${days}`,
-      push: { priority: "normal", channel: "reminders" },
-    }));
+    await send(admins, "bill due", () =>
+      billDueNotification({
+        familyId: p.familyId,
+        templateId: p.templateId,
+        name: p.name,
+        amountPaisa: p.amountPaisa,
+        dueOn,
+        days,
+      }),
+    );
   });
 
   bus.on("billing.SubscriptionChanged.v1", H.plan, async (e) => {

@@ -87,6 +87,27 @@ export const queryRepo = {
     return row?.at ?? null;
   },
 
+  /**
+   * True when `userId` created a transaction in any family that was entered (server time) or dated (`occurred_at`,
+   * so an offline entry synced late counts) inside `[start, end)`.
+   */
+  async createdAnyBetween(x: Executor, userId: string, start: Date, end: Date): Promise<boolean> {
+    const rows = await x
+      .select({ id: transactions.id })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.createdBy, userId),
+          or(
+            and(gte(transactions.createdAt, start), lt(transactions.createdAt, end)),
+            and(gte(transactions.occurredAt, start), lt(transactions.occurredAt, end)),
+          ),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  },
+
   async countTransactions(x: Executor, familyId: string): Promise<number> {
     const [row] = await x
       .select({ n: sql<string>`count(*)` })

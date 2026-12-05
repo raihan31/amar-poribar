@@ -176,6 +176,13 @@
       "when": 1796421485384,
       "tag": "0024_comms_seed_phrases",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796462855312,
+      "tag": "0025_notifications_job_state",
+      "breakpoints": true
     }
   ]
 }
