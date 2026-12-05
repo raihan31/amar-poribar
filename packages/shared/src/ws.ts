@@ -35,10 +35,13 @@ export type NudgeIntensity = (typeof NUDGE_INTENSITIES)[number];
 
 export const WsNudgeFrameSchema = frame("nudge", {
   nudgeId: Uuid,
-  from: Uuid,
+  /** The sender; `name` is their display name (SRS §5.4 names only `from`). */
+  from: z.object({ id: Uuid, name: z.string().nullable() }),
   phraseId: z.string(),
   phrase: z.string(),
   intensity: z.enum(NUDGE_INTENSITIES),
+  /** Recipient's quiet hours are on (FR-NUDGE-06): no vibration, no speech. */
+  quiet: z.boolean(),
 });
 export const WsNudgeStateFrameSchema = frame("nudge.state", {
   nudgeId: Uuid,
