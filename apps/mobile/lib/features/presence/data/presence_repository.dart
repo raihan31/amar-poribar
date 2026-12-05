@@ -18,6 +18,7 @@ class Presence {
     required this.online,
     this.lastSeen,
     this.lastSeenBucket,
+    this.quietNow = false,
   });
 
   final String userId;
@@ -28,6 +29,10 @@ class Presence {
 
   /// `now` | `today_morning` | `today_noon` | `today_evening` | `yesterday` | `earlier`.
   final String? lastSeenBucket;
+
+  /// The member's quiet hours apply now (FR-NUDGE-06): a buzz will not vibrate or sound. Sent
+  /// per member by `GET /v1/families/:id/presence`; false when absent.
+  final bool quietNow;
 
   /// Null when [json] is not a presence row.
   static Presence? fromJson(Object? json) {
@@ -42,6 +47,7 @@ class Presence {
       online: online,
       lastSeen: online || seen is! String ? null : DateTime.tryParse(seen),
       lastSeenBucket: online || bucket is! String ? null : bucket,
+      quietNow: json['quietNow'] == true,
     );
   }
 
@@ -61,10 +67,12 @@ class Presence {
       other.userId == userId &&
       other.online == online &&
       other.lastSeen == lastSeen &&
-      other.lastSeenBucket == lastSeenBucket;
+      other.lastSeenBucket == lastSeenBucket &&
+      other.quietNow == quietNow;
 
   @override
-  int get hashCode => Object.hash(userId, online, lastSeen, lastSeenBucket);
+  int get hashCode =>
+      Object.hash(userId, online, lastSeen, lastSeenBucket, quietNow);
 }
 
 /// Who in the active family is online, and my own "hide my presence" switch (FR-PRES-02).

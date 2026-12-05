@@ -24,6 +24,8 @@ part 'database.g.dart';
     Messages,
     OutboxMessages,
     MediaCache,
+    NudgeLog,
+    NudgePhrases,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,11 +45,14 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        onCreate: (m) async {
+          await m.createAll();
+          await seedNudgePhrases();
+        },
         onUpgrade: (m, from, to) async {
           if (from < 2) await m.addColumn(transactions, transactions.localSeq);
           if (from < 3) await m.createTable(pendingEntries);
@@ -87,6 +92,43 @@ class AppDatabase extends _$AppDatabase {
               'ON messages (conversation_id, created_at DESC)',
             );
           }
+          if (from < 8) {
+            await m.createTable(nudgeLog);
+            await m.createTable(nudgePhrases);
+            await seedNudgePhrases();
+          }
         },
       );
+
+  /// Adds the seven buzz phrases of FR-NUDGE-01 (the server catalogue's ids, T-COMM-08) unless a
+  /// row with that id is already there, so the buzz screen works before the first refresh.
+  Future<void> seedNudgePhrases() async {
+    await batch((b) {
+      b.insertAll(
+        nudgePhrases,
+        [
+          for (final (i, p) in kNudgePhraseSeeds.indexed)
+            NudgePhrasesCompanion.insert(
+              id: p.$1,
+              textBn: p.$2,
+              textEn: p.$3,
+              sort: i + 1,
+            ),
+        ],
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+  }
 }
+
+/// `(id, textBn, textEn)` of the seeded buzz phrases, in catalogue order (SRS FR-NUDGE-01;
+/// ids and English text as `apps/api/drizzle/0024_comms_seed_phrases.sql`).
+const List<(String, String, String)> kNudgePhraseSeeds = [
+  ('come_eat', 'খেতে আসুন', 'Come and eat'),
+  ('call_me', 'ফোন করুন', 'Please call'),
+  ('come_home', 'বাড়ি আসুন', 'Come home'),
+  ('log_expense', 'খরচ লিখুন', 'Log your spending'),
+  ('take_medicine', 'ওষুধ খান', 'Take your medicine'),
+  ('just_calling', 'শুধু ডাকছি', 'Just thinking of you'),
+  ('budget_over', 'বাজেট শেষ', 'Budget is over'),
+];

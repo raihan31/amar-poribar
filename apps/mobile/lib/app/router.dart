@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/session_expired_screen.dart';
 import '../features/budgets/ui/budgets_screen.dart';
+import '../features/buzz/ui/buzz_screen.dart';
 import '../features/entry/ui/category_picker_screen.dart';
 import '../features/entry/ui/sms_paste_screen.dart';
 import '../features/entry/ui/voice_entry_screen.dart';
@@ -109,7 +110,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      stub(Routes.buzz),
+      simple(
+        Routes.buzz,
+        (s) => BuzzScreen(
+          args: s.extra is BuzzArgs
+              ? s.extra! as BuzzArgs
+              : BuzzArgs.fromQuery(s.uri.queryParameters),
+        ),
+      ),
       stub(Routes.buzzIncoming),
       stub(Routes.conversation),
       stub(Routes.voiceNote),

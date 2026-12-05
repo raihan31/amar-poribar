@@ -1,8 +1,10 @@
+import 'package:amar_poribar/core/vibration/vibration_engine.dart';
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
 import 'package:amar_poribar/data/realtime/realtime_providers.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
+import 'package:amar_poribar/features/buzz/state/buzz_providers.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
@@ -62,5 +64,8 @@ List<Override> defaultFakes({
       // Presence (T-MOB-44): nothing known, so avatars fall back to `Member.online`.
       presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
       chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+      // Buzz (T-MOB-41): read the recorder back with `appContainer(t).read(vibrationEngineProvider)`.
+      nudgeRepositoryProvider.overrideWithValue(FakeNudgeRepository()),
+      vibrationEngineProvider.overrideWithValue(RecordingVibrationEngine()),
       // <feature fakes go here>
     ];
