@@ -20,6 +20,16 @@ export interface Connection extends ClientIdentity {
   lastPingAt: number;
 }
 
+/** A user's first socket opened (`online: true`) or last socket closed (`online: false`) on this instance. */
+export interface PresenceChange {
+  userId: string;
+  /** The family of the socket that caused the change. */
+  familyId: string;
+  online: boolean;
+}
+
+export type PresenceListener = (change: PresenceChange) => void;
+
 export interface HubOptions {
   /** Identity's `verifyAccessToken`; may throw for an invalid token. */
   verifyAccessToken: (token: string) => { userId: string } | Promise<{ userId: string }>;
@@ -45,6 +55,7 @@ export class Hub {
   private readonly byFamily = new Map<string, Set<string>>();
   private readonly handlers = new Map<string, FrameHandler[]>();
   private readonly seen = new Set<string>();
+  private readonly presenceListeners: PresenceListener[] = [];
   private readonly o: Required<Omit<HubOptions, "bus" | "isMember">> & Pick<HubOptions, "bus" | "isMember">;
   private sweeper: NodeJS.Timeout | undefined;
   private started = false;
@@ -137,6 +148,14 @@ export class Hub {
     const list = this.handlers.get(type) ?? [];
     list.push(handler);
     this.handlers.set(type, list);
+  }
+
+  /**
+   * Hands presence changes to a module (comms, T-COMM-12) that applies privacy and debouncing. Once a listener is
+   * registered the hub no longer sends its own `presence` frames.
+   */
+  onPresence(listener: PresenceListener): void {
+    this.presenceListeners.push(listener);
   }
 
   // ----- authorisation re-check -----
@@ -287,6 +306,16 @@ export class Hub {
 
   private announce(userId: string, familyId: string, online: boolean): void {
     this.o.bus?.publishInProcess("realtime.presence", { userId, familyId, online });
+    if (this.presenceListeners.length > 0) {
+      for (const listener of this.presenceListeners) {
+        try {
+          listener({ userId, familyId, online });
+        } catch (e) {
+          this.o.onError(e);
+        }
+      }
+      return;
+    }
     this.sendToFamily(familyId, { t: "presence", userId, online }, { exceptUserId: userId }).catch(this.o.onError);
   }
 

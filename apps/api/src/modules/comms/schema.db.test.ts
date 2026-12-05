@@ -37,6 +37,7 @@ describe("comms schema", () => {
       "messages",
       "nudge_phrases",
       "nudges",
+      "presence_seen",
     ]);
   });
 

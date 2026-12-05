@@ -1,9 +1,11 @@
-import type { ModuleDefinition } from "../../platform/module.js";
+import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { NotImplemented } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
+import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
+import { presenceRoutes } from "./http/presence-routes.js";
 import { commsRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -48,6 +50,26 @@ declare module "../../platform/module.js" {
   }
 }
 
+/** Presence reads families and notifications preferences through their facades only. */
+function createPresenceFor(ctx: ModuleContext): PresenceService {
+  const families = ctx.facades.families;
+  const notifications = ctx.facades.notifications;
+  if (!families || !notifications) throw new Error("comms: families and notifications must be registered first");
+  return createPresence({
+    db: ctx.db,
+    ...(ctx.realtime ? { hub: ctx.realtime } : {}),
+    clock: ctx.clock,
+    ports: {
+      listFamilyIds: async (userId) => (await families.listMemberships(userId)).map((m) => m.id),
+      listMemberIds: (familyId) => families.listMemberIds(familyId),
+      isHidden: async (userId) => (await notifications.getPreferences(ctx, userId)).hidePresence,
+      setHidden: (userId, hidden) => notifications.setHidePresence(ctx, userId, hidden),
+      isQuietNow: (userId) => notifications.isQuietNow(ctx, userId),
+    },
+    onError: (err) => ctx.logger.warn({ err: String(err) }, "comms: presence update failed"),
+  });
+}
+
 const notYet = (what: string) => () => Promise.reject(new NotImplemented(`comms.${what}`));
 
 export const commsModule: ModuleDefinition<CommsFacade> = {
@@ -57,8 +79,24 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     const families = ctx.facades.families;
     if (!families) throw new Error("comms: families must be registered first");
     const authz = createAuthz({ db: ctx.db, families });
+    // Presence and typing (T-COMM-12).
+    const presence = createPresenceFor(ctx);
+    app.addHook("onClose", async () => presence.stop());
     // No hub without a database connection (unit tests, OpenAPI build) or on a worker.
-    if (ctx.realtime) registerWsHandlers({ db: ctx.db, hub: ctx.realtime, authz });
+    if (ctx.realtime) {
+      ctx.bus.onInProcess("notifications.PresencePreferenceChanged.v1", (_, payload) => {
+        const { userId } = payload as { userId: string };
+        void presence.refreshVisibility(userId);
+      });
+      const router = registerWsHandlers({
+        db: ctx.db,
+        hub: ctx.realtime,
+        authz,
+        typingGate: (userId, conversationId) => presence.allowTyping(userId, conversationId),
+      });
+      bindPresenceFrames(router, presence);
+    }
+    presenceRoutes(app, { authz, presence });
     commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
     phraseRoutes(app, { db: ctx.db });
     return {
