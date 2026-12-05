@@ -672,7 +672,7 @@ class _AvatarRow extends StatelessWidget {
                         constraints: const BoxConstraints(minWidth: 56),
                         child: Column(
                           children: [
-                            MemberAvatar(m: m, online: m.online),
+                            MemberAvatar(m: m, live: true),
                             const SizedBox(height: 2),
                             Text(
                               m.name,

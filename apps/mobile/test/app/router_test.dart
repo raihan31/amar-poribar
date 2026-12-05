@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/fake_realtime_server.dart';
+
 class _Api extends Mock implements ApiClient {}
 
 class _MemoryTokens implements TokenStore {
@@ -72,6 +74,8 @@ Future<(GoRouter, FakeAuth, ProviderContainer)> _pump(
       placeholderBuilderProvider.overrideWithValue(_scrolling),
       // No database streams in widget tests (see defaultFakes).
       spokenAlertWiringProvider.overrideWith((ref) {}),
+      // The app opens the realtime socket while signed in (T-MOB-44 wiring).
+      ...realtimeFakes(FakeRealtimeServer()),
     ],
   );
   addTearDown(container.dispose);

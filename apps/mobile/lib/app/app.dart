@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n/locale_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/ui_scale.dart';
+import '../data/realtime/realtime_providers.dart';
 import '../features/budgets/state/budget_providers.dart';
+import '../features/presence/state/presence_provider.dart';
 import '../features/settings/state/preferences_controller.dart';
 import '../features/voice/state/voice_capability_provider.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -22,6 +24,10 @@ class AmarPoribarApp extends ConsumerWidget {
     ref.watch(preferencesProvider); // loads the saved preferences
     ref.watch(pushWiringProvider); // channels, device registration, tap routing
     ref.watch(spokenAlertWiringProvider); // spoken budget alerts (FR-BUD-02)
+    // The realtime socket: open while signed in and in the foreground (T-MOB-36).
+    ref.watch(realtimeLifecycleProvider);
+    // `presence.hide` when the preference changes (FR-PRES-02).
+    ref.watch(presenceHideWiringProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).common_appName,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
