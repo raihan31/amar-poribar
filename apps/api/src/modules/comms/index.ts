@@ -4,11 +4,14 @@ import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
+import { createCommsGuard, type AssertFamilyWritable } from "./app/guards.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindReceiptFrames, recordMessageDelivery, type ReceiptDeps } from "./app/receipts.js";
+import { getCommsCounts, type CommsCounts } from "./app/staff-counts.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
+import { eraseUser, exportUserData, registerCommsPrivacyHooks } from "./app/privacy-hooks.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { messageRoutes } from "./http/message-routes.js";
 import { nudgeRoutes } from "./http/nudge-routes.js";
@@ -29,14 +32,7 @@ export interface SystemCard {
   meta?: Record<string, unknown>;
 }
 
-/** Numbers only, for staff screens (DEC-18). */
-export interface CommsCounts {
-  conversations: number;
-  messagesLast30d: number;
-  voiceNotesLast30d: number;
-  callsLast30d: number;
-  mediaBytes: number;
-}
+export type { CommsCounts };
 
 /** Public surface of the comms module. Other modules may import only this file (SRS R1). */
 export interface CommsFacade {
@@ -47,11 +43,11 @@ export interface CommsFacade {
   publishSystemMessage(familyId: string, conversationKind: "group" | "direct", card: SystemCard): Promise<void>;
   /** True while the user rings or is joined in an unfinished call (busy detection). Stub until T-COMM-16. */
   hasLiveCall(userId: string): Promise<boolean>;
-  /** The user's own messages and nudges for a data export. Stub until T-COMM-20. */
-  exportUserData(userId: string): Promise<unknown>;
-  /** Erases the user's comms data. Stub until T-COMM-20. */
+  /** The user's own messages and nudges for a data export. */
+  exportUserData(userId: string): ReturnType<typeof exportUserData>;
+  /** Erases the user's comms data. */
   eraseUser(userId: string): Promise<void>;
-  /** @staff-safe Counts only, never message content. Stub until T-COMM-20. */
+  /** @staff-safe Counts only, never message content. */
   getCommsCounts(familyId: string): Promise<CommsCounts>;
 }
 
@@ -82,7 +78,12 @@ function createPresenceFor(ctx: ModuleContext): PresenceService {
 }
 
 /** `POST /v1/families/:familyId/nudges` wired to families, identity and notifications (T-COMM-09). */
-function registerNudgeRoutes(app: FastifyInstance, ctx: ModuleContext, families: FamiliesFacade): void {
+function registerNudgeRoutes(
+  app: FastifyInstance,
+  ctx: ModuleContext,
+  families: FamiliesFacade,
+  assertFamilyWritable: AssertFamilyWritable,
+): void {
   const identity = ctx.facades.identity;
   const notifications = ctx.facades.notifications;
   if (!identity || !notifications) throw new Error("comms: identity and notifications must be registered first");
@@ -99,7 +100,7 @@ function registerNudgeRoutes(app: FastifyInstance, ctx: ModuleContext, families:
   nudgeRoutes(app, {
     ...stateDeps,
     limiter: ctx.limiter,
-    families,
+    assertFamilyWritable,
     getPhrase: (id) => getPhrase(ctx.db, id),
     getMemberIds: async (familyId) => new Set((await families.getMemberRoles(familyId)).keys()),
     getLocales: async (userIds) => {
@@ -119,6 +120,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     const families = ctx.facades.families;
     if (!families) throw new Error("comms: families must be registered first");
     const authz = createAuthz({ db: ctx.db, families });
+    const assertFamilyWritable = createCommsGuard(families);
     const receipts: ReceiptDeps = {
       db: ctx.db,
       authz,
@@ -127,8 +129,9 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       hub: ctx.realtime,
       onError: (err) => ctx.logger.warn({ err }, "comms: could not deliver message update"),
     };
-    receiptRoutes(app, { ...receipts, bus: ctx.bus, families });
+    receiptRoutes(app, { ...receipts, bus: ctx.bus, assertFamilyWritable });
     registerMessageMediaCleanup(ctx);
+    registerCommsPrivacyHooks(ctx, ctx.privacyHooks);
     // Presence and typing (T-COMM-12).
     const presence = createPresenceFor(ctx);
     app.addHook("onClose", async () => presence.stop());
@@ -142,6 +145,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
         db: ctx.db,
         hub: ctx.realtime,
         authz,
+        assertFamilyWritable,
         typingGate: (userId, conversationId) => presence.allowTyping(userId, conversationId),
       });
       bindPresenceFrames(router, presence);
@@ -149,14 +153,15 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       ctx.realtime.onDelivery("msg", (session, frame) => recordMessageDelivery(receipts, session, frame));
     }
     presenceRoutes(app, { authz, presence });
-    commsRoutes(app, { db: ctx.db, families, clock: ctx.clock });
+    commsRoutes(app, { db: ctx.db, families, clock: ctx.clock, assertFamilyWritable });
     phraseRoutes(app, { db: ctx.db });
     // Buzz send (T-COMM-09).
-    registerNudgeRoutes(app, ctx, families);
+    registerNudgeRoutes(app, ctx, families, assertFamilyWritable);
     messageRoutes(app, {
       db: ctx.db,
       authz,
       families,
+      assertFamilyWritable,
       bus: ctx.bus,
       limiter: ctx.limiter,
       clock: ctx.clock,
@@ -186,9 +191,11 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       getPhrase: (id) => getPhrase(ctx.db, id),
       publishSystemMessage: notYet("publishSystemMessage"),
       hasLiveCall: notYet("hasLiveCall"),
-      exportUserData: notYet("exportUserData"),
-      eraseUser: notYet("eraseUser"),
-      getCommsCounts: notYet("getCommsCounts"),
+      exportUserData: (userId) => exportUserData(ctx.db, userId),
+      eraseUser: async (userId) => {
+        await eraseUser(ctx, userId);
+      },
+      getCommsCounts: (familyId) => getCommsCounts(ctx.db, familyId, ctx.clock()),
     };
   },
 };

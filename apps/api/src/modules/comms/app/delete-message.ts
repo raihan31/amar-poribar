@@ -1,7 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { conflict, forbidden, notFound } from "../../../platform/errors.js";
 import type { EventBus } from "../../../platform/events/bus.js";
-import type { FamiliesFacade } from "../../families/index.js";
+import type { AssertFamilyWritable } from "./guards.js";
 import { media, messages } from "../schema.js";
 import { notifyMembers, type ReceiptDeps } from "./receipts.js";
 
@@ -10,7 +10,7 @@ export const DELETE_MEDIA_JOB = "comms.delete-media";
 
 export interface DeleteMessageDeps extends ReceiptDeps {
   bus: EventBus;
-  families: ReceiptDeps["families"] & Pick<FamiliesFacade, "requireRole">;
+  assertFamilyWritable: AssertFamilyWritable;
 }
 
 export async function deleteMessage(deps: DeleteMessageDeps, messageId: string, actorId: string): Promise<void> {
@@ -21,7 +21,7 @@ export async function deleteMessage(deps: DeleteMessageDeps, messageId: string, 
   if (!ref) throw notFound("Message not found");
   const conversation = await deps.authz.assertConversationMember(ref.conversationId, actorId);
   if (ref.senderId !== actorId) throw forbidden("Only the sender can delete this message");
-  await deps.families.requireRole(conversation.familyId, actorId, "viewer", { write: true });
+  await deps.assertFamilyWritable(conversation.familyId);
   const removed = await deps.db.transaction(async (tx) => {
     const [message] = await tx.select().from(messages).where(eq(messages.id, messageId)).for("update");
     if (!message) throw notFound("Message not found");

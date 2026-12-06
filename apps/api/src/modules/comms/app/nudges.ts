@@ -4,10 +4,12 @@ import { uuid7 } from "../../../platform/events/uuid7.js";
 import type { Limiter } from "../../../platform/rate-limit/limiter.js";
 import { LIMITS } from "../../../platform/rate-limit/limits.js";
 import { insertNudges, type NewNudgeRow } from "../infra/nudges-repo.js";
+import type { AssertFamilyWritable } from "./guards.js";
 import { changeNudgeState, type NudgeStateDeps } from "./nudge-states.js";
 import { phraseText, type Phrase, type PhraseLocale } from "./phrases.js";
 
 export interface SendNudgeDeps extends NudgeStateDeps {
+  assertFamilyWritable: AssertFamilyWritable;
   limiter: Limiter;
   getPhrase(id: string): Promise<Phrase | null>;
   /** User ids of the family's current members. */
@@ -27,15 +29,17 @@ export interface SendNudgeCommand {
 const RATE_LIMITED_MESSAGE = "Too many buzzes to this person. Please wait a little.";
 
 /**
- * Sends one buzz to each recipient (FR-NUDGE-01, -02, -05, -06). The caller has already checked that the sender
- * is a member and that the family is not suspended. Checks here, in order: recipients (not the sender, all
- * current members) → phrase active → per sender→recipient rate limits (all-or-nothing). Then the rows and
+ * Sends one buzz to each recipient (FR-NUDGE-01, -02, -05, -06). Checks membership and suspension before validating
+ * recipients and the phrase and applying the per sender→recipient rate limits (all-or-nothing). Then the rows and
  * `comms.NudgeSent.v1` events commit together, and each recipient gets a `nudge` frame on a live socket
  * (state `delivered`) or, without one, a push and inbox item through `notifications.notify` (state stays `sent`
  * until the app reports delivery, T-COMM-10).
  */
 export async function sendNudges(deps: SendNudgeDeps, cmd: SendNudgeCommand): Promise<SendNudgeResponse> {
   const { familyId, senderId, body } = cmd;
+  const members = await deps.getMemberIds(familyId);
+  if (!members.has(senderId)) throw notFound("Family not found");
+  await deps.assertFamilyWritable(familyId);
   const recipientIds = [...new Set(body.recipientIds)];
   if (recipientIds.includes(senderId)) {
     throw new HttpError(400, "invalid_request", "You cannot buzz yourself");
@@ -44,7 +48,6 @@ export async function sendNudges(deps: SendNudgeDeps, cmd: SendNudgeCommand): Pr
   const phrase = await deps.getPhrase(body.phraseId);
   if (!phrase) throw new HttpError(400, "invalid_request", "Unknown phrase");
 
-  const members = await deps.getMemberIds(familyId);
   if (recipientIds.some((r) => !members.has(r))) throw notFound("Recipient is not a member of this family");
 
   await enforceRateLimits(deps.limiter, senderId, recipientIds);
