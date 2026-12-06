@@ -105,12 +105,12 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-03 | M3 | done | 745f951 | 2026-12-05 | 6 database acceptance tests; API typecheck and lint passed |
 | T-COMM-04 | M3 | done | 2ca4f8c | 2026-12-06 | 134 database and 13 mobile conversation checks passed; API typecheck and generated clients verified |
 | T-COMM-05 | M3 | done | 5f80e84 | 2026-12-06 | 185 integrated communications and tenant-isolation tests passed; API typecheck and generated clients verified |
-| T-COMM-06 | M3 | doing |  | 2026-12-06 | Implementation and task acceptance in progress |
-| T-COMM-07 | M3 | doing |  | 2026-12-06 | Implementation and task acceptance in progress |
+| T-COMM-06 | M3 | done | 7f197d9 | 2026-12-06 | 240 integrated database tests passed; architecture and OpenAPI verified |
+| T-COMM-07 | M3 | done | ffe8b43 | 2026-12-06 | 240 integrated database tests plus web and mobile card checks passed; migration regenerated as 0029 |
 | T-COMM-08 | M3 | done | 7b64188 | 2026-12-05 | routes wired by T-COMM-02 |
 | T-COMM-09 | M3 | done | bd43b9f | 2026-12-06 | Buzz delivery and tenant isolation passed |
 | T-COMM-10 | M3 | done | 87e165a | 2026-12-06 | 10 integrated database and end-to-end tests; API typecheck passed |
-| T-COMM-11 | M3 | todo |  |  |  |
+| T-COMM-11 | M3 | done | a05f53b | 2026-12-06 | 240 integrated database tests passed, including budgets and notification handlers |
 | T-COMM-12 | M3 | done | c0257e1 | 2026-12-06 | Presence, privacy and typing tests passed; migration regenerated in edb2396 |
 | T-COMM-13 | M3 | todo |  |  |  |
 | T-COMM-14 | M3 | todo |  |  |  |
