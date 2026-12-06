@@ -53,7 +53,7 @@ export type ChatFixture = TestDb & {
 
 export async function withChat(
   test: (fixture: ChatFixture) => Promise<void>,
-  opts: Pick<BuildTestAppOptions, "clock" | "storage"> = {},
+  opts: Pick<BuildTestAppOptions, "clock" | "storage" | "privacyHooks"> = {},
 ) {
   await withTestDb(async (fixture) => {
     const t = await buildTestApp({ ...fixture, ...opts });

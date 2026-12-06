@@ -8,7 +8,6 @@
     "families": "T-FAM hooks (T-PRIV-04 table: families)",
     "ledger": "T-LED hooks (T-PRIV-04 table: ledger)",
     "notifications": "T-NOTIF hooks (T-PRIV-04 table: notifications)",
-    "recurring": "T-REC hooks (T-PRIV-04 table: recurring)",
-    "comms": "T-COMM-20 privacy hooks (T-PRIV-04 table: comms)"
+    "recurring": "T-REC hooks (T-PRIV-04 table: recurring)"
   }
 }

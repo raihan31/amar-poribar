@@ -18,6 +18,7 @@ import {
 } from "../../../platform/realtime/protocol.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
 import type { CommsAuthz, ConversationRef } from "./authz.js";
+import type { AssertFamilyWritable } from "./guards.js";
 
 /** The part of the platform hub comms uses (the real `Hub` satisfies it). */
 export interface CommsHub {
@@ -59,6 +60,7 @@ export interface WsHandlersDeps {
   db: Db;
   hub: CommsHub;
   authz: CommsAuthz;
+  assertFamilyWritable?: AssertFamilyWritable;
   /** A false result drops a private or rate-limited typing frame silently. */
   typingGate?: (userId: string, conversationId: string) => Promise<boolean>;
 }
@@ -69,7 +71,13 @@ export interface WsHandlersDeps {
  * conversation membership (`not_found`). Success is acknowledged by the hub; failures answer `err`.
  * Frames whose implementation has not been bound yet answer `invalid`.
  */
-export function registerWsHandlers({ db, hub, authz, typingGate }: WsHandlersDeps): CommsWsRouter {
+export function registerWsHandlers({
+  db,
+  hub,
+  authz,
+  assertFamilyWritable,
+  typingGate,
+}: WsHandlersDeps): CommsWsRouter {
   const routes = new Map<WsClientFrameType, Route>([
     ["typing", { schema: WsTypingClientFrameSchema, conversation: true }],
     ["msg.read", { schema: WsMsgReadFrameSchema, conversation: true }],
@@ -90,6 +98,16 @@ export function registerWsHandlers({ db, hub, authz, typingGate }: WsHandlersDep
         );
         // A socket speaks for one family; a conversation of another family is not visible on it.
         if (conversation.familyId !== session.familyId) throw new FrameError("not_found");
+      }
+      if (type === "call.invite" && assertFamilyWritable) {
+        try {
+          await assertFamilyWritable(session.familyId);
+        } catch (error) {
+          if (error instanceof HttpError && error.code === "family_suspended") {
+            throw new FrameError(error.code);
+          }
+          throw error;
+        }
       }
       if (!route.impl) throw new FrameError("invalid");
       await (route.impl as FrameImpl<unknown>)({ session, frame, ...(conversation ? { conversation } : {}) });

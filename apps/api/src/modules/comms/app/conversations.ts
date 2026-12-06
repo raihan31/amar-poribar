@@ -4,11 +4,13 @@ import { HttpError } from "../../../platform/errors.js";
 import type { FamiliesFacade } from "../../families/index.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
 import { GROUP_TITLE, membershipRepo } from "../infra/membership.repo.js";
+import type { AssertFamilyWritable } from "./guards.js";
 
 export interface ConversationDeps {
   db: Db;
   families: Pick<FamiliesFacade, "listMemberDisplayNames">;
   clock: () => Date;
+  assertFamilyWritable: AssertFamilyWritable;
 }
 
 type SummaryRow = Awaited<ReturnType<typeof conversationsRepo.listSummaries>>[number];
@@ -81,6 +83,7 @@ export async function openDirectConversation(
   withUserId: string,
 ): Promise<Conversation> {
   const names = await deps.families.listMemberDisplayNames(familyId, userId);
+  await deps.assertFamilyWritable(familyId);
   const otherId = withUserId.toLowerCase();
   if (otherId === userId) throw new HttpError(400, "invalid_request", "Choose another family member");
   if (!names.has(otherId)) throw new HttpError(404, "invalid_request", "Family member not found");

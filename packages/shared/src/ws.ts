@@ -24,7 +24,14 @@ export const WsPongFrameSchema = frame("pong", {});
 
 /** Every state-changing client frame is answered with `ack` or `err`, echoing the client's `id`. */
 export const WsAckFrameSchema = frame("ack", {});
-export const WS_ERROR_CODES = ["forbidden", "not_found", "invalid", "rate_limited", "busy"] as const;
+export const WS_ERROR_CODES = [
+  "forbidden",
+  "not_found",
+  "invalid",
+  "rate_limited",
+  "busy",
+  "family_suspended",
+] as const;
 export type WsErrorCode = (typeof WS_ERROR_CODES)[number];
 export const WsErrFrameSchema = frame("err", { code: z.enum(WS_ERROR_CODES) });
 

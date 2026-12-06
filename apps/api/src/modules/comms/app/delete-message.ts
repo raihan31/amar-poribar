@@ -1,7 +1,7 @@
 import { conflict, forbidden, notFound } from "../../../platform/errors.js";
 import type { EventBus } from "../../../platform/events/bus.js";
-import type { FamiliesFacade } from "../../families/index.js";
 import { messagesRepo } from "../infra/messages.repo.js";
+import type { AssertFamilyWritable } from "./guards.js";
 import { notifyMembers, type ReceiptDeps } from "./receipts.js";
 
 const DELETE_WINDOW_MS = 24 * 60 * 60 * 1_000;
@@ -9,7 +9,7 @@ export const DELETE_MEDIA_JOB = "comms.delete-media";
 
 export interface DeleteMessageDeps extends ReceiptDeps {
   bus: EventBus;
-  families: ReceiptDeps["families"] & Pick<FamiliesFacade, "requireRole">;
+  assertFamilyWritable: AssertFamilyWritable;
 }
 
 export async function deleteMessage(deps: DeleteMessageDeps, messageId: string, actorId: string): Promise<void> {
@@ -17,7 +17,7 @@ export async function deleteMessage(deps: DeleteMessageDeps, messageId: string, 
   if (!ref) throw notFound("Message not found");
   const conversation = await deps.authz.assertConversationMember(ref.conversationId, actorId);
   if (ref.senderId !== actorId) throw forbidden("Only the sender can delete this message");
-  await deps.families.requireRole(conversation.familyId, actorId, "viewer", { write: true });
+  await deps.assertFamilyWritable(conversation.familyId);
   const removed = await deps.db.transaction(async (tx) => {
     const message = await messagesRepo.lock(tx, messageId);
     if (!message) throw notFound("Message not found");

@@ -27,6 +27,7 @@ export * from "./events.js";
 export type { FamilyAggregate, FamilySummaryPage, FamilySummaryRow, ListFamilySummariesInput };
 export type { FamilySummary, MembershipSummary, InvitePorts, TransferActor };
 export { canAssignRole, canEditAll, canManageMember };
+export { SUSPENDED_MESSAGE_BN, SUSPENDED_MESSAGE_EN } from "./app/require-role.js";
 
 /** Public surface of the families module. Other modules may import only this file (SRS R1). */
 export interface FamiliesFacade {
@@ -44,6 +45,7 @@ export interface FamiliesFacade {
   /** Every user who belongs to at least one family, ascending by id, ids greater than `after` (daily reminder). */
   listMemberUserIds(after: string | null, limit: number): Promise<string[]>;
   isMember(familyId: string, userId: string): Promise<boolean>;
+  isSuspended(familyId: string): Promise<boolean>;
   /** Current members with their display names, visible only to a family member. */
   listMemberDisplayNames(familyId: string, actorId: string): Promise<Map<string, string>>;
   getMemberRoles(familyId: string): Promise<Map<string, Role>>;
@@ -128,6 +130,9 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
         return (await memberRepo.listMembers(ctx.db, familyId)).map((m) => m.userId);
       },
       listMemberUserIds: (after, limit) => memberRepo.listUserIdsPage(ctx.db, after, limit),
+      async isSuspended(familyId) {
+        return (await familiesRepo.status(ctx.db, familyId)) === "suspended";
+      },
       async isMember(familyId, userId) {
         return (await memberRepo.memberRole(ctx.db, familyId, userId)) !== null;
       },

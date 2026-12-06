@@ -12,6 +12,7 @@ import { conversationsRepo } from "../infra/conversations.repo.js";
 import { messagesRepo, type MessageRow } from "../infra/messages.repo.js";
 import { loadMessageReceipts } from "../infra/receipts.repo.js";
 import type { CommsAuthz, ConversationRef } from "./authz.js";
+import type { AssertFamilyWritable } from "./guards.js";
 
 export interface MessageDeliveryDeps {
   db: Db;
@@ -25,7 +26,7 @@ export interface MessageDeliveryDeps {
 }
 
 export interface MessageDeps extends MessageDeliveryDeps {
-  families: MessageDeliveryDeps["families"] & Pick<FamiliesFacade, "requireRole">;
+  assertFamilyWritable: AssertFamilyWritable;
   authz: CommsAuthz;
   bus: EventBus;
   limiter: Pick<Limiter, "hit">;
@@ -138,7 +139,7 @@ export async function sendMessage(
   input: SendMessage,
 ): Promise<{ status: 200 | 201; message: Message }> {
   const conversation = await deps.authz.assertConversationMember(conversationId, senderId);
-  await deps.families.requireRole(conversation.familyId, senderId, "viewer", { write: true });
+  await deps.assertFamilyWritable(conversation.familyId);
   // A client retry of an already committed message does not consume another send.
   const previous = await messagesRepo.findByClientId(deps.db, conversationId, input.id);
   if (previous) return { status: 200, message: toMessage(previous) };
