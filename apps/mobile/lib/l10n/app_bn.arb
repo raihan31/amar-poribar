@@ -768,6 +768,52 @@
   "call_quality_weak": "দুর্বল সংযোগ",
   "call_quality_none": "সংযোগ নেই",
   "call_quality_audioOnly": "শুধু কথা চলছে",
+  "chat_list_title": "কথা",
+  "chat_list_buzz": "কম্পন",
+  "chat_list_video": "ভিডিও",
+  "chat_list_empty": "এখনও কোনো কথা হয়নি",
+  "chat_list_emptyAction": "কম্পন দিন",
+  "chat_list_previewVoice": "ভয়েস মেসেজ",
+  "chat_list_previewVideo": "ভিডিও",
+  "chat_list_previewBuzz": "কম্পন",
+  "chat_list_previewExpense": "খরচ",
+  "chat_list_previewCall": "ভিডিও কল",
+  "chat_list_previewWithText": "{kind}: {text}",
+  "@chat_list_previewWithText": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_list_unread": "{count}টি নতুন বার্তা",
+  "@chat_list_unread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_list_justNow": "এইমাত্র",
+  "chat_list_minutesAgo": "{minutes} মিনিট আগে",
+  "@chat_list_minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_list_yesterday": "গতকাল",
+  "chat_list_sunday": "রবিবার",
+  "chat_list_monday": "সোমবার",
+  "chat_list_tuesday": "মঙ্গলবার",
+  "chat_list_wednesday": "বুধবার",
+  "chat_list_thursday": "বৃহস্পতিবার",
+  "chat_list_friday": "শুক্রবার",
+  "chat_list_saturday": "শনিবার",
   "chat_back": "পেছনে",
   "chat_videoCall": "ভিডিও কল",
   "chat_everyone": "সবাই",

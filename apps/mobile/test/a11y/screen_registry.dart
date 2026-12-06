@@ -14,6 +14,7 @@ import 'package:amar_poribar/features/buzz/ui/buzz_screen.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/chat/ui/chat_screen.dart';
+import 'package:amar_poribar/features/chat/ui/conversation_list_screen.dart';
 import 'package:amar_poribar/features/entry/data/fake_entry_repository.dart';
 import 'package:amar_poribar/features/entry/state/entry_controller.dart';
 import 'package:amar_poribar/features/entry/state/sms_paste_controller.dart';
@@ -231,6 +232,21 @@ void registerAllScreens() {
       chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
       familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
       myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+    ],
+  );
+  // F1, the কথা tab (T-MOB-38).
+  registerScreen(
+    'F1',
+    Routes.talk,
+    (c) => const ConversationListScreen(),
+    needs: [
+      chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
     ],
   );
   registerScreen(
