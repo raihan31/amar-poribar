@@ -103,7 +103,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-01 | M3 | done | 60a727d | 2026-12-04 |  |
 | T-COMM-02 | M3 | done | b103ed3 | 2026-12-05 | unbound frames answer err invalid; facade stubs for later tasks |
 | T-COMM-03 | M3 | done | 745f951 | 2026-12-05 | 6 database acceptance tests; API typecheck and lint passed |
-| T-COMM-04 | M3 | doing |  | 2026-12-06 | Implementation and task acceptance in progress |
+| T-COMM-04 | M3 | done | 2ca4f8c | 2026-12-06 | 134 database and 13 mobile conversation checks passed; API typecheck and generated clients verified |
 | T-COMM-05 | M3 | done | 5f80e84 | 2026-12-06 | 185 integrated communications and tenant-isolation tests passed; API typecheck and generated clients verified |
 | T-COMM-06 | M3 | doing |  | 2026-12-06 | Implementation and task acceptance in progress |
 | T-COMM-07 | M3 | doing |  | 2026-12-06 | Implementation and task acceptance in progress |
