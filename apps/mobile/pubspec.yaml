@@ -47,6 +47,7 @@ dependencies:
   web_socket_channel: ^3.0.1 # Realtime socket GET /v1/ws (T-MOB-36)
   connectivity_plus: ^6.1.0 # Reconnect the realtime socket when the network returns
   flutter_webrtc: ^0.12.5 # WebRTC calls (T-MOB-68)
+  vibration: ^2.0.1 # Buzz patterns on the platform vibrator (T-MOB-42)
 
 dev_dependencies:
   flutter_test:

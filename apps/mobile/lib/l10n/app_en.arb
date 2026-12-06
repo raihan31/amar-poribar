@@ -197,6 +197,16 @@
   "push_channel_reminders_desc": "Daily and bill reminders",
   "push_channel_calls_name": "Video calls",
   "push_channel_calls_desc": "Incoming family video calls",
+  "push_nudge_title": "{name} buzzed you",
+  "@push_nudge_title": {
+    "description": "Buzz notification title (T-MOB-42), shown when the app is closed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "push_nudge_someone": "Someone in the family",
   "txn_add_title": "New entry",
   "txn_add_back": "Back",
   "txn_add_typeExpense": "Expense",

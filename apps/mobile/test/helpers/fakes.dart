@@ -1,3 +1,5 @@
+import 'package:amar_poribar/app/buzz_wiring.dart';
+import 'package:amar_poribar/core/push/push_store.dart';
 import 'package:amar_poribar/core/vibration/vibration_engine.dart';
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
@@ -67,5 +69,8 @@ List<Override> defaultFakes({
       // Buzz (T-MOB-41): read the recorder back with `appContainer(t).read(vibrationEngineProvider)`.
       nudgeRepositoryProvider.overrideWithValue(FakeNudgeRepository()),
       vibrationEngineProvider.overrideWithValue(RecordingVibrationEngine()),
+      // Buzz receive (T-MOB-42): no SharedPreferences or notification plugin in widget tests.
+      pushKeyValueStoreProvider.overrideWith((ref) => MemoryKeyValueStore()),
+      notificationTapsProvider.overrideWithValue(const Stream.empty()),
       // <feature fakes go here>
     ];

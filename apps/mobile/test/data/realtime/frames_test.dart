@@ -21,6 +21,32 @@ void main() {
       expect(e.phraseId, 'come_eat');
       expect(e.phrase, 'খেতে আসুন');
       expect(e.intensity, 'strong');
+      expect(e.fromName, isNull);
+      expect(e.quiet, isFalse);
+    });
+
+    test('nudge with from {id, name} and quiet (T-WEB-32 shape)', () {
+      final e = RealtimeEvent.parse({
+        't': 'nudge',
+        'nudgeId': 'n2',
+        'from': {'id': 'u1', 'name': 'আম্মু'},
+        'phraseId': 'come_eat',
+        'phrase': 'খেতে আসুন',
+        'intensity': 'soft',
+        'quiet': true,
+      })! as NudgeEvent;
+      expect(e.from, 'u1');
+      expect(e.fromName, 'আম্মু');
+      expect(e.quiet, isTrue);
+      expect(
+        RealtimeEvent.parse({
+          't': 'nudge',
+          'nudgeId': 'n3',
+          'from': {'name': 'no id'},
+          'phraseId': 'come_eat',
+        }),
+        isNull,
+      );
     });
 
     test('nudge.state with reply', () {
