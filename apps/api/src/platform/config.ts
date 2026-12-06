@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { MAX_PUT_EXPIRES_SECONDS } from "./storage/storage.js";
+
+export const VOICE_MAX_BYTES = 614_400;
+export const VOICE_MAX_MS = 60_000;
 
 /** Treat empty strings (e.g. `${VAR:-}` in Compose) as unset. */
 const blank = (v: unknown) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim()) : v);
@@ -63,6 +67,15 @@ export const ConfigSchema = z.object({
   STORAGE_ACCESS_KEY: withDefault("minioadmin"),
   STORAGE_SECRET_KEY: withDefault("minioadmin"),
   STORAGE_REGION: withDefault("us-east-1"),
+  MEDIA_VOICE_MAX_BYTES: z.preprocess(
+    blank,
+    z.coerce.number().int().positive().max(VOICE_MAX_BYTES).default(VOICE_MAX_BYTES),
+  ),
+  MEDIA_VOICE_MAX_MS: z.preprocess(blank, z.coerce.number().int().positive().max(VOICE_MAX_MS).default(VOICE_MAX_MS)),
+  MEDIA_UPLOAD_TTL_SECONDS: z.preprocess(
+    blank,
+    z.coerce.number().int().positive().max(MAX_PUT_EXPIRES_SECONDS).default(MAX_PUT_EXPIRES_SECONDS),
+  ),
   TURN_URLS: list(),
   TURN_SECRET: optStr(),
   TURN_TTL_SECONDS: z.preprocess(blank, z.coerce.number().int().positive().default(3600)),
@@ -151,6 +164,9 @@ function build(c: z.output<typeof ConfigSchema>) {
     storageAccessKey: c.STORAGE_ACCESS_KEY,
     storageSecretKey: c.STORAGE_SECRET_KEY,
     storageRegion: c.STORAGE_REGION,
+    mediaVoiceMaxBytes: c.MEDIA_VOICE_MAX_BYTES,
+    mediaVoiceMaxMs: c.MEDIA_VOICE_MAX_MS,
+    mediaUploadTtlSeconds: c.MEDIA_UPLOAD_TTL_SECONDS,
     turnUrls: c.TURN_URLS,
     turnSecret: c.TURN_SECRET,
     turnTtlSeconds: c.TURN_TTL_SECONDS,

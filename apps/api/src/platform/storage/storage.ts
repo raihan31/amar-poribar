@@ -7,6 +7,8 @@ export interface PresignPutOptions {
   contentType: string;
   maxBytes: number;
   expiresSeconds: number;
+  /** Bind the upload to a new object, so a successful PUT cannot be replayed to replace it. */
+  createOnly?: boolean;
 }
 
 export interface PresignGetOptions {

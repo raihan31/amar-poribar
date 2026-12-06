@@ -1,7 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { VoiceNoteUpload } from "@amar-poribar/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp } from "../../tests/support/app-test.js";
 import { withTestDb } from "../../tests/support/db-test.js";
+import { POLICY_VERSION } from "../modules/identity/index.js";
 import {
   ROUTE_FIXTURES,
   seedFamilyA,
@@ -133,7 +136,23 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             select id from comms.conversations where family_id = ${family.familyId} and kind = 'group'
           `;
           if (!group) throw new Error("family A has no group conversation");
-          ctx = { ...family, conversationId: group.id };
+          const consent = await call("POST", "/v1/me/consents", {
+            token: ownerA,
+            body: { kind: "voice_notes", version: POLICY_VERSION, locale: "bn" },
+          });
+          if (consent.status !== 201) throw new Error("voice-note consent fixture failed");
+          const voiceClientId = randomUUID();
+          const voice = await call("POST", `/v1/conversations/${group.id}/voice-notes`, {
+            token: ownerA,
+            body: { clientId: voiceClientId, durationMs: 500, bytes: 200, mime: "audio/mp4" },
+          });
+          if (voice.status !== 201) throw new Error("voice-note upload fixture failed");
+          ctx = {
+            ...family,
+            conversationId: group.id,
+            voiceUploadId: (voice.body as VoiceNoteUpload).mediaId,
+            voiceClientId,
+          };
           await seedOutsiderMember(call, b.accessToken, m.accessToken);
           outsider = m.accessToken;
           ready();

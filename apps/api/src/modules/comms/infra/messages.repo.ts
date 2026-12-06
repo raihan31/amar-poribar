@@ -4,6 +4,9 @@ import { media, messages } from "../schema.js";
 import type { Executor } from "./conversations.repo.js";
 
 export type MessageRow = typeof messages.$inferSelect & { mediaDurationMs?: number | null };
+export type MessageContent =
+  | { kind: "text"; body: string }
+  | { kind: "voice" | "video"; mediaId: string; meta: Record<string, unknown> };
 
 export const messagesRepo = {
   async findByClientId(db: Executor, conversationId: string, clientId: string): Promise<MessageRow | undefined> {
@@ -14,20 +17,19 @@ export const messagesRepo = {
     return row;
   },
 
-  async insertText(
+  async insertUserMessage(
     db: Executor,
     input: {
       id: string;
       conversationId: string;
       clientId: string;
       senderId: string;
-      body: string;
       createdAt: Date;
-    },
+    } & MessageContent,
   ): Promise<MessageRow | undefined> {
     const [row] = await db
       .insert(messages)
-      .values({ ...input, kind: "text" })
+      .values(input)
       .onConflictDoNothing({ target: [messages.conversationId, messages.clientId] })
       .returning();
     return row;

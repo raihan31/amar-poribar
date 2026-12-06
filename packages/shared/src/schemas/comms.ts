@@ -104,3 +104,24 @@ export const ConversationListSchema = z.object({
   items: z.array(ConversationSchema),
 });
 export type ConversationList = z.infer<typeof ConversationListSchema>;
+
+export const VoiceNotePresignSchema = z.object({
+  clientId: z.uuid(),
+  durationMs: z.int().positive(),
+  bytes: z.int().positive(),
+  mime: z.string(),
+});
+export type VoiceNotePresign = z.infer<typeof VoiceNotePresignSchema>;
+
+export const VoiceNoteConfirmSchema = z.object({ clientId: z.uuid() });
+
+export const VoiceNoteUploadSchema = z.object({
+  mediaId: z.uuid(),
+  upload: z.object({
+    url: z.string(),
+    method: z.literal("PUT"),
+    headers: z.record(z.string(), z.string()),
+    expiresAt: z.iso.datetime(),
+  }),
+});
+export type VoiceNoteUpload = z.infer<typeof VoiceNoteUploadSchema>;

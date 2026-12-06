@@ -1,7 +1,7 @@
 import { MESSAGE_KINDS, type Message, type MessagePage, type SendMessage } from "@amar-poribar/shared";
 import type { Db } from "../../../platform/db.js";
 import { tooManyRequests } from "../../../platform/errors.js";
-import type { EventBus } from "../../../platform/events/bus.js";
+import type { EventBus, Tx } from "../../../platform/events/bus.js";
 import { uuid7 } from "../../../platform/events/uuid7.js";
 import type { Limiter } from "../../../platform/rate-limit/limiter.js";
 import { LIMITS } from "../../../platform/rate-limit/limits.js";
@@ -9,7 +9,7 @@ import type { FrameInput } from "../../../platform/realtime/protocol.js";
 import type { FamiliesFacade } from "../../families/index.js";
 import type { NotifyInput } from "../../notifications/index.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
-import { messagesRepo, type MessageRow } from "../infra/messages.repo.js";
+import { messagesRepo, type MessageContent, type MessageRow } from "../infra/messages.repo.js";
 import type { CommsAuthz, ConversationRef } from "./authz.js";
 
 export interface MessageDeliveryDeps {
@@ -118,44 +118,62 @@ export async function sendMessage(
   const previous = await messagesRepo.findByClientId(deps.db, conversationId, input.id);
   if (previous) return { status: 200, message: toMessage(previous) };
 
-  const hit = await deps.limiter.hit(`msg:${senderId}`, LIMITS.messagesPerMinute);
-  if (!hit.allowed) throw tooManyRequests("rate_limited", hit.retryAfterSeconds);
-  const createdAt = deps.clock();
-  const result = await deps.db.transaction(async (tx) => {
-    const created = await messagesRepo.insertText(tx, {
-      id: uuid7(createdAt.getTime()),
-      conversationId,
+  await assertMessageQuota(deps.limiter, senderId);
+  const result = await deps.db.transaction((tx) =>
+    recordUserMessage(deps.bus, tx, conversation, {
       clientId: input.id,
       senderId,
+      createdAt: deps.clock(),
+      kind: "text",
       body: input.body,
-      createdAt,
-    });
-    if (!created) {
-      // The unique index also handles two requests racing past the initial retry check.
-      const existing = await messagesRepo.findByClientId(tx, conversationId, input.id);
-      if (!existing) throw new Error("Conflicting chat message was not found");
-      return { status: 200 as const, message: toMessage(existing) };
-    }
-    const message = toMessage(created);
-    const preview = previewFor(message);
-    await deps.bus.publish(
-      tx,
-      "comms.MessageSent.v1",
-      {
-        messageId: message.id,
-        conversationId,
-        familyId: conversation.familyId,
-        senderId,
-        kind: message.kind,
-        preview,
-        createdAt: message.createdAt,
-      },
-      { familyId: conversation.familyId, occurredAt: createdAt },
-    );
-    return { status: 201 as const, message, preview };
-  });
+    }),
+  );
   if (result.status === 201) await deliverMessage(deps, conversation, result.message, result.preview);
   return { status: result.status, message: result.message };
+}
+
+export async function assertMessageQuota(limiter: MessageDeps["limiter"], senderId: string): Promise<void> {
+  const hit = await limiter.hit(`msg:${senderId}`, LIMITS.messagesPerMinute);
+  if (!hit.allowed) throw tooManyRequests("rate_limited", hit.retryAfterSeconds);
+}
+
+/** Records text or a confirmed attachment and its event in the caller's transaction. */
+export async function recordUserMessage(
+  bus: EventBus,
+  tx: Tx,
+  conversation: ConversationRef,
+  input: { clientId: string; senderId: string; createdAt: Date } & MessageContent,
+) {
+  const { id: conversationId, familyId } = conversation;
+  const { clientId, senderId, createdAt } = input;
+  const created = await messagesRepo.insertUserMessage(tx, {
+    ...input,
+    id: uuid7(createdAt.getTime()),
+    conversationId,
+  });
+  if (!created) {
+    // The unique index also handles two requests racing past the initial retry check.
+    const existing = await messagesRepo.findByClientId(tx, conversationId, clientId);
+    if (!existing) throw new Error("Conflicting chat message was not found");
+    return { status: 200 as const, message: toMessage(existing) };
+  }
+  const message = toMessage(created);
+  const preview = previewFor(message);
+  await bus.publish(
+    tx,
+    "comms.MessageSent.v1",
+    {
+      messageId: message.id,
+      conversationId,
+      familyId,
+      senderId,
+      kind: message.kind,
+      preview,
+      createdAt: message.createdAt,
+    },
+    { familyId, occurredAt: createdAt },
+  );
+  return { status: 201 as const, message, preview };
 }
 
 export async function listMessages(

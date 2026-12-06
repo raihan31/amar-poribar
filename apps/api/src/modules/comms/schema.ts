@@ -95,6 +95,8 @@ export const media = commsSchema.table(
     bytes: bigint("bytes", { mode: "number" }).notNull(),
     durationMs: integer("duration_ms"),
     ownerId: uuid("owner_id").notNull(),
+    conversationId: uuid("conversation_id"),
+    clientId: uuid("client_id"),
     status: text("status").notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

@@ -44,10 +44,18 @@ export class S3ObjectStorage implements ObjectStorage {
     // not signed: callers must `head` after upload and reject objects above maxBytes.
     const url = await getSignedUrl(
       this.client,
-      new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentType: opts.contentType }),
-      { expiresIn: clampPutExpiry(opts.expiresSeconds) },
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ContentType: opts.contentType,
+        ...(opts.createOnly ? { IfNoneMatch: "*" } : {}),
+      }),
+      {
+        expiresIn: clampPutExpiry(opts.expiresSeconds),
+        ...(opts.createOnly ? { signableHeaders: new Set(["content-type", "if-none-match"]) } : {}),
+      },
     );
-    return { url, headers: { "Content-Type": opts.contentType } };
+    return { url, headers: { "Content-Type": opts.contentType, ...(opts.createOnly ? { "If-None-Match": "*" } : {}) } };
   }
 
   presignGet(key: string, opts: PresignGetOptions): Promise<string> {

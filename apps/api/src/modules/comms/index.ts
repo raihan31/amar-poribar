@@ -1,10 +1,13 @@
 import type { FastifyInstance } from "fastify";
+import { VOICE_MAX_BYTES, VOICE_MAX_MS, type Config } from "../../platform/config.js";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
+import { MAX_PUT_EXPIRES_SECONDS } from "../../platform/storage/storage.js";
 import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
+import type { MessageDeps } from "./app/messages.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
@@ -15,6 +18,7 @@ import { nudgeStateRoutes } from "./http/nudge-state-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { presenceRoutes } from "./http/presence-routes.js";
 import { commsRoutes } from "./http/routes.js";
+import { voiceNoteRoutes } from "./http/voice-note-routes.js";
 import { backfillConversationsJob } from "./jobs.js";
 export * from "./events.js";
 
@@ -115,7 +119,8 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
   dependsOn: ["families", "identity", "notifications"],
   register(app, ctx) {
     const families = ctx.facades.families;
-    if (!families) throw new Error("comms: families must be registered first");
+    const identity = ctx.facades.identity;
+    if (!families || !identity) throw new Error("comms: families and identity must be registered first");
     const authz = createAuthz({ db: ctx.db, families });
     // Presence and typing (T-COMM-12).
     const presence = createPresenceFor(ctx);
@@ -139,7 +144,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     phraseRoutes(app, { db: ctx.db });
     // Buzz send (T-COMM-09).
     registerNudgeRoutes(app, ctx, families);
-    messageRoutes(app, {
+    const messages = {
       db: ctx.db,
       authz,
       families,
@@ -149,6 +154,18 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       ...(ctx.realtime ? { hub: ctx.realtime } : {}),
       notify: (input) => notify(ctx, input),
       onError: (err) => ctx.logger.warn({ err: String(err) }, "comms: message delivery failed"),
+    } satisfies MessageDeps;
+    messageRoutes(app, messages);
+    const config = ctx.config as Partial<Config> | undefined;
+    voiceNoteRoutes(app, {
+      ...messages,
+      storage: ctx.storage,
+      identity,
+      limits: {
+        maxBytes: config?.mediaVoiceMaxBytes ?? VOICE_MAX_BYTES,
+        maxMs: config?.mediaVoiceMaxMs ?? VOICE_MAX_MS,
+        expiresSeconds: config?.mediaUploadTtlSeconds ?? MAX_PUT_EXPIRES_SECONDS,
+      },
     });
 
     // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
