@@ -195,12 +195,12 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-39 | M3 | done | 10a3dae | 2026-12-05 | goldens generated on Windows |
 | T-MOB-40 | M3 | done | a6dc22e | 2026-12-06 | 116 chat, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-41 | M3 | done | 44c729c | 2026-12-05 | schema v8 |
-| T-MOB-42 | M3 | blocked | 62ea2ca | 2026-12-06 | 41 host push and vibration tests and strict analysis passed; Android emulator acceptance is pending |
+| T-MOB-42 | M3 | doing | 62ea2ca | 2026-12-06 | 41 host tests passed; GitHub Actions Android acceptance run 47682108520 |
 | T-MOB-43 | M3 | todo |  |  |  |
 | T-MOB-44 | M3 | done | 079dc3e | 2026-12-05 | app.dart now watches realtimeLifecycleProvider |
 | T-MOB-45 | M3 | todo |  |  |  |
 | T-MOB-46 | M3 | done | ca9ff71 | 2026-12-05 | 59 targeted tests; full Flutter 742 passed, 1 skipped; analyze clean |
-| T-MOB-47 | M3 | doing |  | 2026-12-06 | Implementation and task acceptance in progress |
+| T-MOB-47 | M3 | done | 4bc416f | 2026-12-06 | 66 targeted family, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-48 | M4 | todo |  |  |  |
 | T-MOB-49 | M4 | todo |  |  |  |
 | T-MOB-50 | M4 | todo |  |  |  |
