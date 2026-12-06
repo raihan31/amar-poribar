@@ -193,7 +193,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-37 | M3 | done | 58c8418 | 2026-12-05 | schema v7 |
 | T-MOB-38 | M3 | done | 242897f | 2026-12-06 | 61 Flutter checks passed including a11y and light/dark goldens; strict analysis clean |
 | T-MOB-39 | M3 | done | 10a3dae | 2026-12-05 | goldens generated on Windows |
-| T-MOB-40 | M3 | todo |  |  |  |
+| T-MOB-40 | M3 | done | a6dc22e | 2026-12-06 | 116 chat, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-41 | M3 | done | 44c729c | 2026-12-05 | schema v8 |
 | T-MOB-42 | M3 | todo |  |  |  |
 | T-MOB-43 | M3 | todo |  |  |  |
