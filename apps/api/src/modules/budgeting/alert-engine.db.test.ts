@@ -80,8 +80,10 @@ describe("alert engine (db)", () => {
       const c = await setup(db);
       await spend(c, 800_000, c.food);
       const got = await alerts(c);
+      const [budget] = await c.sql<{ id: string }[]>`select id from budgeting.budgets where family_id = ${c.familyId}`;
       expect(got).toHaveLength(1);
       expect(got[0]).toMatchObject({
+        budgetId: budget!.id,
         familyId: c.familyId,
         budgetKey: c.food,
         categoryId: c.food,

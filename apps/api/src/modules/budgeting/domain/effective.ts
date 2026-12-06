@@ -11,8 +11,11 @@ export interface BudgetRow {
  * for that month or an earlier one, so last month's budgets carry forward unless changed (FR-BUD-03).
  * A limit of 0 means the budget was cleared.
  */
-export function effectiveBudgets(rows: BudgetRow[], month: string): (BudgetRow & { inherited: boolean })[] {
-  const latest = new Map<string, BudgetRow>();
+export function effectiveBudgets<Row extends BudgetRow>(
+  rows: readonly Row[],
+  month: string,
+): (Row & { inherited: boolean })[] {
+  const latest = new Map<string, Row>();
   for (const r of rows) {
     if (r.month > month) continue;
     const key = r.categoryId ?? "overall";

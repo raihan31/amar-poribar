@@ -130,7 +130,7 @@ export function registerNotificationHandlers(bus: EventBus, deps: HandlerDeps): 
       },
       data: {
         familyId: p.familyId,
-        budgetId: p.budgetKey,
+        budgetId: p.budgetId ?? p.budgetKey,
         categoryId: p.categoryId,
         month: p.month,
         threshold: p.threshold,
@@ -138,7 +138,11 @@ export function registerNotificationHandlers(bus: EventBus, deps: HandlerDeps): 
         spentPaisa: p.spentPaisa,
         limitPaisa: p.limitPaisa,
         // FR-BUD-06: the app offers "tell someone" with this phrase, addressed to the family's admins.
-        suggestNudge: { phraseId: "budget_over", recipients: admins },
+        suggestNudge: {
+          phraseId: "budget_over",
+          recipients: admins,
+          ...(p.budgetId ? { source: "budget_alert", sourceRef: p.budgetId } : {}),
+        },
       },
       dedupeKey: `budget:${p.budgetKey}:${p.month}:${p.threshold}`,
       push: { priority: "normal", channel: "alerts" },

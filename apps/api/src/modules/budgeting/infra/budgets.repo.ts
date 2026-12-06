@@ -11,6 +11,7 @@ export const budgetsRepo = {
   listUpTo(db: Db, familyId: string, month: string) {
     return db
       .select({
+        id: budgets.id,
         categoryId: budgets.categoryId,
         month: budgets.month,
         limitPaisa: budgets.limitPaisa,
