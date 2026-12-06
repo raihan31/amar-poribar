@@ -33,6 +33,7 @@ describe("comms schema", () => {
       "call_sessions",
       "conversation_members",
       "conversations",
+      "job_state",
       "media",
       "messages",
       "nudge_phrases",

@@ -1,4 +1,6 @@
+import type { FastifyInstance } from "fastify";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
+import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
@@ -6,6 +8,7 @@ import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
+import { nudgeRoutes } from "./http/nudge-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { presenceRoutes } from "./http/presence-routes.js";
 import { commsRoutes } from "./http/routes.js";
@@ -73,6 +76,31 @@ function createPresenceFor(ctx: ModuleContext): PresenceService {
   });
 }
 
+/** `POST /v1/families/:familyId/nudges` wired to families, identity and notifications (T-COMM-09). */
+function registerNudgeRoutes(app: FastifyInstance, ctx: ModuleContext, families: FamiliesFacade): void {
+  const identity = ctx.facades.identity;
+  const notifications = ctx.facades.notifications;
+  if (!identity || !notifications) throw new Error("comms: identity and notifications must be registered first");
+  nudgeRoutes(app, {
+    db: ctx.db,
+    bus: ctx.bus,
+    limiter: ctx.limiter,
+    clock: ctx.clock,
+    hub: ctx.realtime,
+    families,
+    getPhrase: (id) => getPhrase(ctx.db, id),
+    getMemberIds: async (familyId) => new Set((await families.getMemberRoles(familyId)).keys()),
+    getSenderName: async (userId) => (await families.getUserLabels([userId])).get(userId) ?? "",
+    getLocales: async (userIds) => {
+      const users = await identity.getUsers(userIds);
+      return new Map(userIds.map((id) => [id, users.get(id)?.locale === "en" ? "en" : "bn"]));
+    },
+    isQuietNow: (userId) => notifications.isQuietNow(ctx, userId),
+    notify: (input) => notifications.notify(ctx, input),
+    onError: (err, what) => ctx.logger.warn({ err }, `comms: ${what} failed`),
+  });
+}
+
 const notYet = (what: string) => () => Promise.reject(new NotImplemented(`comms.${what}`));
 
 export const commsModule: ModuleDefinition<CommsFacade> = {
@@ -102,6 +130,8 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     presenceRoutes(app, { authz, presence });
     commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
     phraseRoutes(app, { db: ctx.db });
+    // Buzz send (T-COMM-09).
+    registerNudgeRoutes(app, ctx, families);
 
     // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
     registerMembershipHandlers(ctx.bus, { db: ctx.db, families, clock: ctx.clock });
