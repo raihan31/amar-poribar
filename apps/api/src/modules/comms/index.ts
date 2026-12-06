@@ -135,7 +135,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       bindPresenceFrames(router, presence);
     }
     presenceRoutes(app, { authz, presence });
-    commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
+    commsRoutes(app, { db: ctx.db, families, clock: ctx.clock });
     phraseRoutes(app, { db: ctx.db });
     // Buzz send (T-COMM-09).
     registerNudgeRoutes(app, ctx, families);

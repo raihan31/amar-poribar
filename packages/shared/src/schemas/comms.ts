@@ -77,3 +77,30 @@ export const MessagePageSchema = z.object({
   nextCursor: z.uuid().nullable(),
 });
 export type MessagePage = z.infer<typeof MessagePageSchema>;
+
+export const OpenDirectConversationSchema = z.object({ withUserId: z.uuid() });
+
+export const ConversationSchema = z.object({
+  id: z.uuid(),
+  familyId: z.uuid(),
+  kind: z.enum(["group", "direct"]),
+  title: z.string().nullable(),
+  last: z
+    .object({
+      id: z.uuid(),
+      kind: z.enum(["text", "voice", "video", "system"]),
+      preview: z.string(),
+      senderId: z.uuid().nullable(),
+      createdAt: z.iso.datetime(),
+    })
+    .nullable(),
+  unread: z.int().nonnegative(),
+  members: z.array(z.object({ userId: z.uuid(), displayName: z.string() })),
+});
+export type Conversation = z.infer<typeof ConversationSchema>;
+
+export const ConversationListSchema = z.object({
+  totalUnread: z.int().nonnegative(),
+  items: z.array(ConversationSchema),
+});
+export type ConversationList = z.infer<typeof ConversationListSchema>;

@@ -40,6 +40,8 @@ export interface IdentityFacade {
   getUserBasics(userId: string): Promise<UserBasics | null>;
   getUser(id: q.UserId): Promise<q.UserSummary | null>;
   getUsers(ids: readonly q.UserId[]): Promise<Map<string, q.UserSummary>>;
+  /** Names or masked phone numbers, fetched together for a member list. */
+  getUserDisplayNames(ids: readonly string[]): Promise<Map<string, string>>;
   getUserWithPhone(id: q.UserId): Promise<q.UserWithPhone | null>;
   findUserByPhone(phone: string): Promise<q.UserWithPhone | null>;
   /** Throws `HttpError(401, "unauthorized")` when the user is missing or erased. */
@@ -155,6 +157,9 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       getUserBasics: (id) => users.getBasics(id),
       getUser: (id) => q.getUser(users, id),
       getUsers: (ids) => q.getUsers(users, ids),
+      async getUserDisplayNames(ids) {
+        return new Map((await users.getManyBasics(ids)).map((user) => [user.id, user.name ?? maskPhone(user.phone)]));
+      },
       getUserWithPhone: (id) => q.getUserWithPhone(users, id),
       findUserByPhone: (phone) => q.findUserByPhone(users, phone),
       requireUser: (id) => q.requireUser(users, id),

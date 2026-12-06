@@ -12,6 +12,7 @@ export interface TenantCtx {
   familyId: string;
   /** The family owner's user id (target of the member routes). */
   userId: string;
+  otherMemberId: string;
   accountId: string;
   categoryId: string;
   festivalId: string;
@@ -91,6 +92,11 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { ...fam(c), inviteId: "00000000-0000-4000-8000-000000000000" },
   }),
   "GET /v1/families/{familyId}/members": (c) => ({ params: fam(c) }),
+  "GET /v1/families/{familyId}/conversations": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/conversations": (c) => ({
+    params: fam(c),
+    body: { withUserId: c.otherMemberId },
+  }),
   "GET /v1/families/{familyId}/presence": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/nudges": (c) => ({
     params: fam(c),
@@ -227,6 +233,7 @@ export async function seedFamilyA(
   return {
     familyId: family.id,
     userId: me.user.id,
+    otherMemberId: recipient.user.id,
     accountId: accounts[0].id,
     categoryId: category.id,
     festivalId: festival.id,
