@@ -4,6 +4,7 @@ import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
+import { publishSystemMessage, registerCardHandlers } from "./app/cards.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
@@ -26,6 +27,7 @@ export type { Phrase };
 export interface SystemCard {
   card: string;
   text?: string;
+  dedupeKey?: string;
   meta?: Record<string, unknown>;
 }
 
@@ -43,7 +45,8 @@ export interface CommsFacade {
   readonly name: "comms";
   /** A buzz phrase by id (active or not), null when unknown (FR-NUDGE-01). */
   getPhrase(id: string): Promise<Phrase | null>;
-  /** Posts a `kind='system'` message into the family's group (or a direct) conversation. Stub until T-COMM-07. */
+  /** Posts a system card into the family group, or an explicitly supplied direct conversation. */
+  publishSystemMessage(familyId: string, card: SystemCard): Promise<void>;
   publishSystemMessage(familyId: string, conversationKind: "group" | "direct", card: SystemCard): Promise<void>;
   /** True while the user rings or is joined in an unfinished call (busy detection). Stub until T-COMM-16. */
   hasLiveCall(userId: string): Promise<boolean>;
@@ -114,10 +117,11 @@ const notYet = (what: string) => () => Promise.reject(new NotImplemented(`comms.
 
 export const commsModule: ModuleDefinition<CommsFacade> = {
   name: "comms",
-  dependsOn: ["families", "identity", "notifications"],
+  dependsOn: ["families", "identity", "ledger", "notifications"],
   register(app, ctx) {
     const families = ctx.facades.families;
-    if (!families) throw new Error("comms: families must be registered first");
+    const ledger = ctx.facades.ledger;
+    if (!families || !ledger) throw new Error("comms: families and ledger must be registered first");
     const authz = createAuthz({ db: ctx.db, families });
     const receipts: ReceiptDeps = {
       db: ctx.db,
@@ -165,8 +169,19 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       onError: (err) => ctx.logger.warn({ err: String(err) }, "comms: message delivery failed"),
     });
 
+    const cards = {
+      db: ctx.db,
+      families,
+      ledger,
+      bus: ctx.bus,
+      clock: ctx.clock,
+      ...(ctx.realtime ? { hub: ctx.realtime } : {}),
+      onError: (err: unknown) => ctx.logger.warn({ err }, "comms: system card delivery failed"),
+    };
+    registerCardHandlers(cards);
+
     // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
-    registerMembershipHandlers(ctx.bus, { db: ctx.db, families, clock: ctx.clock });
+    registerMembershipHandlers({ bus: ctx.bus, db: ctx.db, families, clock: ctx.clock });
     ctx.jobs.register(backfillConversationsJob({ db: ctx.db, families, clock: ctx.clock }));
     if (ctx.realtime) {
       // Only an API instance with a database enqueues it (never unit tests or the OpenAPI build).
@@ -184,7 +199,11 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     return {
       name: "comms",
       getPhrase: (id) => getPhrase(ctx.db, id),
-      publishSystemMessage: notYet("publishSystemMessage"),
+      publishSystemMessage: (familyId, cardOrKind: SystemCard | "group" | "direct", card?: SystemCard) => {
+        if (typeof cardOrKind !== "string") return publishSystemMessage(cards, familyId, "group", cardOrKind);
+        if (!card) throw new Error("A system card is required");
+        return publishSystemMessage(cards, familyId, cardOrKind, card);
+      },
       hasLiveCall: notYet("hasLiveCall"),
       exportUserData: notYet("exportUserData"),
       eraseUser: notYet("eraseUser"),

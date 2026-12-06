@@ -31,7 +31,8 @@ import { categoriesRoutes } from "./http/categories.routes.js";
 import { transactionsRoutes } from "./http/transactions.routes.js";
 import type { Account, Category } from "./infra/catalog.repo.js";
 import { totalsRepo, type ExportRow } from "./infra/totals.repo.js";
-import type { Transaction } from "./infra/transactions.repo.js";
+import { transactionsRepo, type Transaction } from "./infra/transactions.repo.js";
+import { queryRepo } from "./infra/query-repo.js";
 export * from "./events.js";
 
 export type {
@@ -73,6 +74,17 @@ export interface LedgerFacade {
   /** `max(updated_at)` over the family's transactions, or null when it has none. */
   getLastActivity(familyId: string): Promise<Date | null>;
   countTransactions(familyId: string): Promise<number>;
+  /** Read public expense fields while locking concurrent transaction edits until the card commits. */
+  lockPublicExpenseForChat(
+    tx: Tx,
+    familyId: string,
+    transactionId: string,
+  ): Promise<{
+    by: string;
+    amountPaisa: number;
+    category: string;
+    categoryEn: string;
+  } | null>;
   /** FR-NOT-02: the user created a transaction (any family) on this Asia/Dhaka date, YYYY-MM-DD. */
   hasLoggedToday(userId: string, dhakaDate: string): Promise<boolean>;
   /** Same rules as POST: member role, refs, HLC stamp and event. A retry with the same client id returns the row. */
@@ -139,6 +151,19 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       getCategoriesByKeys: (familyId, keys) => getCategoriesByKeys(deps, familyId, keys),
       getLastActivity: (familyId) => getLastActivity(deps, familyId),
       countTransactions: (familyId) => countTransactions(deps, familyId),
+      lockPublicExpenseForChat: async (tx, familyId, transactionId) => {
+        const row = await transactionsRepo.lockById(tx, transactionId);
+        if (!row || row.familyId !== familyId || row.type !== "expense" || row.isPrivate || row.deletedAt) return null;
+        const category = row.categoryId
+          ? (await queryRepo.categoryNames(tx, [row.categoryId])).get(row.categoryId)
+          : null;
+        return {
+          by: row.createdBy,
+          amountPaisa: row.amountPaisa,
+          category: category?.nameBn ?? "",
+          categoryEn: category?.nameEn ?? "",
+        };
+      },
       hasLoggedToday: (userId, dhakaDate) => hasLoggedToday(deps, userId, dhakaDate),
       createTransaction: async (familyId, actor, data) => {
         const { role } = await deps.families.requireRole(familyId, actor.userId, "member", { write: true });

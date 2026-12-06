@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestApp, FIXED_NOW, type TestApp, type Tokens } from "../../../../tests/support/app-test.js";
 import { withTestDb } from "../../../../tests/support/db-test.js";
 import type { Sql } from "../../../platform/db.js";
+import { EventBus } from "../../../platform/events/bus.js";
 import type { DomainEvent, PayloadOf } from "../../../platform/events/types.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
 import { BACKFILL_JOB } from "./backfill.js";
@@ -59,6 +60,7 @@ async function joinCards(sql: Sql, conversationId: string) {
 function depsFor(t: TestApp, sql: Sql): MembershipDeps {
   return {
     db: t.db,
+    bus: new EventBus(),
     clock: () => new Date(),
     families: {
       isMember: async (familyId, userId) =>

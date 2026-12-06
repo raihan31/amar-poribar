@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "messages_conversation_dedupe_uidx" ON "comms"."messages" USING btree ("conversation_id",("meta"->>'dedupe')) WHERE ("comms"."messages"."meta"->>'dedupe') is not null;

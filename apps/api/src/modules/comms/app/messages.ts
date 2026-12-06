@@ -63,6 +63,33 @@ function previewFor(message: Message): string {
     .join("");
 }
 
+type ConversationDelivery = Pick<MessageDeliveryDeps, "db" | "families" | "hub" | "onError">;
+
+async function currentRecipients(deps: ConversationDelivery, conversationId: string, familyId: string) {
+  const [conversationMembers, familyMembers] = await Promise.all([
+    conversationsRepo.listCurrentMemberIds(deps.db, conversationId),
+    deps.families.listMemberIds(familyId),
+  ]);
+  const currentFamily = new Set(familyMembers);
+  return conversationMembers.filter((id) => currentFamily.has(id));
+}
+
+/** A family-scoped frame for the current conversation members, without a push. */
+export async function broadcastConversationFrame(
+  deps: ConversationDelivery,
+  conversationId: string,
+  familyId: string,
+  frame: FrameInput,
+): Promise<void> {
+  const hub = deps.hub;
+  if (!hub) return;
+  const recipients = await currentRecipients(deps, conversationId, familyId);
+  const results = await Promise.allSettled(recipients.map((id) => hub.sendToUser(id, frame, familyId)));
+  for (const result of results) {
+    if (result.status === "rejected") deps.onError(result.reason);
+  }
+}
+
 /** Delivers committed messages to conversation members who still belong to this family. */
 export async function deliverMessage(
   deps: MessageDeliveryDeps,
@@ -71,12 +98,9 @@ export async function deliverMessage(
   preview: string,
 ): Promise<void> {
   try {
-    const [conversationMembers, familyMembers] = await Promise.all([
-      conversationsRepo.listCurrentMemberIds(deps.db, conversation.id),
-      deps.families.listMemberIds(conversation.familyId),
-    ]);
-    const currentFamily = new Set(familyMembers);
-    const recipients = conversationMembers.filter((id) => id !== message.senderId && currentFamily.has(id));
+    const recipients = (await currentRecipients(deps, conversation.id, conversation.familyId)).filter(
+      (id) => id !== message.senderId,
+    );
     const offline = recipients.filter((id) => !deps.hub?.isOnline(id));
     const deliveries = deps.hub
       ? recipients.map((id) => deps.hub!.sendToUser(id, { t: "msg", message }, conversation.familyId))

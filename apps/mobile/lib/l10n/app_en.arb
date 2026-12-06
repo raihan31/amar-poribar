@@ -819,6 +819,9 @@
       }
     }
   },
+  "chat_buzzReplyComing": "Coming",
+  "chat_buzzReplyLater": "Later",
+  "chat_buzzReplyCall": "I’ll call",
   "chat_cardBuzzReply": "{name} replied: {reply}",
   "@chat_cardBuzzReply": {
     "placeholders": {
