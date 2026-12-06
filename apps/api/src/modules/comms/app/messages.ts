@@ -10,8 +10,8 @@ import type { FamiliesFacade } from "../../families/index.js";
 import type { NotifyInput } from "../../notifications/index.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
 import { messagesRepo, type MessageRow } from "../infra/messages.repo.js";
+import { loadMessageReceipts } from "../infra/receipts.repo.js";
 import type { CommsAuthz, ConversationRef } from "./authz.js";
-import { loadMessageReceipts } from "./receipts.js";
 
 export interface MessageDeliveryDeps {
   db: Db;

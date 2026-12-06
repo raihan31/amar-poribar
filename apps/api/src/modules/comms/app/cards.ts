@@ -1,18 +1,29 @@
-import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import type { Db } from "../../../platform/db.js";
 import type { EventBus, Tx } from "../../../platform/events/bus.js";
-import { uuid7 } from "../../../platform/events/uuid7.js";
-import type { LedgerFacade } from "../../ledger/index.js";
-import type { SystemCard } from "../index.js";
+import {
+  findCallInitiator,
+  findDeletedExpenseCard,
+  findDirectCardConversation,
+  findNudgeForCard,
+  insertSystemCard,
+  lockLiveCard,
+  tombstoneExpenseCard,
+} from "../infra/cards.repo.js";
 import { membershipRepo } from "../infra/membership.repo.js";
-import { callSessions, conversations, messages, nudges } from "../schema.js";
 import { broadcastConversationFrame, toMessage, type MessageDeliveryDeps } from "./messages.js";
 import { getPhrase } from "./phrases.js";
 
 export interface CardDeps extends Pick<MessageDeliveryDeps, "db" | "families" | "hub" | "onError"> {
   bus: EventBus;
   clock: () => Date;
-  ledger: Pick<LedgerFacade, "lockPublicExpenseForChat">;
+  lockPublicExpenseForChat(tx: Tx, familyId: string, transactionId: string): Promise<Record<string, unknown> | null>;
+}
+
+/** A system card posted into a family conversation. */
+export interface SystemCard {
+  card: string;
+  text?: string;
+  dedupeKey?: string;
+  meta?: Record<string, unknown>;
 }
 
 async function writeCard(
@@ -24,19 +35,13 @@ async function writeCard(
   at: Date,
 ): Promise<void> {
   const { card, text, meta, dedupeKey } = input;
-  const [row] = await tx
-    .insert(messages)
-    .values({
-      id: uuid7(),
-      conversationId,
-      clientId: uuid7(),
-      kind: "system",
-      body: text ?? null,
-      meta: { ...meta, card, ...(dedupeKey ? { dedupe: dedupeKey } : {}) },
-      createdAt: at,
-    })
-    .onConflictDoNothing()
-    .returning();
+  const row = await insertSystemCard(
+    tx,
+    conversationId,
+    text ?? null,
+    { ...meta, card, ...(dedupeKey ? { dedupe: dedupeKey } : {}) },
+    at,
+  );
   if (!row) return;
   await publishSystemMessageSent(deps.bus, tx, familyId, conversationId, row.id, at);
 }
@@ -84,23 +89,9 @@ export async function publishSystemMessage(
 
 async function findDirectConversation(tx: Tx, familyId: string, id: unknown): Promise<string> {
   if (typeof id !== "string") throw new Error("A direct system card requires a conversation id");
-  const [row] = await tx
-    .select({ id: conversations.id })
-    .from(conversations)
-    .where(and(eq(conversations.id, id), eq(conversations.kind, "direct"), eq(conversations.familyId, familyId)));
+  const row = await findDirectCardConversation(tx, familyId, id);
   if (!row) throw new Error("Direct conversation does not belong to this family");
   return row.id;
-}
-
-async function findExpenseCard(db: Db | Tx, familyId: string, transactionId: string) {
-  const id = await membershipRepo.findGroupId(db, familyId);
-  return id
-    ? and(
-        eq(messages.conversationId, id),
-        eq(messages.kind, "system"),
-        sql`${messages.meta}->>'dedupe' = ${"txn:" + transactionId}`,
-      )
-    : undefined;
 }
 
 export function registerCardHandlers(deps: CardDeps): void {
@@ -108,7 +99,7 @@ export function registerCardHandlers(deps: CardDeps): void {
   bus.on("ledger.TransactionCreated.v1", "comms.expense-card", async ({ payload: p, occurredAt }) => {
     if (p.isPrivate || p.type !== "expense") return;
     await db.transaction(async (tx) => {
-      const details = await deps.ledger.lockPublicExpenseForChat(tx, p.familyId, p.transactionId);
+      const details = await deps.lockPublicExpenseForChat(tx, p.familyId, p.transactionId);
       if (!details) return;
       const conversationId = await membershipRepo.ensureGroup(tx, p.familyId);
       await writeCard(
@@ -129,22 +120,11 @@ export function registerCardHandlers(deps: CardDeps): void {
   // Tombstone before the ledger privacy update commits. A delayed create holds the same ledger row lock.
   bus.onInTx("ledger.TransactionUpdated.v1", async ({ payload: p, occurredAt }, tx) => {
     if (!p.isPrivate) return;
-    const condition = await findExpenseCard(tx, p.familyId, p.transactionId);
-    if (condition) {
-      await tx
-        .update(messages)
-        .set({ deletedAt: occurredAt })
-        .where(and(condition, isNull(messages.deletedAt)));
-    }
+    await tombstoneExpenseCard(tx, p.familyId, p.transactionId, occurredAt);
   });
   bus.on("ledger.TransactionUpdated.v1", "comms.expense-card-deleted", async ({ payload: p }) => {
     if (!p.isPrivate || !deps.hub) return;
-    const condition = await findExpenseCard(db, p.familyId, p.transactionId);
-    if (!condition) return;
-    const [row] = await db
-      .select({ id: messages.id, conversationId: messages.conversationId })
-      .from(messages)
-      .where(and(condition, isNotNull(messages.deletedAt)));
+    const row = await findDeletedExpenseCard(db, p.familyId, p.transactionId);
     if (row)
       await broadcastConversationFrame(deps, row.conversationId, p.familyId, {
         t: "msg.deleted",
@@ -176,7 +156,7 @@ export function registerCardHandlers(deps: CardDeps): void {
   });
   bus.on("comms.NudgeStateChanged.v1", "comms.nudge-reply-card", async ({ payload: p, occurredAt }) => {
     if (p.state !== "replied" || !p.reply) return;
-    const [nudge] = await db.select().from(nudges).where(eq(nudges.id, p.nudgeId));
+    const nudge = await findNudgeForCard(db, p.nudgeId);
     if (!nudge) return;
     await publishSystemMessage(
       deps,
@@ -191,10 +171,7 @@ export function registerCardHandlers(deps: CardDeps): void {
     );
   });
   bus.on("comms.CallEnded.v1", "comms.call-card", async ({ payload: p, occurredAt }) => {
-    const [call] = await db
-      .select({ initiatorId: callSessions.initiatorId })
-      .from(callSessions)
-      .where(and(eq(callSessions.id, p.callId), eq(callSessions.familyId, p.familyId)));
+    const call = await findCallInitiator(db, p.familyId, p.callId);
     if (!call) return;
     await publishSystemMessage(
       deps,
@@ -214,13 +191,7 @@ export function registerCardHandlers(deps: CardDeps): void {
   bus.on("comms.MessageSent.v1", "comms.system-card-fanout", async ({ payload: p }) => {
     if (p.kind !== "system" || !deps.hub) return;
     await db.transaction(async (tx) => {
-      const [row] = await tx
-        .select()
-        .from(messages)
-        .where(
-          and(eq(messages.id, p.messageId), eq(messages.conversationId, p.conversationId), isNull(messages.deletedAt)),
-        )
-        .for("update");
+      const row = await lockLiveCard(tx, p.conversationId, p.messageId);
       if (row)
         await broadcastConversationFrame(deps, p.conversationId, p.familyId, {
           t: "msg",

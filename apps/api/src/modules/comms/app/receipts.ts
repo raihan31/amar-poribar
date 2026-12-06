@@ -1,9 +1,8 @@
-import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
-import { HttpError, notFound } from "../../../platform/errors.js";
+import { HttpError } from "../../../platform/errors.js";
 import { FrameError, type ClientIdentity, type Frame, type FrameInput } from "../../../platform/realtime/protocol.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
-import { conversationMembers, messageDelivery, messages } from "../schema.js";
+import { advanceReadPointer, insertMessageDelivery } from "../infra/receipts.repo.js";
 import type { CommsAuthz, ConversationRef } from "./authz.js";
 import type { FamiliesFacade } from "../../families/index.js";
 import type { CommsWsRouter } from "./ws-handlers.js";
@@ -49,41 +48,7 @@ export async function markRead(
   upTo: string,
 ): Promise<{ lastReadMessageId: string }> {
   const conversation = await deps.authz.assertConversationMember(conversationId, readerId);
-  const changed = await deps.db.transaction(async (tx) => {
-    const [target] = await tx
-      .select({ id: messages.id })
-      .from(messages)
-      .where(and(eq(messages.id, upTo), eq(messages.conversationId, conversationId)));
-    if (!target) throw notFound("Message not found");
-
-    const currentMembership = and(
-      eq(conversationMembers.conversationId, conversationId),
-      eq(conversationMembers.userId, readerId),
-      isNull(conversationMembers.leftAt),
-    );
-    const [member] = await tx
-      .select({ id: conversationMembers.lastReadMessageId })
-      .from(conversationMembers)
-      .where(currentMembership)
-      .for("update");
-    if (!member) throw notFound("Conversation not found");
-    // PostgreSQL compares UUIDs in byte order, the chronological order for UUID v7.
-    const [updated] = await tx
-      .update(conversationMembers)
-      .set({
-        lastReadMessageId: target.id,
-        lastReadAt: deps.clock(),
-      })
-      .where(
-        and(
-          currentMembership,
-          sql`(${conversationMembers.lastReadMessageId} is null
-      or ${conversationMembers.lastReadMessageId} < ${target.id})`,
-        ),
-      )
-      .returning({ id: conversationMembers.lastReadMessageId });
-    return { id: updated?.id ?? member.id ?? target.id, advanced: updated !== undefined };
-  });
+  const changed = await advanceReadPointer(deps.db, conversationId, readerId, upTo, deps.clock);
 
   if (changed.advanced) {
     await notifyMembers(
@@ -115,50 +80,5 @@ export async function recordMessageDelivery(
 ): Promise<void> {
   const message = frame.message as { id?: string } | undefined;
   if (!message?.id) return;
-  await deps.db
-    .insert(messageDelivery)
-    .values({
-      messageId: message.id,
-      userId: session.userId,
-      deliveredAt: deps.clock(),
-    })
-    .onConflictDoNothing();
-}
-
-export async function loadMessageReceipts(db: Db, conversationId: string, senderId: string, messageIds: string[]) {
-  const [members, deliveries] = await Promise.all([
-    db
-      .select({
-        userId: conversationMembers.userId,
-        lastReadMessageId: conversationMembers.lastReadMessageId,
-        lastReadAt: conversationMembers.lastReadAt,
-      })
-      .from(conversationMembers)
-      .where(
-        and(
-          eq(conversationMembers.conversationId, conversationId),
-          ne(conversationMembers.userId, senderId),
-          isNull(conversationMembers.leftAt),
-        ),
-      )
-      .orderBy(conversationMembers.userId),
-    db
-      .selectDistinct({ messageId: messageDelivery.messageId })
-      .from(messageDelivery)
-      .where(inArray(messageDelivery.messageId, messageIds)),
-  ]);
-  const deliveredIds = new Set(deliveries.map(({ messageId }) => messageId));
-  return new Map(
-    messageIds.map((id) => [
-      id,
-      {
-        delivered: deliveredIds.has(id),
-        receipts: members.flatMap((member) =>
-          member.lastReadMessageId && member.lastReadMessageId >= id && member.lastReadAt
-            ? [{ userId: member.userId, readAt: member.lastReadAt.toISOString() }]
-            : [],
-        ),
-      },
-    ]),
-  );
+  await insertMessageDelivery(deps.db, message.id, session.userId, deps.clock());
 }

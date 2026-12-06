@@ -110,7 +110,8 @@ async function insertMessage(
     insert into comms.messages (id, conversation_id, client_id, sender_id, kind, body, meta, created_at, deleted_at)
     values (
       ${id}, ${options.conversationId ?? f.groupId}, ${randomUUID()}, ${senderId}, ${options.kind ?? "text"},
-      ${options.body ?? "পরিবারের খবর"}, ${JSON.stringify(options.meta ?? {})}::jsonb, ${createdAt},
+      ${options.deleted ? null : (options.body ?? "পরিবারের খবর")},
+      ${JSON.stringify(options.meta ?? {})}::jsonb, ${createdAt},
       ${options.deleted ? createdAt : null}
     )
   `;
@@ -159,7 +160,7 @@ describe("T-COMM-04 conversations", () => {
     await withFamily(async (f) => {
       await insertMessage(f, { sequence: 1 });
       await insertMessage(f, { sequence: 2, senderId: f.ownerId });
-      await insertMessage(f, { sequence: 3, deleted: true, body: "deleted private content" });
+      await insertMessage(f, { sequence: 3, deleted: true });
       const list = await getList(f);
       expect(list.totalUnread).toBe(1);
       expect(list.items[0]).toMatchObject({ unread: 1, last: { preview: "মুছে ফেলা হয়েছে" } });

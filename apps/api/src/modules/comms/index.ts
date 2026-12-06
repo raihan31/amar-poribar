@@ -4,7 +4,7 @@ import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
-import { publishSystemMessage, registerCardHandlers } from "./app/cards.js";
+import { publishSystemMessage, registerCardHandlers, type CardDeps, type SystemCard } from "./app/cards.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
@@ -21,15 +21,7 @@ import { commsRoutes } from "./http/routes.js";
 import { backfillConversationsJob, registerMessageMediaCleanup } from "./jobs.js";
 export * from "./events.js";
 
-export type { Phrase };
-
-/** A system card posted into a family conversation (budget alert, member joined, …). */
-export interface SystemCard {
-  card: string;
-  text?: string;
-  dedupeKey?: string;
-  meta?: Record<string, unknown>;
-}
+export type { Phrase, SystemCard };
 
 /** Numbers only, for staff screens (DEC-18). */
 export interface CommsCounts {
@@ -117,11 +109,10 @@ const notYet = (what: string) => () => Promise.reject(new NotImplemented(`comms.
 
 export const commsModule: ModuleDefinition<CommsFacade> = {
   name: "comms",
-  dependsOn: ["families", "identity", "ledger", "notifications"],
+  dependsOn: ["families", "identity", "notifications"],
   register(app, ctx) {
     const families = ctx.facades.families;
-    const ledger = ctx.facades.ledger;
-    if (!families || !ledger) throw new Error("comms: families and ledger must be registered first");
+    if (!families) throw new Error("comms: families must be registered first");
     const authz = createAuthz({ db: ctx.db, families });
     const receipts: ReceiptDeps = {
       db: ctx.db,
@@ -169,10 +160,11 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       onError: (err) => ctx.logger.warn({ err: String(err) }, "comms: message delivery failed"),
     });
 
-    const cards = {
+    const cards: CardDeps = {
       db: ctx.db,
       families,
-      ledger,
+      lockPublicExpenseForChat: async (tx, familyId, transactionId) =>
+        (await ctx.facades.ledger?.lockPublicExpenseForChat(tx, familyId, transactionId)) ?? null,
       bus: ctx.bus,
       clock: ctx.clock,
       ...(ctx.realtime ? { hub: ctx.realtime } : {}),
