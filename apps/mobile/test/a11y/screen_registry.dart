@@ -230,8 +230,13 @@ void registerAllScreens() {
     (c) => const ChatScreen(conversationId: FakeChatRepository.groupId),
     needs: [
       chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+      chatTypingEventsProvider.overrideWithValue(const Stream.empty()),
       familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
       myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
     ],
   );
   // F1, the কথা tab (T-MOB-38).

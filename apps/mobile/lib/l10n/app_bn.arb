@@ -919,5 +919,26 @@
   "chat_deleteForEveryone": "সবার কাছ থেকে মুছুন",
   "chat_deleted": "মুছে ফেলা হয়েছে",
   "chat_deleteFailed": "মোছা যায়নি। আবার চেষ্টা করুন।",
-  "chat_deleteTooLate": "২৪ ঘণ্টা পার হয়ে গেছে, আর মোছা যাবে না"
+  "chat_deleteTooLate": "২৪ ঘণ্টা পার হয়ে গেছে, আর মোছা যাবে না",
+  "chat_composerHint": "এখানে লিখুন…",
+  "chat_buzz": "কম্পন",
+  "chat_recordVoice": "ভয়েস রেকর্ড",
+  "chat_send": "পাঠান",
+  "chat_tooLong": "{max} অক্ষরের বেশি লেখা যাবে না",
+  "@chat_tooLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_retry": "আবার পাঠান",
+  "chat_typing": "{name} লিখছেন…",
+  "@chat_typing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

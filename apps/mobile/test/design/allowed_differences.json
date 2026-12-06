@@ -20,16 +20,6 @@
     "reason": "Sample message text on the board: user content from the chat repository, not app copy."
   },
   {
-    "screen": "Chat",
-    "design": "এখানে লিখুন…",
-    "reason": "Composer text field: the composer is T-MOB-40 (composer.dart), which adds its strings."
-  },
-  {
-    "screen": "Chat",
-    "design": "ভয়েস রেকর্ড",
-    "reason": "Composer mic button: the composer is T-MOB-40 (composer.dart), which adds its strings."
-  },
-  {
     "screen": "Buzz",
     "design": "খেতে আসুন",
     "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."

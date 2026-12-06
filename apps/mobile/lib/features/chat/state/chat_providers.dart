@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/api/api_providers.dart';
@@ -24,6 +26,16 @@ final Provider<ChatRepository> chatRepositoryProvider =
     familyId: ref.watch(activeFamilyProvider.select((f) => f?.id)),
   );
   ref.onDispose(repo.dispose);
+  // Outbox (T-MOB-40): send what was queued on app start and whenever the network comes back
+  // (reconnects also flush through catchUp).
+  unawaited(repo.flushOutbox().catchError((Object _) {}));
+  final net = ref.watch(connectivityChangesProvider).listen(
+    (up) {
+      if (up) unawaited(repo.flushOutbox().catchError((Object _) {}));
+    },
+    onError: (Object _) {}, // no plugin (tests, desktop)
+  );
+  ref.onDispose(net.cancel);
   return repo;
 });
 
@@ -44,4 +56,27 @@ final totalUnreadStreamProvider = StreamProvider<int>(
 /// Unread chat messages across all conversations: the কথা tab badge (T-MOB-08).
 final totalUnreadProvider = Provider<int>(
   (ref) => ref.watch(totalUnreadStreamProvider).valueOrNull ?? 0,
+);
+
+// ---------------------------------------------------------------- typing (T-MOB-40)
+
+/// Sends `typing` for a conversation; offline it is dropped. Tests override it.
+final Provider<void Function(String conversationId)> chatTypingSenderProvider =
+    Provider<void Function(String conversationId)>((ref) {
+  final client = ref.watch(realtimeClientProvider);
+  return (conversationId) => unawaited(
+        client
+            .send(ClientFrame.typing(conversationId))
+            .catchError((Object _) {}),
+      );
+});
+
+/// `typing` events from the socket.
+final Provider<Stream<TypingEvent>> chatTypingEventsProvider =
+    Provider<Stream<TypingEvent>>(
+  (ref) => ref
+      .watch(realtimeClientProvider)
+      .events
+      .where((e) => e is TypingEvent)
+      .cast<TypingEvent>(),
 );

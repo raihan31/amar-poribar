@@ -33,8 +33,12 @@ abstract class ChatRepository implements CatchUp {
   /// The conversation on screen (null when none): its incoming messages do not count as unread.
   void setOpenConversation(String? conversationId);
 
-  /// Sends queued messages in order; stops at the first one that cannot be sent now.
+  /// Sends queued messages in order per conversation; a conversation stops at the first one
+  /// that cannot be sent now (T-MOB-40, `OutboxWorker`).
   Future<void> flushOutbox();
+
+  /// Queues my [ChatReceipt.failed] message [clientId] again ("আবার পাঠান", T-MOB-40).
+  Future<void> retry(String clientId);
 
   void dispose();
 }

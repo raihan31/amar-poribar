@@ -9,11 +9,13 @@ import '../../../core/l10n/l10n_x.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/money/numeral_style_provider.dart';
 import '../../../core/theme/ui_scale.dart';
+import '../../../data/realtime/frames.dart' show TypingEvent;
 import '../../../domain/models/member.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../presentation/providers/auth_provider.dart';
 import '../../../ui/member_avatar.dart';
 import '../../family/state/family_providers.dart';
+import '../../presence/state/presence_provider.dart';
 import '../../transactions/data/transaction_repository.dart' show dayHeader;
 import '../state/chat_providers.dart';
 import '../widgets/cached_video_player.dart';
@@ -26,12 +28,14 @@ import '../widgets/text_bubble.dart';
 import '../widgets/video_bubble.dart';
 import '../widgets/voice_bubble.dart';
 import 'chat_format.dart';
+import 'composer.dart';
 
 /// Where "now" comes from for the day chips and the 24 h delete window; tests override it.
 final chatClockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 /// Screen 3: one conversation, read side (FR-CHAT-01, -03, -05, -08). Route
-/// `/talk/:conversationId`. The composer is T-MOB-40. Board: Chat.dc.html.
+/// `/talk/:conversationId`. Board: Chat.dc.html. The composer, the typing line and "আবার পাঠান"
+/// on failed messages are T-MOB-40.
 ///
 /// While open it tells the repository the conversation is on screen, marks everything read on
 /// open and on each new message, fetches older pages when scrolled to the top, and in Simple mode
@@ -247,6 +251,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 itemBuilder: (_, i) => rows[i],
               ),
             ),
+            _TypingLine(
+              conversationId: widget.conversationId,
+              me: me,
+              nameOf: nameOf,
+            ),
+            Composer(
+              conversationId: widget.conversationId,
+              otherUserId: conversation?.isGroup == false
+                  ? conversation?.otherUserId
+                  : null,
+            ),
           ],
         ),
       ),
@@ -443,14 +458,150 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         );
     }
+    final failed = mine && m.receipt == ChatReceipt.failed;
     return TextBubble(
       key: key,
       text: m.body ?? '',
       mine: mine,
       sender: sender,
       senderId: m.senderId,
-      footer: footer(color: mine ? p.onMine : p.muted),
+      footer: failed
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ReceiptLabel(
+                  time: time,
+                  receipt: ChatReceipt.failed,
+                  color: p.onMine,
+                  alignEnd: true,
+                ),
+                const SizedBox(height: 6),
+                _RetryButton(
+                  key: ValueKey('retry-${m.id}'),
+                  label: l10n.chat_retry,
+                  onTap: () => unawaited(
+                    _repo.retry(m.id).catchError((Object _) {}),
+                  ),
+                ),
+              ],
+            )
+          : footer(color: mine ? p.onMine : p.muted),
       onLongPress: () => _openSheet(m, mine),
+    );
+  }
+}
+
+/// "আবার পাঠান" under my failed message (T-MOB-40): white pill on the green bubble, 48 dp tall.
+class _RetryButton extends StatelessWidget {
+  const _RetryButton({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChatPalette.of(context);
+    return SizedBox(
+      height: 48,
+      child: OutlinedButton.icon(
+        onPressed: onTap,
+        icon: Icon(Icons.refresh, size: 22, color: p.onMine),
+        label: Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: p.onMine,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: p.onMine, width: 2),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+      ),
+    );
+  }
+}
+
+/// How long "{name} লিখছেন…" stays after a `typing` event (T-MOB-40).
+const chatTypingShowFor = Duration(seconds: 4);
+
+/// "{name} লিখছেন…" above the composer for [chatTypingShowFor] after someone else's `typing`
+/// event in this conversation; never for a member who hides their presence (they show offline).
+class _TypingLine extends ConsumerStatefulWidget {
+  const _TypingLine({
+    required this.conversationId,
+    required this.me,
+    required this.nameOf,
+  });
+
+  final String conversationId;
+  final String? me;
+  final NameOf nameOf;
+
+  @override
+  ConsumerState<_TypingLine> createState() => _TypingLineState();
+}
+
+class _TypingLineState extends ConsumerState<_TypingLine> {
+  StreamSubscription<TypingEvent>? _sub;
+  Timer? _hide;
+  String? _userId;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = ref.read(chatTypingEventsProvider).listen(
+          _onTyping,
+          onError: (Object _) {},
+        );
+  }
+
+  @override
+  void dispose() {
+    _hide?.cancel();
+    unawaited(_sub?.cancel());
+    super.dispose();
+  }
+
+  void _onTyping(TypingEvent e) {
+    if (!mounted || e.conversationId != widget.conversationId) return;
+    final me = widget.me ?? ref.read(myUserIdProvider).valueOrNull;
+    if (e.userId == me) return;
+    final presence = ref.read(presenceProvider)[e.userId];
+    // A member who hides their presence shows offline even while typing.
+    if (presence != null && !presence.online) return;
+    _hide?.cancel();
+    _hide = Timer(chatTypingShowFor, () {
+      if (mounted) setState(() => _userId = null);
+    });
+    setState(() => _userId = e.userId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Watched from the start so presence is loaded when an event comes.
+    final presence = ref.watch(presenceProvider);
+    final id = _userId;
+    if (id == null) return const SizedBox.shrink();
+    if (presence[id]?.online == false) return const SizedBox.shrink();
+    final name = widget.nameOf(id);
+    if (name.isEmpty) return const SizedBox.shrink();
+    final p = ChatPalette.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+      child: Text(
+        context.l10n.chat_typing(name),
+        key: const ValueKey('chat-typing'),
+        style: TextStyle(
+          fontSize: 15,
+          fontStyle: FontStyle.italic,
+          color: p.muted,
+        ),
+      ),
     );
   }
 }
