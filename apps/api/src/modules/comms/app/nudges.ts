@@ -1,40 +1,21 @@
 import type { SendNudge, SendNudgeResponse, SentNudge } from "@amar-poribar/shared";
-import type { Db } from "../../../platform/db.js";
 import { HttpError, notFound } from "../../../platform/errors.js";
-import type { EventBus } from "../../../platform/events/bus.js";
 import { uuid7 } from "../../../platform/events/uuid7.js";
 import type { Limiter } from "../../../platform/rate-limit/limiter.js";
 import { LIMITS } from "../../../platform/rate-limit/limits.js";
-import type { FrameInput } from "../../../platform/realtime/protocol.js";
-import type { NotifyInput } from "../../notifications/index.js";
-import { insertNudges, markDelivered, type NewNudgeRow } from "../infra/nudges-repo.js";
+import { insertNudges, type NewNudgeRow } from "../infra/nudges-repo.js";
+import { changeNudgeState, type NudgeStateDeps } from "./nudge-states.js";
 import { phraseText, type Phrase, type PhraseLocale } from "./phrases.js";
 
-/** The slice of the WebSocket hub a buzz uses. */
-export interface NudgeHub {
-  isOnline(userId: string): boolean;
-  sendToUser(userId: string, frame: FrameInput): Promise<unknown>;
-}
-
-export interface SendNudgeDeps {
-  db: Db;
-  bus: EventBus;
+export interface SendNudgeDeps extends NudgeStateDeps {
   limiter: Limiter;
-  clock: () => Date;
-  /** Absent on a worker or without a database connection: every buzz then goes through `notify`. */
-  hub?: NudgeHub | undefined;
   getPhrase(id: string): Promise<Phrase | null>;
   /** User ids of the family's current members. */
   getMemberIds(familyId: string): Promise<ReadonlySet<string>>;
-  /** Display name, else phone, of the sender. */
-  getSenderName(userId: string): Promise<string>;
   /** Each recipient's app language. */
   getLocales(userIds: readonly string[]): Promise<Map<string, PhraseLocale>>;
   /** notifications.isQuietNow (FR-NOTIF-05). */
   isQuietNow(userId: string): Promise<boolean>;
-  /** notifications.notify: push when the recipient has no live socket, plus the inbox item (FR-NOTIF-07). */
-  notify(input: NotifyInput): Promise<unknown>;
-  onError?: (err: unknown, what: string) => void;
 }
 
 export interface SendNudgeCommand {
@@ -113,8 +94,6 @@ export async function sendNudges(deps: SendNudgeDeps, cmd: SendNudgeCommand): Pr
     ),
   );
 
-  const delivered = items.filter((i) => i.state === "delivered").map((i) => i.nudgeId);
-  await markDelivered(deps.db, delivered, deps.clock());
   return { items };
 }
 
@@ -163,13 +142,20 @@ async function deliver(deps: SendNudgeDeps, d: Delivery): Promise<SentNudge> {
         intensity: d.intensity,
         quiet,
       });
-      return { nudgeId: row.id, recipientId, state: "delivered", quietNow: quiet };
     } catch (err) {
       onError(err, "nudge socket send");
-      // fall through to push
+      return pushNudge(deps, d, phrase, quiet);
     }
+    const { state } = await changeNudgeState(deps, row.id, recipientId, { state: "delivered" });
+    return { nudgeId: row.id, recipientId, state, quietNow: quiet };
   }
 
+  return pushNudge(deps, d, phrase, quiet);
+}
+
+async function pushNudge(deps: SendNudgeDeps, d: Delivery, phrase: string, quiet: boolean): Promise<SentNudge> {
+  const { row } = d;
+  const { recipientId } = row;
   try {
     await deps.notify({
       kind: "nudge",
@@ -190,7 +176,7 @@ async function deliver(deps: SendNudgeDeps, d: Delivery): Promise<SentNudge> {
     });
   } catch (err) {
     // The buzz is stored and its event published; a failed push leaves it `sent` rather than failing the send.
-    onError(err, "nudge notify");
+    deps.onError?.(err, "nudge notify");
   }
   return { nudgeId: row.id, recipientId, state: "sent", quietNow: quiet };
 }

@@ -37,3 +37,15 @@ export type SentNudge = z.infer<typeof SentNudgeSchema>;
 /** `201` response of `POST /v1/families/:familyId/nudges`. */
 export const SendNudgeResponseSchema = z.object({ items: z.array(SentNudgeSchema) });
 export type SendNudgeResponse = z.infer<typeof SendNudgeResponseSchema>;
+
+export const NUDGE_REPLIES = ["coming", "later", "call"] as const;
+export type NudgeReply = (typeof NUDGE_REPLIES)[number];
+
+export const NudgeReplySchema = z.object({ reply: z.enum(NUDGE_REPLIES) });
+export const NudgeStateResponseSchema = z.object({
+  id: z.uuid(),
+  state: z.enum(NUDGE_STATES),
+  reply: z.enum(NUDGE_REPLIES).nullable(),
+  startCall: z.literal(true).optional(),
+});
+export type NudgeStateResponse = z.infer<typeof NudgeStateResponseSchema>;

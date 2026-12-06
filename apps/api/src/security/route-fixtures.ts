@@ -17,6 +17,7 @@ export interface TenantCtx {
   festivalId: string;
   recurringId: string;
   txnId: string;
+  nudgeId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
 }
@@ -94,6 +95,12 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: fam(c),
     body: { phraseId: "come_eat", recipientIds: [c.userId] },
   }),
+  "POST /v1/nudges/{nudgeId}/delivered": (c) => ({ params: { nudgeId: c.nudgeId } }),
+  "POST /v1/nudges/{nudgeId}/seen": (c) => ({ params: { nudgeId: c.nudgeId } }),
+  "POST /v1/nudges/{nudgeId}/reply": (c) => ({
+    params: { nudgeId: c.nudgeId },
+    body: { reply: "coming" },
+  }),
   "GET /v1/families/{familyId}/entitlements": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/transfer-ownership": (c) => ({ params: fam(c), body: { toUserId: c.userId } }),
   "DELETE /v1/families/{familyId}/members/{userId}": (c) => ({ params: { ...fam(c), userId: c.userId } }),
@@ -154,7 +161,7 @@ function must<T>(res: { status: number; body: unknown }, what: string): T {
 }
 
 /** Family A: its owner creates one resource per route group. Returns their ids. */
-export async function seedFamilyA(call: Call, ownerToken: string): Promise<TenantCtx> {
+export async function seedFamilyA(call: Call, ownerToken: string, recipientToken: string): Promise<TenantCtx> {
   const token = ownerToken;
   const me = must<{ user: { id: string } }>(await call("GET", "/v1/me", { token }), "me");
   const family = must<{ id: string }>(
@@ -194,6 +201,19 @@ export async function seedFamilyA(call: Call, ownerToken: string): Promise<Tenan
     "transaction",
   );
   const exportReq = must<{ requestId: string }>(await call("POST", "/v1/me/export", { token }), "export request");
+  const invite = must<{ token: string }>(
+    await call("POST", `${base}/invites`, { token, body: { role: "member" } }),
+    "invite buzz recipient",
+  );
+  must(await call("POST", `/v1/invites/${invite.token}/accept`, { token: recipientToken }), "join buzz recipient");
+  const recipient = must<{ user: { id: string } }>(
+    await call("GET", "/v1/me", { token: recipientToken }),
+    "buzz recipient",
+  );
+  const buzz = must<{ items: [{ nudgeId: string }] }>(
+    await call("POST", `${base}/nudges`, { token, body: { phraseId: "come_eat", recipientIds: [recipient.user.id] } }),
+    "buzz",
+  );
   return {
     familyId: family.id,
     userId: me.user.id,
@@ -202,6 +222,7 @@ export async function seedFamilyA(call: Call, ownerToken: string): Promise<Tenan
     festivalId: festival.id,
     recurringId: recurring.id,
     txnId: txn.id,
+    nudgeId: buzz.items[0].nudgeId,
     exportRequestId: exportReq.requestId,
   };
 }

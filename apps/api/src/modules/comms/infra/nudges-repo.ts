@@ -1,5 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
-import type { Db } from "../../../platform/db.js";
+import { and, eq } from "drizzle-orm";
 import type { Tx } from "../../../platform/events/bus.js";
 import { nudges } from "../schema.js";
 
@@ -18,14 +17,27 @@ export interface NewNudgeRow {
 /** Inserts the buzzes of one send (state `sent`). */
 export async function insertNudges(tx: Tx, rows: NewNudgeRow[]): Promise<void> {
   if (rows.length === 0) return;
-  await tx.insert(nudges).values(rows.map((r) => ({ ...r, state: "sent" })));
+  await tx.insert(nudges).values(rows);
 }
 
-/** `sent → delivered` for buzzes handed to a live socket; a buzz already further along is left alone. */
-export async function markDelivered(db: Db, ids: string[], at: Date): Promise<void> {
-  if (ids.length === 0) return;
-  await db
-    .update(nudges)
-    .set({ state: "delivered", deliveredAt: at })
-    .where(and(inArray(nudges.id, ids), eq(nudges.state, "sent")));
+export async function lockRecipientNudge(tx: Tx, nudgeId: string, recipientId: string) {
+  const [nudge] = await tx
+    .select({
+      id: nudges.id,
+      familyId: nudges.familyId,
+      senderId: nudges.senderId,
+      state: nudges.state,
+      reply: nudges.reply,
+    })
+    .from(nudges)
+    .where(and(eq(nudges.id, nudgeId), eq(nudges.recipientId, recipientId)))
+    .for("update");
+  return nudge;
+}
+
+type NudgeStateUpdate = Pick<typeof nudges.$inferInsert, "state" | "reply" | "deliveredAt" | "seenAt" | "repliedAt">;
+
+/** Update a row held by lockRecipientNudge in the same transaction. */
+export async function updateNudgeState(tx: Tx, nudgeId: string, update: NudgeStateUpdate): Promise<void> {
+  await tx.update(nudges).set(update).where(eq(nudges.id, nudgeId));
 }
