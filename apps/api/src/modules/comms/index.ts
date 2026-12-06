@@ -4,6 +4,7 @@ import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
+import { registerBudgetCardHandler } from "./app/budget-nudge.js";
 import { publishSystemMessage, registerCardHandlers, type CardDeps, type SystemCard } from "./app/cards.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
@@ -171,6 +172,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       onError: (err: unknown) => ctx.logger.warn({ err }, "comms: system card delivery failed"),
     };
     registerCardHandlers(cards);
+    registerBudgetCardHandler(cards);
 
     // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
     registerMembershipHandlers({ bus: ctx.bus, db: ctx.db, families, clock: ctx.clock });

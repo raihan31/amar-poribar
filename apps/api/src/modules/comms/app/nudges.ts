@@ -1,4 +1,5 @@
 import type { SendNudge, SendNudgeResponse, SentNudge } from "@amar-poribar/shared";
+import { z } from "zod";
 import { HttpError, notFound } from "../../../platform/errors.js";
 import { uuid7 } from "../../../platform/events/uuid7.js";
 import type { Limiter } from "../../../platform/rate-limit/limiter.js";
@@ -24,6 +25,8 @@ export interface SendNudgeCommand {
   body: SendNudge;
 }
 
+const budgetReference = z.uuid();
+
 const RATE_LIMITED_MESSAGE = "Too many buzzes to this person. Please wait a little.";
 
 /**
@@ -36,6 +39,12 @@ const RATE_LIMITED_MESSAGE = "Too many buzzes to this person. Please wait a litt
  */
 export async function sendNudges(deps: SendNudgeDeps, cmd: SendNudgeCommand): Promise<SendNudgeResponse> {
   const { familyId, senderId, body } = cmd;
+  if (
+    body.source === "budget_alert" &&
+    (body.phraseId !== "budget_over" || !budgetReference.safeParse(body.sourceRef).success)
+  ) {
+    throw new HttpError(400, "invalid_request", "A budget buzz requires the budget_over phrase and a budget UUID");
+  }
   const recipientIds = [...new Set(body.recipientIds)];
   if (recipientIds.includes(senderId)) {
     throw new HttpError(400, "invalid_request", "You cannot buzz yourself");

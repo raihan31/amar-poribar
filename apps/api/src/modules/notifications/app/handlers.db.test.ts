@@ -89,6 +89,7 @@ const inbox = (kind: string) =>
 
 const budget80: EventMap["budgeting.BudgetThresholdCrossed.v1"] = {
   familyId: FAMILY,
+  budgetId: "b0000000-0000-4000-8000-000000000001",
   budgetKey: "c0000000-0000-4000-8000-000000000001",
   categoryId: "c0000000-0000-4000-8000-000000000001",
   categoryNameBn: "বাজার",
@@ -119,10 +120,10 @@ describe("notification event handlers", () => {
     expect(rows.find((r) => r.user_id === ADMIN)!.body).toContain("Groceries");
     expect(owner.data).toMatchObject({
       familyId: FAMILY,
-      budgetId: budget80.budgetKey,
+      budgetId: budget80.budgetId,
       threshold: 80,
       month: "2026-01",
-      suggestNudge: { phraseId: "budget_over" },
+      suggestNudge: { phraseId: "budget_over", source: "budget_alert", sourceRef: budget80.budgetId },
     });
     const suggest = owner.data.suggestNudge as { recipients: string[] };
     expect([...suggest.recipients].sort()).toEqual([OWNER, ADMIN].sort());
