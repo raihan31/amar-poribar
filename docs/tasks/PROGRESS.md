@@ -191,7 +191,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-35 | M2 | done | 00354fb | 2026-11-13 |  |
 | T-MOB-36 | M3 | done | 198d13b | 2026-12-04 | lifecycle provider not yet watched in app.dart |
 | T-MOB-37 | M3 | done | 58c8418 | 2026-12-05 | schema v7 |
-| T-MOB-38 | M3 | todo |  |  |  |
+| T-MOB-38 | M3 | done | 242897f | 2026-12-06 | 61 Flutter checks passed including a11y and light/dark goldens; strict analysis clean |
 | T-MOB-39 | M3 | done | 10a3dae | 2026-12-05 | goldens generated on Windows |
 | T-MOB-40 | M3 | todo |  |  |  |
 | T-MOB-41 | M3 | done | 44c729c | 2026-12-05 | schema v8 |
