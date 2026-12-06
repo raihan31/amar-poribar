@@ -1,112 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Message, MessagePage } from "@amar-poribar/shared";
 import { describe, expect, it, vi } from "vitest";
-import WebSocket from "ws";
-import { buildTestApp, FIXED_NOW, type TestApp, type Tokens } from "../../../../tests/support/app-test.js";
-import { withTestDb, type TestDb } from "../../../../tests/support/db-test.js";
-import type { Frame } from "../../../platform/realtime/protocol.js";
+import { FIXED_NOW } from "../../../../tests/support/app-test.js";
+import { addMember, connect, createFamily, memberId, send, withChat } from "../../../../tests/support/comms-test.js";
 import { deliverMessage } from "./messages.js";
-
-async function createFamily(t: TestApp, who: Tokens) {
-  const response = await t.app.inject({
-    method: "POST",
-    url: "/v1/families",
-    headers: t.as(who),
-    payload: { name: "রহিম পরিবার" },
-  });
-  expect(response.statusCode).toBe(201);
-  return response.json<{ id: string }>().id;
-}
-
-async function addMember(t: TestApp, owner: Tokens, member: Tokens, familyId: string, role = "member") {
-  const invite = await t.app.inject({
-    method: "POST",
-    url: `/v1/families/${familyId}/invites`,
-    headers: t.as(owner),
-    payload: { role },
-  });
-  expect(invite.statusCode).toBe(201);
-  const token = invite.json<{ token: string }>().token;
-  const accepted = await t.app.inject({
-    method: "POST",
-    url: `/v1/invites/${token}/accept`,
-    headers: t.as(member),
-  });
-  expect(accepted.statusCode).toBe(200);
-}
-
-async function memberId(t: TestApp, who: Tokens) {
-  const res = await t.app.inject({ method: "GET", url: "/v1/me", headers: t.as(who) });
-  return res.json<{ user: { id: string } }>().user.id;
-}
-
-async function send(t: TestApp, who: Tokens, url: string, body: string, id: string = randomUUID()) {
-  return t.app.inject({ method: "POST", url, headers: t.as(who), payload: { body, id } });
-}
-
-type ChatFixture = TestDb & {
-  t: TestApp;
-  owner: Tokens;
-  ownerId: string;
-  familyId: string;
-  conversationId: string;
-  url: string;
-};
-
-async function withChat(test: (fixture: ChatFixture) => Promise<void>) {
-  await withTestDb(async (fixture) => {
-    const t = await buildTestApp(fixture);
-    try {
-      const owner = await t.login("01711111111");
-      const ownerId = await memberId(t, owner);
-      const familyId = await createFamily(t, owner);
-      await t.drain();
-      const [conversation] = await fixture.sql<{ id: string }[]>`
-        select id from comms.conversations where family_id = ${familyId} and kind = 'group'
-      `;
-      const conversationId = conversation!.id;
-      await test({
-        ...fixture,
-        t,
-        owner,
-        ownerId,
-        familyId,
-        conversationId,
-        url: `/v1/conversations/${conversationId}/messages`,
-      });
-    } finally {
-      await t.close();
-    }
-  });
-}
-
-async function connect(address: string, who: Tokens, familyId: string) {
-  const socket = new WebSocket(`${address.replace("http:", "ws:")}/v1/ws`);
-  const frames: Frame[] = [];
-  socket.on("message", (data) => frames.push(JSON.parse(String(data)) as Frame));
-  try {
-    await new Promise<void>((resolve, reject) => {
-      socket.once("open", resolve);
-      socket.once("error", reject);
-    });
-    const id = randomUUID();
-    socket.send(
-      JSON.stringify({
-        t: "auth",
-        id,
-        ts: FIXED_NOW.toISOString(),
-        token: who.accessToken,
-        deviceId: randomUUID(),
-        familyId,
-      }),
-    );
-    await vi.waitFor(() => expect(frames).toContainEqual(expect.objectContaining({ t: "ack", id })));
-    return { socket, frames };
-  } catch (err) {
-    socket.terminate();
-    throw err;
-  }
-}
 
 describe("chat messages", () => {
   it("same client id twice gives one row and 200 second time, even when requests race", async () => {
@@ -152,7 +49,7 @@ describe("chat messages", () => {
       }
       // Stored timestamps can differ from UUID order for historical imports.
       await sql`update comms.messages set created_at = '2026-01-01T00:00:00Z' where id = ${items[3]!.id}`;
-      await sql`update comms.messages set deleted_at = now(), meta = '{"private":"removed"}' where id = ${items[1]!.id}`;
+      await sql`update comms.messages set deleted_at = now(), body = null, meta = '{"private":"removed"}' where id = ${items[1]!.id}`;
       const mediaId = randomUUID();
       const voiceId = randomUUID();
       await sql`insert into comms.media (id, family_id, kind, storage_key, content_type, bytes, duration_ms, owner_id, status, expires_at)

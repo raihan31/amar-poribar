@@ -66,6 +66,8 @@ export const WsMessageSchema = z.object({
   meta: z.record(z.string(), z.unknown()),
   createdAt: Iso,
   deletedAt: Iso.nullable(),
+  /** For the sender only, true once a recipient's live socket received the message. */
+  delivered: z.boolean().optional(),
   receipts: z.array(z.object({ userId: Uuid, readAt: Iso })).optional(),
 });
 export type WsMessage = z.infer<typeof WsMessageSchema>;

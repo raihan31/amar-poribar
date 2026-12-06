@@ -19,6 +19,7 @@ export interface TenantCtx {
   txnId: string;
   nudgeId: string;
   conversationId: string;
+  messageId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
 }
@@ -107,6 +108,11 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { conversationId: c.conversationId },
     body: { id: "00000000-0000-4000-8000-000000000001", body: "Isolation" },
   }),
+  "POST /v1/conversations/{conversationId}/read": (c) => ({
+    params: { conversationId: c.conversationId },
+    body: { upTo: c.messageId },
+  }),
+  "DELETE /v1/messages/{messageId}": (c) => ({ params: { messageId: c.messageId } }),
   "GET /v1/families/{familyId}/entitlements": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/transfer-ownership": (c) => ({ params: fam(c), body: { toUserId: c.userId } }),
   "DELETE /v1/families/{familyId}/members/{userId}": (c) => ({ params: { ...fam(c), userId: c.userId } }),
@@ -171,7 +177,7 @@ export async function seedFamilyA(
   call: Call,
   ownerToken: string,
   recipientToken: string,
-): Promise<Omit<TenantCtx, "conversationId">> {
+): Promise<Omit<TenantCtx, "conversationId" | "messageId">> {
   const token = ownerToken;
   const me = must<{ user: { id: string } }>(await call("GET", "/v1/me", { token }), "me");
   const family = must<{ id: string }>(
