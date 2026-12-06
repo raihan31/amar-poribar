@@ -14,24 +14,26 @@ import 'chat_palette.dart';
 
 /// The 20 dp icon before a preview, by the last message's kind (FR-CHAT-04).
 IconData previewIcon(String kind) => switch (kind) {
-      'voice' => Icons.mic_none,
-      'video' => Icons.videocam_outlined,
-      'nudge' => Icons.vibration,
-      'expense' => Icons.receipt_long_outlined,
-      'call' => Icons.call_outlined,
-      _ => Icons.chat_bubble_outline,
-    };
+  'voice' => Icons.mic_none,
+  'video' => Icons.videocam_outlined,
+  'nudge' => Icons.vibration,
+  'expense' => Icons.receipt_long_outlined,
+  'call' => Icons.call_outlined,
+  _ => Icons.chat_bubble_outline,
+};
 
 /// The preview line: the text itself, or the word for a non-text kind ("ভয়েস মেসেজ",
 /// "ভিডিও", "কম্পন: খেতে আসুন", "খরচ: বিদ্যুৎ বিল ৳ ২,৩৪০").
 String previewText(AppLocalizations l10n, ConversationSummary c) {
   final text = c.lastPreview.trim();
+  if (text == chatDeletedPreview) return l10n.chat_deleted;
   String word(String kind) =>
       text.isEmpty ? kind : l10n.chat_list_previewWithText(kind, text);
-  String joined(String kind) => text.isEmpty ? kind : '$kind $text';
+  String media(String label, String serverLabel) =>
+      text.isEmpty || text == serverLabel ? label : '$label $text';
   return switch (c.lastKind) {
-    'voice' => joined(l10n.chat_list_previewVoice),
-    'video' => joined(l10n.chat_list_previewVideo),
+    'voice' => media(l10n.chat_list_previewVoice, 'ভয়েস মেসেজ'),
+    'video' => media(l10n.chat_list_previewVideo, 'ভিডিও মেসেজ'),
     'nudge' => word(l10n.chat_list_previewBuzz),
     'expense' => word(l10n.chat_list_previewExpense),
     'call' => text.isEmpty ? l10n.chat_list_previewCall : text,
@@ -111,11 +113,11 @@ class ConversationRow extends StatelessWidget {
     final other = c.isGroup
         ? null
         : members.where((m) => m.userId == c.otherUserId).firstOrNull ??
-            Member(
-              userId: c.otherUserId ?? c.id,
-              name: c.title,
-              role: FamilyRole.member,
-            );
+              Member(
+                userId: c.otherUserId ?? c.id,
+                name: c.title,
+                role: FamilyRole.member,
+              );
     final unreadDigits = chatDigits('${c.unread}', style);
 
     return Material(
@@ -152,8 +154,9 @@ class ConversationRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight:
-                              unread ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: unread
+                              ? FontWeight.w700
+                              : FontWeight.w600,
                           color: p.ink,
                         ),
                       ),
@@ -292,8 +295,10 @@ class _GroupAvatar extends StatelessWidget {
                 top: at[i].dy,
                 child: Container(
                   padding: const EdgeInsets.all(_ring),
-                  decoration:
-                      BoxDecoration(color: ring, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: ring,
+                    shape: BoxShape.circle,
+                  ),
                   child: MemberAvatar(m: shown[i], size: _avatar),
                 ),
               ),

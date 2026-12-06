@@ -44,13 +44,13 @@ class _Tabbed extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        body: const ConversationListScreen(),
-        bottomNavigationBar: AppBottomTabs(
-          index: 1,
-          onSelect: (_) {},
-          chatBadge: ref.watch(totalUnreadProvider),
-        ),
-      );
+    body: const ConversationListScreen(),
+    bottomNavigationBar: AppBottomTabs(
+      index: 1,
+      onSelect: (_) {},
+      chatBadge: ref.watch(totalUnreadProvider),
+    ),
+  );
 }
 
 Future<void> _pump(
@@ -150,8 +150,9 @@ void main() {
     expect(tops, orderedEquals([...tops]..sort()));
   });
 
-  testWidgets('unread badge "২", bold title; read rows have neither',
-      (t) async {
+  testWidgets('unread badge "২", bold title; read rows have neither', (
+    t,
+  ) async {
     await _pump(t);
     final group = _row('c-all');
     expect(
@@ -233,8 +234,9 @@ void main() {
     expect(at(null), '');
   });
 
-  testWidgets('direct rows show presence as dot and word; the group does not',
-      (t) async {
+  testWidgets('direct rows show presence as dot and word; the group does not', (
+    t,
+  ) async {
     await _pump(t);
     // FakeFamilyRepository: আম্মু online, দাদি and তানভীর offline.
     expect(
@@ -261,10 +263,7 @@ void main() {
     // The row badge and the tab badge both read ২.
     expect(find.text('২'), findsNWidgets(2));
     expect(
-      find.descendant(
-        of: find.byType(AppBottomTabs),
-        matching: find.text('২'),
-      ),
+      find.descendant(of: find.byType(AppBottomTabs), matching: find.text('২')),
       findsOneWidget,
     );
 
@@ -330,5 +329,39 @@ void main() {
     );
     expect(previewText(l10n, deleted), 'মুছে ফেলা হয়েছে');
     expect(chatDigits('12', NumeralStyle.bangla), '১২');
+  });
+
+  test('server media summaries use one localized label', () {
+    final bn = lookupAppLocalizations(const Locale('bn'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    const voice = ConversationSummary(
+      id: 'voice',
+      familyId: 'f',
+      kind: 'group',
+      title: 'সবাই',
+      lastKind: 'voice',
+      lastPreview: 'ভয়েস মেসেজ',
+    );
+    const video = ConversationSummary(
+      id: 'video',
+      familyId: 'f',
+      kind: 'group',
+      title: 'সবাই',
+      lastKind: 'video',
+      lastPreview: 'ভিডিও মেসেজ',
+    );
+    const deleted = ConversationSummary(
+      id: 'deleted',
+      familyId: 'f',
+      kind: 'group',
+      title: 'সবাই',
+      lastKind: 'voice',
+      lastPreview: chatDeletedPreview,
+    );
+    expect(previewText(bn, voice), 'ভয়েস মেসেজ');
+    expect(previewText(bn, video), 'ভিডিও');
+    expect(previewText(en, voice), 'Voice message');
+    expect(previewText(en, video), 'Video');
+    expect(previewText(en, deleted), 'This message was deleted');
   });
 }

@@ -44,6 +44,8 @@ export interface FamiliesFacade {
   /** Every user who belongs to at least one family, ascending by id, ids greater than `after` (daily reminder). */
   listMemberUserIds(after: string | null, limit: number): Promise<string[]>;
   isMember(familyId: string, userId: string): Promise<boolean>;
+  /** Current members with their display names, visible only to a family member. */
+  listMemberDisplayNames(familyId: string, actorId: string): Promise<Map<string, string>>;
   getMemberRoles(familyId: string): Promise<Map<string, Role>>;
   /** Display name (else phone) per user id; ids without a user are absent. Ledger uses it for member breakdowns. */
   getUserLabels(userIds: readonly string[]): Promise<Map<string, string>>;
@@ -128,6 +130,12 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
       listMemberUserIds: (after, limit) => memberRepo.listUserIdsPage(ctx.db, after, limit),
       async isMember(familyId, userId) {
         return (await memberRepo.memberRole(ctx.db, familyId, userId)) !== null;
+      },
+      async listMemberDisplayNames(familyId, actorId) {
+        const ids = (await memberRepo.listMembersWithJoined(ctx.db, familyId)).map((member) => member.userId);
+        if (!ids.includes(actorId)) throw new HttpError(404, "not_found", "Family not found");
+        const names = await identity.getUserDisplayNames(ids);
+        return new Map(ids.map((id) => [id, names.get(id) ?? ""]));
       },
       async getMemberRoles(familyId) {
         return new Map((await memberRepo.listMembers(ctx.db, familyId)).map((m) => [m.userId, m.role]));
