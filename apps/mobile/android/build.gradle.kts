@@ -32,12 +32,10 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
-    if (name == "flutter_webrtc") {
-        pluginManager.withPlugin("com.android.library") {
-            extensions.configure<LibraryAndroidComponentsExtension> {
-                // The pinned plugin still declares SDK 31, below its AndroidX dependencies.
-                finalizeDsl { android -> android.compileSdk = maxOf(android.compileSdk ?: 0, 36) }
-            }
+    pluginManager.withPlugin("com.android.library") {
+        extensions.configure<LibraryAndroidComponentsExtension> {
+            // Some pinned Flutter plugins declare SDKs below their AndroidX dependencies.
+            finalizeDsl { android -> android.compileSdk = maxOf(android.compileSdk ?: 0, 36) }
         }
     }
 }
