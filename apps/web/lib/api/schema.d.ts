@@ -400,6 +400,7 @@ export interface paths {
                                 conversationId: string;
                                 createdAt: string;
                                 deletedAt: string | null;
+                                delivered?: boolean;
                                 durationMs?: number | null;
                                 /** Format: uuid */
                                 id: string;
@@ -461,6 +462,7 @@ export interface paths {
                             conversationId: string;
                             createdAt: string;
                             deletedAt: string | null;
+                            delivered?: boolean;
                             durationMs?: number | null;
                             /** Format: uuid */
                             id: string;
@@ -498,6 +500,7 @@ export interface paths {
                             conversationId: string;
                             createdAt: string;
                             deletedAt: string | null;
+                            delivered?: boolean;
                             durationMs?: number | null;
                             /** Format: uuid */
                             id: string;
@@ -518,6 +521,53 @@ export interface paths {
                                 userId: string;
                             }[];
                             senderId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations/{conversationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        upTo: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            lastReadMessageId: string;
                         };
                     };
                 };
@@ -2866,6 +2916,41 @@ export interface paths {
         };
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    messageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;

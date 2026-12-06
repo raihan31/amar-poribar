@@ -38,6 +38,9 @@ export const MessageSentSchema = z.object({
 });
 export type MessageSentPayload = z.infer<typeof MessageSentSchema>;
 
+export const MessageMediaDeletionRequestedSchema = z.object({ mediaId: Uuid, familyId: Uuid });
+export type MessageMediaDeletionRequestedPayload = z.infer<typeof MessageMediaDeletionRequestedSchema>;
+
 export const CallInvitedSchema = z.object({
   callId: Uuid,
   familyId: Uuid,
@@ -60,6 +63,7 @@ export const commsEventSchemas = {
   "comms.NudgeSent.v1": NudgeSentSchema,
   "comms.NudgeStateChanged.v1": NudgeStateChangedSchema,
   "comms.MessageSent.v1": MessageSentSchema,
+  "comms.MessageMediaDeletionRequested.v1": MessageMediaDeletionRequestedSchema,
   "comms.CallInvited.v1": CallInvitedSchema,
   "comms.CallEnded.v1": CallEndedSchema,
 } as const;
@@ -69,6 +73,7 @@ declare module "../../platform/events/types.js" {
     "comms.NudgeSent.v1": NudgeSentPayload;
     "comms.NudgeStateChanged.v1": NudgeStateChangedPayload;
     "comms.MessageSent.v1": MessageSentPayload;
+    "comms.MessageMediaDeletionRequested.v1": MessageMediaDeletionRequestedPayload;
     "comms.CallInvited.v1": CallInvitedPayload;
     "comms.CallEnded.v1": CallEndedPayload;
   }

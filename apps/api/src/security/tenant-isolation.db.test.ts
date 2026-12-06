@@ -133,7 +133,12 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             select id from comms.conversations where family_id = ${family.familyId} and kind = 'group'
           `;
           if (!group) throw new Error("family A has no group conversation");
-          ctx = { ...family, conversationId: group.id };
+          const message = await call("POST", `/v1/conversations/${group.id}/messages`, {
+            token: a.accessToken,
+            body: { id: "e8b9838e-262b-49da-84a7-2bee85adb859", body: "Family A only" },
+          });
+          if (message.status !== 201) throw new Error("could not seed family A message");
+          ctx = { ...family, conversationId: group.id, messageId: (message.body as { id: string }).id };
           await seedOutsiderMember(call, b.accessToken, m.accessToken);
           outsider = m.accessToken;
           ready();

@@ -11,6 +11,7 @@ import type { NotifyInput } from "../../notifications/index.js";
 import { conversationsRepo } from "../infra/conversations.repo.js";
 import { messagesRepo, type MessageRow } from "../infra/messages.repo.js";
 import type { CommsAuthz, ConversationRef } from "./authz.js";
+import { loadMessageReceipts } from "./receipts.js";
 
 export interface MessageDeliveryDeps {
   db: Db;
@@ -171,6 +172,9 @@ export async function listMessages(
     cursor: query.cursor,
     limit: query.limit + 1,
   });
-  const items = rows.slice(0, query.limit).map(toMessage);
+  const page = rows.slice(0, query.limit);
+  const ownIds = page.filter((row) => row.senderId === userId).map((row) => row.id);
+  const receipts = ownIds.length > 0 ? await loadMessageReceipts(deps.db, conversationId, userId, ownIds) : undefined;
+  const items = page.map((row): Message => ({ ...toMessage(row), ...receipts?.get(row.id) }));
   return { items, nextCursor: rows.length > query.limit ? items.at(-1)!.id : null };
 }

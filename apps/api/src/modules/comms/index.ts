@@ -7,6 +7,7 @@ import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
+import { bindReceiptFrames, recordMessageDelivery, type ReceiptDeps } from "./app/receipts.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { messageRoutes } from "./http/message-routes.js";
@@ -14,8 +15,9 @@ import { nudgeRoutes } from "./http/nudge-routes.js";
 import { nudgeStateRoutes } from "./http/nudge-state-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { presenceRoutes } from "./http/presence-routes.js";
+import { receiptRoutes } from "./http/receipt-routes.js";
 import { commsRoutes } from "./http/routes.js";
-import { backfillConversationsJob } from "./jobs.js";
+import { backfillConversationsJob, registerMessageMediaCleanup } from "./jobs.js";
 export * from "./events.js";
 
 export type { Phrase };
@@ -117,6 +119,16 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     const families = ctx.facades.families;
     if (!families) throw new Error("comms: families must be registered first");
     const authz = createAuthz({ db: ctx.db, families });
+    const receipts: ReceiptDeps = {
+      db: ctx.db,
+      authz,
+      families,
+      clock: ctx.clock,
+      hub: ctx.realtime,
+      onError: (err) => ctx.logger.warn({ err }, "comms: could not deliver message update"),
+    };
+    receiptRoutes(app, { ...receipts, bus: ctx.bus, families });
+    registerMessageMediaCleanup(ctx);
     // Presence and typing (T-COMM-12).
     const presence = createPresenceFor(ctx);
     app.addHook("onClose", async () => presence.stop());
@@ -133,6 +145,8 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
         typingGate: (userId, conversationId) => presence.allowTyping(userId, conversationId),
       });
       bindPresenceFrames(router, presence);
+      bindReceiptFrames(router, receipts);
+      ctx.realtime.onDelivery("msg", (session, frame) => recordMessageDelivery(receipts, session, frame));
     }
     presenceRoutes(app, { authz, presence });
     commsRoutes(app, { db: ctx.db, families, clock: ctx.clock });

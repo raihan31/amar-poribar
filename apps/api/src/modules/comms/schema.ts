@@ -53,6 +53,7 @@ export const conversationMembers = commsSchema.table(
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
     leftAt: timestamp("left_at", { withTimezone: true }),
     lastReadMessageId: uuid("last_read_message_id"),
+    lastReadAt: timestamp("last_read_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.conversationId, t.userId] }), index("conversation_members_user_idx").on(t.userId)],
 );
@@ -76,11 +77,25 @@ export const messages = commsSchema.table(
     check("messages_kind_check", sql`${t.kind} in ('text', 'voice', 'video', 'system')`),
     check(
       "messages_text_body_check",
-      sql`${t.kind} <> 'text' or (${t.body} is not null and char_length(${t.body}) <= 2000)`,
+      sql`${t.kind} <> 'text' or (${t.deletedAt} is not null and ${t.body} is null)
+        or (${t.deletedAt} is null and ${t.body} is not null and char_length(${t.body}) <= 2000)`,
     ),
     uniqueIndex("messages_conversation_client_uidx").on(t.conversationId, t.clientId),
     index("messages_conversation_id_idx").on(t.conversationId, t.id.desc()),
   ],
+);
+
+/** First live delivery of a message to a recipient (FR-CHAT-03). */
+export const messageDelivery = commsSchema.table(
+  "message_delivery",
+  {
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => messages.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull(),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.messageId, t.userId] })],
 );
 
 /** Voice notes, video messages and thumbnails (FR-VNOTE-02). */
