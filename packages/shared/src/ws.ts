@@ -61,9 +61,12 @@ export const WsMessageSchema = z.object({
   kind: z.enum(MESSAGE_KINDS),
   body: z.string().nullable(),
   mediaId: Uuid.nullable(),
+  durationMs: z.number().int().nonnegative().nullable().optional(),
+  media: z.object({ id: Uuid, durationMs: z.number().int().nonnegative().nullable() }).nullable().optional(),
   meta: z.record(z.string(), z.unknown()),
   createdAt: Iso,
   deletedAt: Iso.nullable(),
+  receipts: z.array(z.object({ userId: Uuid, readAt: Iso })).optional(),
 });
 export type WsMessage = z.infer<typeof WsMessageSchema>;
 

@@ -127,7 +127,13 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
           const m = await t.login("01912345678");
           const recipient = await t.login("01612345678");
           ownerA = a.accessToken;
-          ctx = await seedFamilyA(call, a.accessToken, recipient.accessToken);
+          const family = await seedFamilyA(call, a.accessToken, recipient.accessToken);
+          await t.drain();
+          const [group] = await sql<{ id: string }[]>`
+            select id from comms.conversations where family_id = ${family.familyId} and kind = 'group'
+          `;
+          if (!group) throw new Error("family A has no group conversation");
+          ctx = { ...family, conversationId: group.id };
           await seedOutsiderMember(call, b.accessToken, m.accessToken);
           outsider = m.accessToken;
           ready();

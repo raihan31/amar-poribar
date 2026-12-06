@@ -105,11 +105,11 @@ export class Hub {
 
   // ----- public API used by modules (ctx.realtime) -----
 
-  async sendToUser(userId: string, input: FrameInput): Promise<Frame> {
+  async sendToUser(userId: string, input: FrameInput, familyId?: string): Promise<Frame> {
     const frame = this.stamp(input);
     this.seen.add(frame.id);
-    this.deliverToUser(userId, frame);
-    await this.publish({ kind: "user", origin: this.instanceId, userId, frame });
+    this.deliverToUser(userId, frame, familyId);
+    await this.publish({ kind: "user", origin: this.instanceId, userId, frame, ...(familyId ? { familyId } : {}) });
     return frame;
   }
 
@@ -341,8 +341,10 @@ export class Hub {
     if (socket.readyState === OPEN) socket.send(JSON.stringify(frame));
   }
 
-  private deliverToUser(userId: string, frame: Frame): void {
-    for (const c of this.byUser.get(userId) ?? []) this.sendRaw(c.socket, frame);
+  private deliverToUser(userId: string, frame: Frame, familyId?: string): void {
+    for (const c of this.byUser.get(userId) ?? []) {
+      if (!familyId || c.familyId === familyId) this.sendRaw(c.socket, frame);
+    }
   }
 
   private deliverToFamily(familyId: string, frame: Frame, exceptUserId?: string): void {
@@ -381,7 +383,7 @@ export class Hub {
     }
     switch (msg.kind) {
       case "user":
-        this.deliverToUser(msg.userId, msg.frame);
+        this.deliverToUser(msg.userId, msg.frame, msg.familyId);
         return;
       case "family":
         this.deliverToFamily(msg.familyId, msg.frame, msg.exceptUserId);

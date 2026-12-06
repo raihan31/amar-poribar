@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import type { FamiliesFacade } from "../families/index.js";
-import { NotImplemented } from "../notifications/index.js";
+import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
@@ -9,6 +9,7 @@ import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
+import { messageRoutes } from "./http/message-routes.js";
 import { nudgeRoutes } from "./http/nudge-routes.js";
 import { nudgeStateRoutes } from "./http/nudge-state-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
@@ -138,6 +139,17 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     phraseRoutes(app, { db: ctx.db });
     // Buzz send (T-COMM-09).
     registerNudgeRoutes(app, ctx, families);
+    messageRoutes(app, {
+      db: ctx.db,
+      authz,
+      families,
+      bus: ctx.bus,
+      limiter: ctx.limiter,
+      clock: ctx.clock,
+      ...(ctx.realtime ? { hub: ctx.realtime } : {}),
+      notify: (input) => notify(ctx, input),
+      onError: (err) => ctx.logger.warn({ err: String(err) }, "comms: message delivery failed"),
+    });
 
     // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
     registerMembershipHandlers(ctx.bus, { db: ctx.db, families, clock: ctx.clock });

@@ -364,6 +364,171 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/conversations/{conversationId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    conversationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                body: string | null;
+                                /** Format: uuid */
+                                clientId: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                createdAt: string;
+                                deletedAt: string | null;
+                                durationMs?: number | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "text" | "voice" | "video" | "system";
+                                media?: {
+                                    durationMs: number | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                } | null;
+                                mediaId: string | null;
+                                meta: {
+                                    [key: string]: unknown;
+                                };
+                                receipts?: {
+                                    readAt: string;
+                                    /** Format: uuid */
+                                    userId: string;
+                                }[];
+                                senderId: string | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            body: string | null;
+                            /** Format: uuid */
+                            clientId: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            createdAt: string;
+                            deletedAt: string | null;
+                            durationMs?: number | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "text" | "voice" | "video" | "system";
+                            media?: {
+                                durationMs: number | null;
+                                /** Format: uuid */
+                                id: string;
+                            } | null;
+                            mediaId: string | null;
+                            meta: {
+                                [key: string]: unknown;
+                            };
+                            receipts?: {
+                                readAt: string;
+                                /** Format: uuid */
+                                userId: string;
+                            }[];
+                            senderId: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            body: string | null;
+                            /** Format: uuid */
+                            clientId: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            createdAt: string;
+                            deletedAt: string | null;
+                            durationMs?: number | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "text" | "voice" | "video" | "system";
+                            media?: {
+                                durationMs: number | null;
+                                /** Format: uuid */
+                                id: string;
+                            } | null;
+                            mediaId: string | null;
+                            meta: {
+                                [key: string]: unknown;
+                            };
+                            receipts?: {
+                                readAt: string;
+                                /** Format: uuid */
+                                userId: string;
+                            }[];
+                            senderId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/families": {
         parameters: {
             query?: never;
