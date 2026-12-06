@@ -1,10 +1,11 @@
 import type { ModuleDefinition } from "../../platform/module.js";
-import { NotImplemented } from "../notifications/index.js";
+import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
 import { registerMembershipHandlers } from "./app/membership-handlers.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
+import { messageRoutes } from "./http/message-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { commsRoutes } from "./http/routes.js";
 import { backfillConversationsJob } from "./jobs.js";
@@ -64,6 +65,17 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     if (ctx.realtime) registerWsHandlers({ db: ctx.db, hub: ctx.realtime, authz });
     commsRoutes(app, { db: ctx.db, authz, clock: ctx.clock });
     phraseRoutes(app, { db: ctx.db });
+    messageRoutes(app, {
+      db: ctx.db,
+      authz,
+      families,
+      bus: ctx.bus,
+      limiter: ctx.limiter,
+      clock: ctx.clock,
+      ...(ctx.realtime ? { hub: ctx.realtime } : {}),
+      notify: (input) => notify(ctx, input),
+      onError: (err) => ctx.logger.warn({ err: String(err) }, "comms: message delivery failed"),
+    });
 
     // T-COMM-03: conversation membership follows family membership; legacy families are backfilled once.
     registerMembershipHandlers(ctx.bus, { db: ctx.db, families, clock: ctx.clock });
