@@ -4,6 +4,7 @@
 /// strict.
 const Map<String, String> implementedScreens = {
   'Chat': 'lib/features/chat/ui/chat_screen.dart',
+  'ChatList': 'lib/features/chat/ui/conversation_list_screen.dart',
   'Buzz': 'lib/features/buzz/ui/buzz_screen.dart',
   'Consent': 'lib/features/onboarding/ui/consent_screen.dart',
   'Join': 'lib/features/family/ui/join_screen.dart',

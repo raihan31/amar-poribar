@@ -9,6 +9,8 @@ import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/database.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
+import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
+import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/presentation/providers/auth_provider.dart';
 import 'package:amar_poribar/presentation/providers/providers.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +60,19 @@ Widget _scrolling(String name) => Scaffold(
       ),
     );
 
+final _manyConversations = [
+  for (var i = 0; i < 30; i++)
+    ConversationSummary(
+      id: 'c$i',
+      familyId: 'f1',
+      kind: 'direct',
+      title: 'সদস্য $i',
+      otherUserId: 'u$i',
+      lastPreview: 'বার্তা $i',
+      lastAt: DateTime.utc(2026, 11, 1, 0, i).toIso8601String(),
+    ),
+];
+
 Future<(GoRouter, FakeAuth, ProviderContainer)> _pump(
   WidgetTester tester, {
   AuthState auth = _signedOut,
@@ -76,6 +91,10 @@ Future<(GoRouter, FakeAuth, ProviderContainer)> _pump(
       spokenAlertWiringProvider.overrideWith((ref) {}),
       // The app opens the realtime socket while signed in (T-MOB-44 wiring).
       ...realtimeFakes(FakeRealtimeServer()),
+      // The কথা tab (T-MOB-38) with enough conversations to scroll.
+      chatRepositoryProvider.overrideWithValue(
+        FakeChatRepository(conversations: _manyConversations),
+      ),
     ],
   );
   addTearDown(container.dispose);

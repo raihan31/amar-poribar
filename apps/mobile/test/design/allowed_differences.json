@@ -1,5 +1,15 @@
 [
   {
+    "screen": "ChatList",
+    "design": "কম্পন: খেতে আসুন",
+    "reason": "Buzz preview: the phrase is the last message's content (phrase catalogue), after the ARB word chat_list_previewBuzz."
+  },
+  {
+    "screen": "ChatList",
+    "design": "হোম",
+    "reason": "Tab bar label: the five tabs are fixed in lib/ui/bottom_tabs.dart (T-MOB-08, FR-NAV-01), drawn by the shell, not by this screen."
+  },
+  {
     "screen": "Chat",
     "design": "আজ বাজারে ইলিশ উঠেছে, নেব",
     "reason": "Sample message text on the board: user content from the chat repository, not app copy."
