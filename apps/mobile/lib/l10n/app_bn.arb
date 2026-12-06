@@ -236,6 +236,100 @@
   "fam_join_roleAdmin": "অ্যাডমিন",
   "fam_join_roleMember": "সদস্য",
   "fam_join_roleViewer": "দর্শক",
+  "fam_tab_subtitle": "{count} জন সদস্য · কম্পন বা কথা পাঠাতে ছবিতে চাপ দিন",
+  "@fam_tab_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_you": "{name} (আপনি)",
+  "@fam_tab_you": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_viewerAt": "দর্শক · {place}",
+  "@fam_tab_viewerAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_pending": "আমন্ত্রণ পাঠানো হয়েছে · {days} দিন বাকি",
+  "@fam_tab_pending": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_invitePhone": "+ নম্বর দিয়ে ডাকুন",
+  "fam_tab_inviteLink": "লিংক পাঠান (৭ দিন চলবে)",
+  "fam_tab_buzz": "কম্পন",
+  "fam_tab_talk": "কথা",
+  "fam_tab_video": "ভিডিও",
+  "fam_tab_manage": "{name}: ভূমিকা বদলান",
+  "@fam_tab_manage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_shareText": "আমাদের পরিবারে যোগ দিন: {link}",
+  "@fam_tab_shareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_failed": "হলো না। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "fam_invite_title": "নম্বর দিয়ে ডাকুন",
+  "fam_invite_phoneLabel": "মোবাইল নম্বর",
+  "fam_invite_roleLabel": "কী হিসেবে যোগ দেবেন",
+  "fam_invite_send": "আমন্ত্রণ পাঠান",
+  "fam_invite_badPhone": "০১ দিয়ে শুরু ১১ সংখ্যার নম্বর দিন",
+  "fam_invite_sent": "আমন্ত্রণ পাঠানো হয়েছে",
+  "fam_role_title": "{name}-এর ভূমিকা",
+  "@fam_role_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_saved": "ভূমিকা বদলানো হয়েছে",
+  "fam_role_remove": "পরিবার থেকে সরিয়ে দিন",
+  "fam_role_removeConfirm": "{name}কে পরিবার থেকে সরিয়ে দেবেন?",
+  "@fam_role_removeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_removeYes": "হ্যাঁ, সরিয়ে দিন",
+  "fam_role_cancel": "না",
+  "fam_role_removed": "সরিয়ে দেওয়া হয়েছে",
+  "fam_role_transfer": "মালিকানা দিন",
+  "fam_transfer_title": "মালিকানা দিন",
+  "fam_transfer_body": "নতুন মালিক সাথে সাথে সব ক্ষমতা পাবেন, আর আপনি অ্যাডমিন হবেন।",
+  "fam_transfer_confirm": "{name}কে মালিক করুন",
+  "@fam_transfer_confirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_transfer_noAdmin": "আগে কাউকে অ্যাডমিন করুন, তারপর মালিকানা দিতে পারবেন।",
+  "fam_transfer_done": "মালিকানা দেওয়া হয়েছে",
   "tutorial_title1": "স্বাগতম",
   "tutorial_title2": "মাইক চেপে বলুন",
   "tutorial_title3": "সবুজ বোতাম চাপুন",

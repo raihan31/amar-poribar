@@ -25,6 +25,7 @@ import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
 import 'package:amar_poribar/features/family/data/invite_repository.dart';
 import 'package:amar_poribar/features/family/state/active_family.dart';
 import 'package:amar_poribar/features/family/state/family_providers.dart';
+import 'package:amar_poribar/features/family/ui/family_screen.dart';
 import 'package:amar_poribar/features/family/ui/join_screen.dart';
 import 'package:amar_poribar/features/home/data/home_repository.dart';
 import 'package:amar_poribar/features/home/state/home_providers.dart';
@@ -269,6 +270,19 @@ void registerAllScreens() {
     ],
   );
   registerScreen(
+    'B4',
+    Routes.family,
+    (c) => const FamilyScreen(),
+    needs: [
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
+    ],
+  );
+  registerScreen(
     'B6',
     Routes.settings,
     (c) => const SettingsScreen(),
@@ -298,6 +312,7 @@ const List<String> kAllRoutes = [
   Routes.budget,
   Routes.list,
   Routes.buzz,
+  Routes.family,
 ];
 
 /// Pre-existing screens not yet in the audit. Each screen task removes its

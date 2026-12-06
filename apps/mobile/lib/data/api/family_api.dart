@@ -50,4 +50,31 @@ class FamilyApi {
   Future<void> removeMember(String familyId, String userId) async {
     await _t.send('DELETE', '/v1/families/$familyId/members/$userId');
   }
+
+  // B4 member management (T-MOB-47).
+
+  /// `GET /v1/families/:id/invites`: pending invites (Owner/Admin only).
+  Future<List<Map<String, dynamic>>> invites(String familyId) async => [
+        for (final x
+            in await _t.send('GET', '/v1/families/$familyId/invites') as List)
+          x as Map<String, dynamic>,
+      ];
+
+  /// `PATCH /v1/families/:id/members/:userId {role}`.
+  Future<void> changeRole(String familyId, String userId, String role) async {
+    await _t.send(
+      'PATCH',
+      '/v1/families/$familyId/members/$userId',
+      body: {'role': role},
+    );
+  }
+
+  /// `POST /v1/families/:id/transfer-ownership {toUserId}`.
+  Future<void> transferOwnership(String familyId, String toUserId) async {
+    await _t.send(
+      'POST',
+      '/v1/families/$familyId/transfer-ownership',
+      body: {'toUserId': toUserId},
+    );
+  }
 }
