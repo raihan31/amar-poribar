@@ -781,5 +781,26 @@
   "chat_deleteForEveryone": "Delete for everyone",
   "chat_deleted": "This message was deleted",
   "chat_deleteFailed": "Could not delete. Try again.",
-  "chat_deleteTooLate": "More than 24 hours have passed; it can no longer be deleted"
+  "chat_deleteTooLate": "More than 24 hours have passed; it can no longer be deleted",
+  "chat_composerHint": "Write here…",
+  "chat_buzz": "Buzz",
+  "chat_recordVoice": "Record voice",
+  "chat_send": "Send",
+  "chat_tooLong": "Text can't be longer than {max} characters",
+  "@chat_tooLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_retry": "Send again",
+  "chat_typing": "{name} is typing…",
+  "@chat_typing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

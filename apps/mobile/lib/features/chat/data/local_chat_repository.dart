@@ -4,12 +4,12 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../data/api/api_exception.dart';
 import '../../../data/api/comms_api.dart';
 import '../../../data/database/database.dart';
 import '../../../data/realtime/frames.dart';
 import '../../../domain/models/api/comms.dart';
 import 'chat_repository.dart';
+import 'outbox_worker.dart';
 
 /// Chat cached in Drift (`conversations`, `messages`, `outbox_messages`), written through REST and
 /// the realtime socket (T-MOB-37).
@@ -22,6 +22,9 @@ import 'chat_repository.dart';
 /// * `unread` grows for other people's new messages unless that conversation is open.
 /// * Server system messages (`kind: system`) are stored by card: `expense`, `nudge`, `call`,
 ///   else `system`, with their `meta` in `metaJson`.
+/// * [sendText] writes the `sending` row and its `outbox_messages` row in one transaction and
+///   wakes the [OutboxWorker] (T-MOB-40), which also runs on app start, on a network change and
+///   on every reconnect ([catchUp]).
 class LocalChatRepository implements ChatRepository {
   LocalChatRepository(
     this._db,
@@ -31,6 +34,7 @@ class LocalChatRepository implements ChatRepository {
     required String? familyId,
     DateTime Function()? clock,
     String Function()? newId,
+    OutboxTimer? retryTimer,
   })  : _myUserId = myUserId,
         _familyId = familyId,
         _clock = clock ?? DateTime.now,
@@ -38,6 +42,16 @@ class LocalChatRepository implements ChatRepository {
     _sub = events.listen(
       (e) => _enqueue(() => _onEvent(e)),
       onError: (Object _) {},
+    );
+    _worker = OutboxWorker(
+      _db,
+      send: (r) => _api.sendMessage(
+        r.conversationId,
+        {'id': r.clientId, 'body': r.body},
+      ),
+      onSent: _onSent,
+      onRejected: _onRejected,
+      timer: retryTimer,
     );
   }
 
@@ -48,18 +62,20 @@ class LocalChatRepository implements ChatRepository {
   final DateTime Function() _clock;
   final String Function() _newId;
   late final StreamSubscription<RealtimeEvent> _sub;
+  late final OutboxWorker _worker;
 
   String? _me;
   String? _open;
   Future<void> _queue = Future.value();
-  Future<void>? _flushing;
-  bool _flushAgain = false;
 
   /// Read pointers the server has not accepted yet (offline), retried on [catchUp].
   final Map<String, String> _pendingReads = {};
 
   /// Completes when every realtime event received so far has been applied.
   Future<void> get settled => _queue;
+
+  /// Completes when the outbox pass in progress (if any) is done.
+  Future<void> get outboxIdle => _worker.idle;
 
   Future<String?> _meId() async {
     if (_me != null) return _me;
@@ -545,77 +561,65 @@ class LocalChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> flushOutbox() {
-    _flushAgain = true;
-    return _flushing ??= _flushLoop().whenComplete(() => _flushing = null);
-  }
+  Future<void> flushOutbox() => _worker.wake();
 
-  Future<void> _flushLoop() async {
-    while (_flushAgain) {
-      _flushAgain = false;
-      if (!await _flushOnce()) return;
-    }
-  }
-
-  /// Sends the queue in order. False when it stopped at a message that cannot be sent now.
-  Future<bool> _flushOnce() async {
-    final rows = await (_db.select(_db.outboxMessages)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.clientId),
-          ]))
-        .get();
-    for (final r in rows) {
-      try {
-        final m = await _api.sendMessage(
-          r.conversationId,
-          {'id': r.clientId, 'body': r.body},
-        );
-        await _db.transaction(() async {
-          await (_db.delete(_db.outboxMessages)
-                ..where((t) => t.clientId.equals(r.clientId)))
-              .go();
-          await _apply(m, live: false, clientId: r.clientId);
-        });
-      } on ApiException catch (e) {
-        if (_permanent(e)) {
-          await _db.transaction(() async {
-            await (_db.delete(_db.outboxMessages)
-                  ..where((t) => t.clientId.equals(r.clientId)))
-                .go();
-            await (_db.update(_db.messages)
-                  ..where((t) => t.id.equals(r.clientId)))
-                .write(
-              MessagesCompanion(receipt: Value(ChatReceipt.failed.name)),
-            );
-          });
-          continue;
+  /// The server took [r] ([server] is its copy; null after a `409`, when it already had the
+  /// client id: the socket or catch-up brings the copy).
+  Future<void> _onSent(OutboxMessageRow r, Message? server) =>
+      _db.transaction(() async {
+        await (_db.delete(_db.outboxMessages)
+              ..where((t) => t.clientId.equals(r.clientId)))
+            .go();
+        if (server != null) {
+          await _apply(server, live: false, clientId: r.clientId);
+          return;
         }
-        await _noteAttempt(r, e.code ?? 'http_${e.status}');
-        return false;
-      } catch (e) {
-        await _noteAttempt(r, e.runtimeType.toString());
-        return false;
-      }
-    }
-    return true;
+        await (_db.update(_db.messages)
+              ..where(
+                (t) =>
+                    t.id.equals(r.clientId) &
+                    t.receipt.equals(ChatReceipt.sending.name),
+              ))
+            .write(MessagesCompanion(receipt: Value(ChatReceipt.sent.name)));
+      });
+
+  /// The server refused [r] for good: it leaves the queue and its bubble shows "আবার পাঠান".
+  Future<void> _onRejected(OutboxMessageRow r) => _db.transaction(() async {
+        await (_db.delete(_db.outboxMessages)
+              ..where((t) => t.clientId.equals(r.clientId)))
+            .go();
+        await (_db.update(_db.messages)..where((t) => t.id.equals(r.clientId)))
+            .write(
+          MessagesCompanion(receipt: Value(ChatReceipt.failed.name)),
+        );
+      });
+
+  @override
+  Future<void> retry(String clientId) async {
+    final row = await (_db.select(_db.messages)
+          ..where(
+            (t) =>
+                t.id.equals(clientId) &
+                t.receipt.equals(ChatReceipt.failed.name),
+          ))
+        .getSingleOrNull();
+    if (row == null) return;
+    await _db.transaction(() async {
+      await _db.into(_db.outboxMessages).insertOnConflictUpdate(
+            OutboxMessagesCompanion.insert(
+              clientId: clientId,
+              conversationId: row.conversationId,
+              kind: row.kind,
+              body: Value(row.body),
+              durationMs: Value(row.durationMs),
+              createdAt: row.createdAt,
+            ),
+          );
+      await (_db.update(_db.messages)..where((t) => t.id.equals(clientId)))
+          .write(MessagesCompanion(receipt: Value(ChatReceipt.sending.name)));
+    });
+    unawaited(flushOutbox());
   }
-
-  /// Refused for good (bad request, gone, forbidden); offline, 401, 408, 423 and 429 are retried.
-  static bool _permanent(ApiException e) =>
-      e.status >= 400 &&
-      e.status < 500 &&
-      !const {401, 408, 423, 429}.contains(e.status);
-
-  Future<void> _noteAttempt(OutboxMessageRow r, String error) =>
-      (_db.update(_db.outboxMessages)
-            ..where((t) => t.clientId.equals(r.clientId)))
-          .write(
-        OutboxMessagesCompanion(
-          attempts: Value(r.attempts + 1),
-          lastError: Value(error),
-        ),
-      );
 
   @override
   Future<void> markRead(String conversationId, String upToMessageId) async {
@@ -679,5 +683,8 @@ class LocalChatRepository implements ChatRepository {
   }
 
   @override
-  void dispose() => unawaited(_sub.cancel());
+  void dispose() {
+    _worker.dispose();
+    unawaited(_sub.cancel());
+  }
 }

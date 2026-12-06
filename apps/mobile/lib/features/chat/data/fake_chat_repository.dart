@@ -300,6 +300,26 @@ class FakeChatRepository implements ChatRepository {
   Future<void> flushOutbox() async => calls.add('flushOutbox');
 
   @override
+  Future<void> retry(String clientId) async {
+    calls.add('retry $clientId');
+    final i = _messages.indexWhere((m) => m.id == clientId);
+    if (i < 0 || _messages[i].receipt != ChatReceipt.failed) return;
+    final m = _messages[i];
+    _messages[i] = ChatMessage(
+      id: m.id,
+      conversationId: m.conversationId,
+      clientId: m.clientId,
+      senderId: m.senderId,
+      kind: m.kind,
+      body: m.body,
+      meta: m.meta,
+      createdAt: m.createdAt,
+      receipt: ChatReceipt.sending,
+    );
+    _changed();
+  }
+
+  @override
   Future<void> catchUp() async => calls.add('catchUp');
 
   @override
