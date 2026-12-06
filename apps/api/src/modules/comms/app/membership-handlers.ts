@@ -3,6 +3,7 @@ import type { EventBus } from "../../../platform/events/bus.js";
 import type { DomainEvent, PayloadOf } from "../../../platform/events/types.js";
 import type { FamiliesFacade } from "../../families/index.js";
 import { membershipRepo } from "../infra/membership.repo.js";
+import { publishSystemMessageSent } from "./cards.js";
 
 /** Durable handler names (unique per event in the outbox deliveries table), as named in the task list. */
 export const MEMBERSHIP_HANDLERS = {
@@ -13,6 +14,7 @@ export const MEMBERSHIP_HANDLERS = {
 
 export interface MembershipDeps {
   db: Db;
+  bus: EventBus;
   /** Membership is re-read when an event is handled, so a late or replayed event never contradicts the truth. */
   families: Pick<FamiliesFacade, "isMember">;
   clock: () => Date;
@@ -43,12 +45,13 @@ export async function onMemberJoined(deps: MembershipDeps, event: Event<"familie
   await deps.db.transaction(async (tx) => {
     const groupId = await membershipRepo.ensureGroup(tx, familyId);
     await membershipRepo.join(tx, groupId, userId, now);
-    await membershipRepo.insertSystemMessage(tx, {
+    const cardId = await membershipRepo.insertSystemMessage(tx, {
       conversationId: groupId,
       clientId: event.id,
       meta: { card: "member_joined", userId },
       at: now,
     });
+    if (cardId) await publishSystemMessageSent(deps.bus, tx, familyId, groupId, cardId, now);
   });
 }
 
@@ -65,7 +68,8 @@ export async function onMemberRemoved(deps: MembershipDeps, event: Event<"famili
 }
 
 /** Subscribes the three handlers on the bus (durable, delivered by the outbox drainer). */
-export function registerMembershipHandlers(bus: EventBus, deps: MembershipDeps): void {
+export function registerMembershipHandlers(deps: MembershipDeps): void {
+  const { bus } = deps;
   bus.on("families.FamilyCreated.v1", MEMBERSHIP_HANDLERS.familyCreated, (e) => onFamilyCreated(deps, e));
   bus.on("families.MemberJoined.v1", MEMBERSHIP_HANDLERS.memberJoined, (e) => onMemberJoined(deps, e));
   bus.on("families.MemberRemoved.v1", MEMBERSHIP_HANDLERS.memberRemoved, (e) => onMemberRemoved(deps, e));

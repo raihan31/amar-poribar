@@ -59,25 +59,40 @@ String cardText(
   NumeralStyle style,
 ) {
   final meta = m.meta;
+  String localizedFact(String key) {
+    if (l10n.localeName.startsWith('en')) {
+      final english = _s(meta, '${key}En');
+      if (english.isNotEmpty) return english;
+    }
+    return _s(meta, key);
+  }
+
   switch (meta['card']) {
     case 'nudge':
       return l10n.chat_cardBuzz(
         name(_s(meta, 'from')),
         name(_s(meta, 'to')),
-        _s(meta, 'phrase'),
+        localizedFact('phrase'),
       );
     case 'nudge_reply':
-      return l10n.chat_cardBuzzReply(name(_s(meta, 'from')), _s(meta, 'reply'));
+      final reply = switch (_s(meta, 'reply')) {
+        'coming' => l10n.chat_buzzReplyComing,
+        'later' => l10n.chat_buzzReplyLater,
+        'call' => l10n.chat_buzzReplyCall,
+        final saved => saved,
+      };
+      return l10n.chat_cardBuzzReply(name(_s(meta, 'from')), reply);
     case 'expense':
       final paisa = meta['amountPaisa'];
       return l10n.chat_cardExpense(
         name(_s(meta, 'by')),
-        _s(meta, 'category'),
+        localizedFact('category'),
         formatMoney(Money(paisa is num ? paisa.toInt() : 0), style: style),
       );
     case 'call':
       if (meta['outcome'] != 'completed') return l10n.chat_cardCallMissed;
       final caller = [
+        _s(meta, 'initiatorId'),
         _s(meta, 'from'),
         _s(meta, 'by'),
         _s(meta, 'callerId'),

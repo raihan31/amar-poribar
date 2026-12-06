@@ -863,6 +863,9 @@
       }
     }
   },
+  "chat_buzzReplyComing": "আসছি",
+  "chat_buzzReplyLater": "পরে বলছি",
+  "chat_buzzReplyCall": "ফোন করছি",
   "chat_cardBuzzReply": "{name} উত্তর দিয়েছেন: {reply}",
   "@chat_cardBuzzReply": {
     "placeholders": {

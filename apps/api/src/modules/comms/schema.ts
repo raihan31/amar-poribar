@@ -79,6 +79,9 @@ export const messages = commsSchema.table(
       sql`${t.kind} <> 'text' or (${t.body} is not null and char_length(${t.body}) <= 2000)`,
     ),
     uniqueIndex("messages_conversation_client_uidx").on(t.conversationId, t.clientId),
+    uniqueIndex("messages_conversation_dedupe_uidx")
+      .on(t.conversationId, sql`(${t.meta}->>'dedupe')`)
+      .where(sql`(${t.meta}->>'dedupe') is not null`),
     index("messages_conversation_id_idx").on(t.conversationId, t.id.desc()),
   ],
 );

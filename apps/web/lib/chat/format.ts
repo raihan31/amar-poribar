@@ -101,11 +101,18 @@ export function durationMsOf(m: Pick<LastMessage, "media" | "meta">): number | n
   return typeof v === "number" ? v : null;
 }
 
+function localizedFact(meta: Record<string, unknown> | null | undefined, key: string, f: Pick<Formatters, "name">) {
+  const value = meta?.[key];
+  const english = meta?.[key + "En"];
+  const nameBn = typeof value === "string" ? value : "";
+  return f.name({ nameBn, nameEn: typeof english === "string" ? english : nameBn });
+}
+
 /** What a system card says (FR-CHAT-05, FR-NUDGE-07); `null` when the card kind is unknown. */
 export function cardText(
   meta: Record<string, unknown> | null | undefined,
   name: MemberNames,
-  f: Pick<Formatters, "money" | "num">,
+  f: Pick<Formatters, "money" | "num" | "name">,
   t: T,
 ): string | null {
   const card = meta?.card;
@@ -114,13 +121,16 @@ export function cardText(
     case "expense":
       return t("chat.cardExpense", {
         name: name(s("by")),
-        category: s("category"),
+        category: localizedFact(meta, "category", f),
         amount: f.money(Number(meta?.amountPaisa ?? 0)),
       });
     case "nudge":
-      return t("chat.cardBuzz", { from: name(s("from")), to: name(s("to")), phrase: s("phrase") });
-    case "nudge_reply":
-      return t("chat.cardReply", { name: name(s("from")), reply: s("reply") });
+      return t("chat.cardBuzz", { from: name(s("from")), to: name(s("to")), phrase: localizedFact(meta, "phrase", f) });
+    case "nudge_reply": {
+      const reply = s("reply");
+      const label = reply === "coming" || reply === "later" || reply === "call" ? t(`buzz.reply.${reply}`) : reply;
+      return t("chat.cardReply", { name: name(s("from")), reply: label });
+    }
     case "member_joined":
       return t("chat.cardJoined", { name: name(s("userId")) });
     case "call": {
@@ -137,7 +147,7 @@ export function cardText(
 export function previewOf(
   last: LastMessage,
   opts: { group: boolean; meId: string | null; name: MemberNames },
-  f: Pick<Formatters, "money" | "num">,
+  f: Pick<Formatters, "money" | "num" | "name">,
   t: T,
 ): { icon: "chat" | "mic" | "video" | "buzz" | "receipt"; text: string } {
   if (last.deletedAt) return { icon: "chat", text: t("chat.deleted") };
@@ -152,13 +162,13 @@ export function previewOf(
   }
   if (last.kind === "system") {
     const meta = last.meta ?? {};
-    if (meta.card === "nudge" && typeof meta.phrase === "string")
-      return { icon: "buzz", text: t("chat.prevBuzz", { phrase: meta.phrase }) };
+    if (meta.card === "nudge")
+      return { icon: "buzz", text: t("chat.prevBuzz", { phrase: localizedFact(meta, "phrase", f) }) };
     if (meta.card === "expense")
       return {
         icon: "receipt",
         text: t("chat.prevExpense", {
-          category: typeof meta.category === "string" ? meta.category : "",
+          category: localizedFact(meta, "category", f),
           amount: f.money(Number(meta.amountPaisa ?? 0)),
         }),
       };
