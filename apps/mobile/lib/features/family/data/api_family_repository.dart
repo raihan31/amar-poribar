@@ -46,7 +46,7 @@ class ApiFamilyRepository implements FamilyRepository {
           'userId': members[i].userId,
           'name': members[i].name ?? '',
           'role': members[i].role,
-          'phoneLast3': _last3(members[i].phone),
+          'phoneLast3': _last3(members[i].phone ?? ''),
           'avatarIndex': i,
         },
     ]);

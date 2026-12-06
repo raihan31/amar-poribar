@@ -167,6 +167,100 @@
   "fam_join_roleAdmin": "Admin",
   "fam_join_roleMember": "Member",
   "fam_join_roleViewer": "Viewer",
+  "fam_tab_subtitle": "{count} members · tap a picture to buzz or talk",
+  "@fam_tab_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_you": "{name} (you)",
+  "@fam_tab_you": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_viewerAt": "Viewer · {place}",
+  "@fam_tab_viewerAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_pending": "Invite sent · {days} days left",
+  "@fam_tab_pending": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_invitePhone": "+ Invite by number",
+  "fam_tab_inviteLink": "Send a link (valid 7 days)",
+  "fam_tab_buzz": "Buzz",
+  "fam_tab_talk": "Talk",
+  "fam_tab_video": "Video",
+  "fam_tab_manage": "{name}: change role",
+  "@fam_tab_manage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_shareText": "Join our family: {link}",
+  "@fam_tab_shareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_failed": "That did not work. Check the internet and try again.",
+  "fam_invite_title": "Invite by number",
+  "fam_invite_phoneLabel": "Mobile number",
+  "fam_invite_roleLabel": "Join as",
+  "fam_invite_send": "Send invite",
+  "fam_invite_badPhone": "Enter an 11-digit number starting with 01",
+  "fam_invite_sent": "Invite sent",
+  "fam_role_title": "{name}'s role",
+  "@fam_role_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_saved": "Role changed",
+  "fam_role_remove": "Remove from the family",
+  "fam_role_removeConfirm": "Remove {name} from the family?",
+  "@fam_role_removeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_removeYes": "Yes, remove",
+  "fam_role_cancel": "No",
+  "fam_role_removed": "Removed",
+  "fam_role_transfer": "Give ownership",
+  "fam_transfer_title": "Give ownership",
+  "fam_transfer_body": "The new owner gets every right at once, and you become an admin.",
+  "fam_transfer_confirm": "Make {name} the owner",
+  "@fam_transfer_confirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_transfer_noAdmin": "First make someone an admin, then you can give ownership.",
+  "fam_transfer_done": "Ownership given",
   "tutorial_title1": "Welcome",
   "tutorial_title2": "Press the mic and speak",
   "tutorial_title3": "Press the green button",

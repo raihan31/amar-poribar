@@ -9,6 +9,7 @@ const Map<String, String> implementedScreens = {
   'Consent': 'lib/features/onboarding/ui/consent_screen.dart',
   'Join': 'lib/features/family/ui/join_screen.dart',
   'Login': 'lib/features/auth/ui/login_screen.dart',
+  'Members': 'lib/features/family/ui/family_screen.dart',
   'OtpError': 'lib/features/auth/ui/otp_error_panel.dart',
   'Profile': 'lib/features/settings/ui/profile_screen.dart',
   'SessionExpired': 'lib/features/auth/ui/session_expired_screen.dart',

@@ -32,4 +32,43 @@ void main() {
     expect(FamilyRole.member.canWriteLedger, isTrue);
     expect(FamilyRole.viewer.canWriteLedger, isFalse);
   });
+
+  // T-MOB-47: same table as apps/api families/domain/roles.ts.
+  test('canAssignRole: only the owner makes admins, nobody assigns owner', () {
+    const o = FamilyRole.owner, a = FamilyRole.admin;
+    const m = FamilyRole.member, v = FamilyRole.viewer;
+    for (final actor in FamilyRole.values) {
+      expect(actor.canAssignRole(o), isFalse);
+    }
+    expect(o.canAssignRole(a), isTrue);
+    expect(a.canAssignRole(a), isFalse);
+    expect(
+      [o, a, m, v].map((r) => r.canAssignRole(m)),
+      [true, true, false, false],
+    );
+    expect(
+      [o, a, m, v].map((r) => r.canAssignRole(v)),
+      [true, true, false, false],
+    );
+  });
+
+  test('canManageMember: owner never, admins only by the owner', () {
+    const o = FamilyRole.owner, a = FamilyRole.admin;
+    const m = FamilyRole.member, v = FamilyRole.viewer;
+    for (final actor in FamilyRole.values) {
+      expect(actor.canManageMember(o), isFalse);
+    }
+    expect(
+      [o, a, m, v].map((r) => r.canManageMember(a)),
+      [true, false, false, false],
+    );
+    expect(
+      [o, a, m, v].map((r) => r.canManageMember(m)),
+      [true, true, false, false],
+    );
+    expect(
+      [o, a, m, v].map((r) => r.canManageMember(v)),
+      [true, true, false, false],
+    );
+  });
 }

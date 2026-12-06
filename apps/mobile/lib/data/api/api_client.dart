@@ -146,9 +146,10 @@ class ApiClient {
             'userId': m.userId,
             'name': m.name ?? '',
             'role': m.role,
-            'phoneLast3': m.phone.length > 3
-                ? m.phone.substring(m.phone.length - 3)
-                : m.phone,
+            'phoneLast3': switch (m.phone ?? '') {
+              final p when p.length > 3 => p.substring(p.length - 3),
+              final p => p,
+            },
           },
       ];
 

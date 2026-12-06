@@ -9,7 +9,9 @@ import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
 import 'package:amar_poribar/features/family/data/invite_repository.dart';
+import 'package:amar_poribar/features/family/data/member_admin_repository.dart';
 import 'package:amar_poribar/features/family/state/family_providers.dart';
+import 'package:amar_poribar/features/family/state/family_tab_providers.dart';
 import 'package:amar_poribar/features/home/data/home_repository.dart';
 import 'package:amar_poribar/features/home/state/home_providers.dart';
 import 'package:amar_poribar/features/notifications/data/inbox_repository.dart';
@@ -67,5 +69,9 @@ List<Override> defaultFakes({
       // Buzz (T-MOB-41): read the recorder back with `appContainer(t).read(vibrationEngineProvider)`.
       nudgeRepositoryProvider.overrideWithValue(FakeNudgeRepository()),
       vibrationEngineProvider.overrideWithValue(RecordingVibrationEngine()),
+      // Family tab (T-MOB-47): one pending invite; sharing is a no-op.
+      memberAdminRepositoryProvider
+          .overrideWithValue(FakeMemberAdminRepository()),
+      shareTextProvider.overrideWithValue((_) async {}),
       // <feature fakes go here>
     ];

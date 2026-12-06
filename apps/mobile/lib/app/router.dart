@@ -11,6 +11,7 @@ import '../features/chat/ui/conversation_list_screen.dart';
 import '../features/entry/ui/category_picker_screen.dart';
 import '../features/entry/ui/sms_paste_screen.dart';
 import '../features/entry/ui/voice_entry_screen.dart';
+import '../features/family/ui/family_screen.dart';
 import '../features/family/ui/join_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/notifications/ui/notifications_screen.dart';
@@ -110,7 +111,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [tab(Routes.budget, () => const BudgetsScreen())],
           ),
           StatefulShellBranch(
-            routes: [tab(Routes.family, () => placeholder(Routes.family))],
+            routes: [tab(Routes.family, () => const FamilyScreen())],
           ),
         ],
       ),

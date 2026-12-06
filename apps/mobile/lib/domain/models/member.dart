@@ -10,6 +10,7 @@ class Member {
     this.avatarIndex = 0,
     this.online = false,
     this.lastSeen,
+    this.place,
   });
 
   final String userId;
@@ -21,4 +22,8 @@ class Member {
   final int avatarIndex;
   final bool online;
   final DateTime? lastSeen;
+
+  /// Where the member lives when away, from their profile (e.g. "রিয়াদ"); B4 shows it in the
+  /// viewer pill "দর্শক · রিয়াদ". Not cached in Drift yet.
+  final String? place;
 }
