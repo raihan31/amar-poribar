@@ -1,3 +1,4 @@
+import type { NudgeReply, NudgeState } from "@amar-poribar/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -124,8 +125,8 @@ export const nudges = commsSchema.table(
     recipientId: uuid("recipient_id").notNull(),
     phraseId: text("phrase_id").notNull(),
     intensity: text("intensity").notNull(),
-    state: text("state").notNull().default("sent"),
-    reply: text("reply"),
+    state: text("state").$type<NudgeState>().notNull().default("sent"),
+    reply: text("reply").$type<NudgeReply>(),
     source: text("source").notNull().default("manual"),
     sourceRef: text("source_ref"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

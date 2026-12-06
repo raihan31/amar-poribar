@@ -125,8 +125,9 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
           const a = await t.login("01712345678");
           const b = await t.login("01812345678");
           const m = await t.login("01912345678");
+          const recipient = await t.login("01612345678");
           ownerA = a.accessToken;
-          ctx = await seedFamilyA(call, a.accessToken);
+          ctx = await seedFamilyA(call, a.accessToken, recipient.accessToken);
           await seedOutsiderMember(call, b.accessToken, m.accessToken);
           outsider = m.accessToken;
           ready();

@@ -3,9 +3,11 @@ import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
+import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { nudgeRoutes } from "./http/nudge-routes.js";
+import { nudgeStateRoutes } from "./http/nudge-state-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { commsRoutes } from "./http/routes.js";
 export * from "./events.js";
@@ -56,23 +58,27 @@ function registerNudgeRoutes(app: FastifyInstance, ctx: ModuleContext, families:
   const identity = ctx.facades.identity;
   const notifications = ctx.facades.notifications;
   if (!identity || !notifications) throw new Error("comms: identity and notifications must be registered first");
-  nudgeRoutes(app, {
+  const stateDeps = {
     db: ctx.db,
     bus: ctx.bus,
-    limiter: ctx.limiter,
     clock: ctx.clock,
     hub: ctx.realtime,
+    getSenderName: async (userId) => (await families.getUserLabels([userId])).get(userId) ?? "",
+    notify: (input) => notifications.notify(ctx, input),
+    onError: (err, what) => ctx.logger.warn({ err }, `comms: ${what} failed`),
+  } satisfies NudgeStateDeps;
+  nudgeStateRoutes(app, stateDeps);
+  nudgeRoutes(app, {
+    ...stateDeps,
+    limiter: ctx.limiter,
     families,
     getPhrase: (id) => getPhrase(ctx.db, id),
     getMemberIds: async (familyId) => new Set((await families.getMemberRoles(familyId)).keys()),
-    getSenderName: async (userId) => (await families.getUserLabels([userId])).get(userId) ?? "",
     getLocales: async (userIds) => {
       const users = await identity.getUsers(userIds);
       return new Map(userIds.map((id) => [id, users.get(id)?.locale === "en" ? "en" : "bn"]));
     },
     isQuietNow: (userId) => notifications.isQuietNow(ctx, userId),
-    notify: (input) => notifications.notify(ctx, input),
-    onError: (err, what) => ctx.logger.warn({ err }, `comms: ${what} failed`),
   });
 }
 
