@@ -109,7 +109,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-07 | M3 | todo |  |  |  |
 | T-COMM-08 | M3 | done | 7b64188 | 2026-12-05 | routes wired by T-COMM-02 |
 | T-COMM-09 | M3 | done | bd43b9f | 2026-12-06 | Buzz delivery and tenant isolation passed |
-| T-COMM-10 | M3 | todo |  |  |  |
+| T-COMM-10 | M3 | done | 87e165a | 2026-12-06 | 10 integrated database and end-to-end tests; API typecheck passed |
 | T-COMM-11 | M3 | todo |  |  |  |
 | T-COMM-12 | M3 | done | c0257e1 | 2026-12-06 | Presence, privacy and typing tests passed; migration regenerated in edb2396 |
 | T-COMM-13 | M3 | todo |  |  |  |
