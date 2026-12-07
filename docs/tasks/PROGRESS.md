@@ -113,7 +113,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-11 | M3 | done | a05f53b | 2026-12-06 | 240 integrated database tests passed, including budgets and notification handlers |
 | T-COMM-12 | M3 | done | c0257e1 | 2026-12-06 | Presence, privacy and typing tests passed; migration regenerated in edb2396 |
 | T-COMM-13 | M3 | done | d3cebb6 | 2026-12-07 | 152 integrated MinIO, voice upload, and tenant isolation checks passed; migration integrated as 0030 |
-| T-COMM-14 | M3 | todo |  |  |  |
+| T-COMM-14 | M3 | done | f531cb5 | 2026-12-07 | M3 signed playback scope; 156 integrated PostgreSQL and MinIO checks passed |
 | T-COMM-15 | M3 | todo |  |  |  |
 | T-COMM-16 | M6 | todo |  |  |  |
 | T-COMM-17 | M6 | todo |  |  |  |
