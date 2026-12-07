@@ -49,6 +49,8 @@ export interface IdentityFacade {
   maskPhone(phone: string): string;
   /** Whether the user accepted `policyVersion` of the privacy policy (identity.consents). */
   hasAcceptedCurrentPolicy(userId: string, policyVersion: string): Promise<boolean>;
+  /** Whether the current voice storage notice has been accepted. */
+  hasAcceptedVoiceNotes(userId: string): Promise<boolean>;
   /** The current policy version (`POLICY_VERSION`). */
   getPolicyVersion(): string;
   getUsersBasics(ids: readonly string[]): Promise<Map<string, { id: string; name: string | null }>>;
@@ -165,6 +167,7 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       requireUser: (id) => q.requireUser(users, id),
       maskPhone,
       hasAcceptedCurrentPolicy: (userId, version) => consents.hasAccepted(userId, "privacy_policy", version),
+      hasAcceptedVoiceNotes: (userId) => consents.hasAccepted(userId, "voice_notes", POLICY_VERSION),
       getPolicyVersion: () => POLICY_VERSION,
       getUsersBasics: (ids) => users.getManyNames(ids),
       verifyAccessToken(token) {
