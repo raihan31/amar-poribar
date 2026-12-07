@@ -125,3 +125,12 @@ export const VoiceNoteUploadSchema = z.object({
   }),
 });
 export type VoiceNoteUpload = z.infer<typeof VoiceNoteUploadSchema>;
+
+export const MediaDownloadSchema = z.object({
+  url: z.string(),
+  expiresAt: z.iso.datetime(),
+  contentType: z.string(),
+  bytes: z.int().nonnegative(),
+  durationMs: z.int().nonnegative().nullable(),
+});
+export type MediaDownload = z.infer<typeof MediaDownloadSchema>;

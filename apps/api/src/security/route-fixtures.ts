@@ -123,6 +123,7 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { mediaId: c.voiceUploadId },
     body: { clientId: c.voiceClientId },
   }),
+  "GET /v1/media/{mediaId}": (c) => ({ params: { mediaId: c.voiceUploadId } }),
   "GET /v1/families/{familyId}/entitlements": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/transfer-ownership": (c) => ({ params: fam(c), body: { toUserId: c.userId } }),
   "DELETE /v1/families/{familyId}/members/{userId}": (c) => ({ params: { ...fam(c), userId: c.userId } }),

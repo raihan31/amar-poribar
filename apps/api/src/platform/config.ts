@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_PUT_EXPIRES_SECONDS } from "./storage/storage.js";
+import { MAX_GET_EXPIRES_SECONDS, MAX_PUT_EXPIRES_SECONDS } from "./storage/storage.js";
 
 export const VOICE_MAX_BYTES = 614_400;
 export const VOICE_MAX_MS = 60_000;
@@ -75,6 +75,10 @@ export const ConfigSchema = z.object({
   MEDIA_UPLOAD_TTL_SECONDS: z.preprocess(
     blank,
     z.coerce.number().int().positive().max(MAX_PUT_EXPIRES_SECONDS).default(MAX_PUT_EXPIRES_SECONDS),
+  ),
+  MEDIA_DOWNLOAD_TTL_SECONDS: z.preprocess(
+    blank,
+    z.coerce.number().int().positive().max(MAX_GET_EXPIRES_SECONDS).default(MAX_GET_EXPIRES_SECONDS),
   ),
   TURN_URLS: list(),
   TURN_SECRET: optStr(),
@@ -167,6 +171,7 @@ function build(c: z.output<typeof ConfigSchema>) {
     mediaVoiceMaxBytes: c.MEDIA_VOICE_MAX_BYTES,
     mediaVoiceMaxMs: c.MEDIA_VOICE_MAX_MS,
     mediaUploadTtlSeconds: c.MEDIA_UPLOAD_TTL_SECONDS,
+    mediaDownloadTtlSeconds: c.MEDIA_DOWNLOAD_TTL_SECONDS,
     turnUrls: c.TURN_URLS,
     turnSecret: c.TURN_SECRET,
     turnTtlSeconds: c.TURN_TTL_SECONDS,

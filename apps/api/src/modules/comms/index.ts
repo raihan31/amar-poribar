@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { VOICE_MAX_BYTES, VOICE_MAX_MS, type Config } from "../../platform/config.js";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
-import { MAX_PUT_EXPIRES_SECONDS } from "../../platform/storage/storage.js";
+import { MAX_GET_EXPIRES_SECONDS, MAX_PUT_EXPIRES_SECONDS } from "../../platform/storage/storage.js";
 import type { FamiliesFacade } from "../families/index.js";
 import { NotImplemented, notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
@@ -12,6 +12,7 @@ import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
+import { mediaRoutes } from "./http/media-routes.js";
 import { messageRoutes } from "./http/message-routes.js";
 import { nudgeRoutes } from "./http/nudge-routes.js";
 import { nudgeStateRoutes } from "./http/nudge-state-routes.js";
@@ -157,6 +158,13 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     } satisfies MessageDeps;
     messageRoutes(app, messages);
     const config = ctx.config as Partial<Config> | undefined;
+    mediaRoutes(app, {
+      db: ctx.db,
+      authz,
+      storage: ctx.storage,
+      clock: ctx.clock,
+      expiresSeconds: config?.mediaDownloadTtlSeconds ?? MAX_GET_EXPIRES_SECONDS,
+    });
     voiceNoteRoutes(app, {
       ...messages,
       storage: ctx.storage,

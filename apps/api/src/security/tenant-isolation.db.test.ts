@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp } from "../../tests/support/app-test.js";
 import { withTestDb } from "../../tests/support/db-test.js";
 import { POLICY_VERSION } from "../modules/identity/index.js";
+import { MemoryObjectStorage } from "../platform/storage/memory.js";
 import {
   ROUTE_FIXTURES,
   seedFamilyA,
@@ -108,7 +109,8 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
   beforeAll(async () => {
     await new Promise<void>((ready, fail) => {
       closed = withTestDb(async ({ db, sql }) => {
-        const t = await buildTestApp({ db, sql });
+        const storage = new MemoryObjectStorage();
+        const t = await buildTestApp({ db, sql, storage });
         try {
           call = async (method, url, opts) => {
             const res = await t.app.inject({
@@ -147,10 +149,21 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             body: { clientId: voiceClientId, durationMs: 500, bytes: 200, mime: "audio/mp4" },
           });
           if (voice.status !== 201) throw new Error("voice-note upload fixture failed");
+          const { mediaId } = voice.body as VoiceNoteUpload;
+          const [upload] = await sql<{ storage_key: string }[]>`
+            select storage_key from comms.media where id = ${mediaId}
+          `;
+          if (!upload) throw new Error("voice-note storage fixture was not recorded");
+          await storage.putObject(upload.storage_key, new Uint8Array(200), "audio/mp4");
+          const confirmed = await call("POST", `/v1/voice-notes/${mediaId}/confirm`, {
+            token: ownerA,
+            body: { clientId: voiceClientId },
+          });
+          if (confirmed.status !== 201) throw new Error("voice-note confirmation fixture failed");
           ctx = {
             ...family,
             conversationId: group.id,
-            voiceUploadId: (voice.body as VoiceNoteUpload).mediaId,
+            voiceUploadId: mediaId,
             voiceClientId,
           };
           await seedOutsiderMember(call, b.accessToken, m.accessToken);
