@@ -112,14 +112,14 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-10 | M3 | done | 87e165a | 2026-12-06 | 10 integrated database and end-to-end tests; API typecheck passed |
 | T-COMM-11 | M3 | done | a05f53b | 2026-12-06 | 240 integrated database tests passed, including budgets and notification handlers |
 | T-COMM-12 | M3 | done | c0257e1 | 2026-12-06 | Presence, privacy and typing tests passed; migration regenerated in edb2396 |
-| T-COMM-13 | M3 | todo |  |  |  |
+| T-COMM-13 | M3 | done | d3cebb6 | 2026-12-07 | 152 integrated MinIO, voice upload, and tenant isolation checks passed; migration integrated as 0030 |
 | T-COMM-14 | M3 | todo |  |  |  |
 | T-COMM-15 | M3 | todo |  |  |  |
 | T-COMM-16 | M6 | todo |  |  |  |
 | T-COMM-17 | M6 | todo |  |  |  |
 | T-COMM-18 | M6 | todo |  |  |  |
 | T-COMM-19 | M6 | todo |  |  |  |
-| T-COMM-20 | M3 | todo |  |  |  |
+| T-COMM-20 | M3 | done | e8d6216 | 2026-12-07 | 152 integrated suspension, communications privacy and isolation checks passed |
 | T-SHOP-01 | M7 | todo |  |  |  |
 | T-SHOP-02 | M7 | todo |  |  |  |
 | T-SHOP-03 | M7 | todo |  |  |  |
