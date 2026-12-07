@@ -49,6 +49,7 @@ dependencies:
   flutter_webrtc: ^0.12.5 # WebRTC calls (T-MOB-68)
   just_audio: 0.10.6
   video_player: 2.14.1
+  vibration: ^2.0.1 # Buzz patterns on the platform vibrator (T-MOB-42)
 
 dev_dependencies:
   flutter_test:

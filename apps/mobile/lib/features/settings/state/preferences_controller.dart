@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/money/numeral_style_provider.dart';
+import '../../../core/push/push_store.dart';
+import '../../../core/push/quiet_hours.dart';
 import '../../../core/theme/ui_scale.dart';
 import '../../../data/api/api_providers.dart';
 import '../../../domain/models/api/engage.dart' as api;
@@ -157,6 +159,23 @@ class PreferencesController extends StateNotifier<Preferences> {
     );
     state = saved;
     _apply(saved);
+    await _mirror(saved);
+  }
+
+  /// Copies quiet hours (and the language) to `SharedPreferences('quiet_prefs')` for the FCM
+  /// background isolate, which cannot open the encrypted store (T-MOB-42). Never throws.
+  Future<void> _mirror(Preferences p) async {
+    try {
+      await writeQuietHours(
+        _ref.read(pushKeyValueStoreProvider),
+        QuietHours(
+          start: p.quietStart,
+          end: p.quietEnd,
+          enabled: p.quietStart != p.quietEnd,
+          locale: p.locale.languageCode,
+        ),
+      );
+    } catch (_) {}
   }
 
   void _apply(Preferences p) {
@@ -190,6 +209,7 @@ class PreferencesController extends StateNotifier<Preferences> {
     await store.setMeta(PrefKeys.hidePresence, p.hidePresence ? '1' : '0');
     await store.setMeta(PrefKeys.quietStart, p.quietStart);
     await store.setMeta(PrefKeys.quietEnd, p.quietEnd);
+    await _mirror(p);
   }
 
   Future<bool> setLocale(Locale locale) async {

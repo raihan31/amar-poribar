@@ -1,3 +1,5 @@
+import 'package:amar_poribar/app/buzz_wiring.dart';
+import 'package:amar_poribar/core/push/push_store.dart';
 import 'package:amar_poribar/core/vibration/vibration_engine.dart';
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
@@ -73,5 +75,8 @@ List<Override> defaultFakes({
       memberAdminRepositoryProvider
           .overrideWithValue(FakeMemberAdminRepository()),
       shareTextProvider.overrideWithValue((_) async {}),
+      // Buzz receive (T-MOB-42): no SharedPreferences or notification plugin in widget tests.
+      pushKeyValueStoreProvider.overrideWith((ref) => MemoryKeyValueStore()),
+      notificationTapsProvider.overrideWithValue(const Stream.empty()),
       // <feature fakes go here>
     ];

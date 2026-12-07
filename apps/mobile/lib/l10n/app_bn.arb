@@ -360,6 +360,16 @@
   "push_channel_reminders_desc": "রোজকার ও বিলের মনে করানো",
   "push_channel_calls_name": "ভিডিও কল",
   "push_channel_calls_desc": "পরিবারের ভিডিও কল আসলে",
+  "push_nudge_title": "{name} আপনাকে কম্পন দিয়েছেন",
+  "@push_nudge_title": {
+    "description": "Buzz notification title (T-MOB-42), shown when the app is closed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "push_nudge_someone": "পরিবারের কেউ",
   "txn_add_title": "নতুন লেখা",
   "txn_add_back": "পেছনে",
   "txn_add_typeExpense": "খরচ",

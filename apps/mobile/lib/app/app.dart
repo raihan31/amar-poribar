@@ -10,6 +10,7 @@ import '../features/presence/state/presence_provider.dart';
 import '../features/settings/state/preferences_controller.dart';
 import '../features/voice/state/voice_capability_provider.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'buzz_wiring.dart';
 import 'push_wiring.dart';
 import 'router.dart';
 
@@ -28,6 +29,8 @@ class AmarPoribarApp extends ConsumerWidget {
     ref.watch(realtimeLifecycleProvider);
     // `presence.hide` when the preference changes (FR-PRES-02).
     ref.watch(presenceHideWiringProvider);
+    // A buzz while the app is open vibrates and opens screen 6 (T-MOB-42).
+    ref.watch(foregroundBuzzWiringProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).common_appName,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

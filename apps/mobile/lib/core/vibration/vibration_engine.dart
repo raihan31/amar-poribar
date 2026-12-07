@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vibration/vibration.dart';
 
 /// Buzz strength and its Android vibration pattern in ms, off/on alternating (SRS FR-NUDGE-02).
 /// The wire value (`POST /v1/families/:id/nudges`) is [name].
@@ -22,45 +22,55 @@ enum Intensity {
       };
 }
 
-/// The phone's vibrator (FR-NUDGE-02, -08). T-MOB-41 uses it for the live preview on screen 2;
-/// T-MOB-42 adds the plugin-backed device engine and the call ring.
+/// The incoming-call ring, repeated from its start (`repeat: 0`) until cancelled.
+const callRingPattern = [0, 800, 400, 800];
+
+/// The phone's vibrator (FR-NUDGE-02, -08): the live preview on screen 2, a buzz received while
+/// the app is open (foreground handler) or closed (FCM background handler), and the call ring.
 abstract class VibrationEngine {
   Future<bool> hasVibrator();
+
+  /// Plays the pattern of [i] once.
   Future<void> play(Intensity i);
+
+  /// Plays [callRingPattern] over and over until [cancel].
+  Future<void> ring();
+
+  /// Stops whatever is playing.
   Future<void> cancel();
 }
 
-/// Plays a pattern with the platform haptic call, one pulse per "on" segment. Used until the
-/// `vibration` plugin engine of T-MOB-42 replaces it; it cannot set pulse length.
-class HapticVibrationEngine implements VibrationEngine {
-  final List<Timer> _timers = [];
+/// The platform vibrator through the `vibration` plugin. Never throws: a phone without a
+/// vibrator (or a missing plugin) simply stays still.
+class DeviceVibrationEngine implements VibrationEngine {
+  const DeviceVibrationEngine();
 
   @override
-  Future<bool> hasVibrator() async => true;
-
-  @override
-  Future<void> play(Intensity i) async {
-    await cancel();
-    var at = 0;
-    for (var k = 0; k < i.pattern.length; k++) {
-      if (k.isOdd) {
-        _timers.add(
-          Timer(
-            Duration(milliseconds: at),
-            () => unawaited(HapticFeedback.vibrate()),
-          ),
-        );
-      }
-      at += i.pattern[k];
+  Future<bool> hasVibrator() async {
+    try {
+      return await Vibration.hasVibrator();
+    } catch (_) {
+      return false;
     }
   }
 
   @override
+  Future<void> play(Intensity i) => _vibrate(i.pattern, -1);
+
+  @override
+  Future<void> ring() => _vibrate(callRingPattern, 0);
+
+  Future<void> _vibrate(List<int> pattern, int repeat) async {
+    try {
+      await Vibration.vibrate(pattern: pattern, repeat: repeat);
+    } catch (_) {}
+  }
+
+  @override
   Future<void> cancel() async {
-    for (final t in _timers) {
-      t.cancel();
-    }
-    _timers.clear();
+    try {
+      await Vibration.cancel();
+    } catch (_) {}
   }
 }
 
@@ -70,9 +80,12 @@ class RecordingVibrationEngine implements VibrationEngine {
 
   final bool available;
 
-  /// Patterns passed to [play], in order.
+  /// Patterns passed to [play] (and [callRingPattern] for [ring]), in order.
   final List<List<int>> patterns = [];
   int cancels = 0;
+
+  /// [ring] was called and not cancelled since.
+  bool ringing = false;
 
   @override
   Future<bool> hasVibrator() async => available;
@@ -81,12 +94,21 @@ class RecordingVibrationEngine implements VibrationEngine {
   Future<void> play(Intensity i) async => patterns.add(i.pattern);
 
   @override
-  Future<void> cancel() async => cancels++;
+  Future<void> ring() async {
+    patterns.add(callRingPattern);
+    ringing = true;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    ringing = false;
+  }
 }
 
 /// The app's vibrator; tests override it with [RecordingVibrationEngine].
 final vibrationEngineProvider = Provider<VibrationEngine>((ref) {
-  final engine = HapticVibrationEngine();
+  const engine = DeviceVibrationEngine();
   ref.onDispose(() => unawaited(engine.cancel()));
   return engine;
 });

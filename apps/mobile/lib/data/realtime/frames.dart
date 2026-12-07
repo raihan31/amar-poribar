@@ -27,14 +27,26 @@ sealed class RealtimeEvent {
     try {
       switch (t) {
         case 'nudge':
+          // `from` is `{id, name}` (T-WEB-32); a plain id string is still accepted.
+          final from = j['from'];
+          final String fromId;
+          String? fromName;
+          if (from is Map) {
+            fromId = _req(Map<String, dynamic>.from(from), 'id');
+            fromName = _str(from['name']);
+          } else {
+            fromId = _req(j, 'from');
+          }
           return NudgeEvent(
             id: id,
             ts: ts,
             nudgeId: _req(j, 'nudgeId'),
-            from: _req(j, 'from'),
+            from: fromId,
+            fromName: fromName,
             phraseId: _req(j, 'phraseId'),
             phrase: _str(j['phrase']) ?? '',
             intensity: _str(j['intensity']) ?? 'normal',
+            quiet: j['quiet'] == true,
           );
         case 'nudge.state':
           return NudgeStateEvent(
@@ -161,12 +173,22 @@ final class NudgeEvent extends RealtimeEvent {
     required this.phraseId,
     required this.phrase,
     required this.intensity,
+    this.fromName,
+    this.quiet = false,
   });
   final String nudgeId;
+
+  /// The sender's user id.
   final String from;
+
+  /// The sender's display name, when the server sent `from` as `{id, name}`.
+  final String? fromName;
   final String phraseId;
   final String phrase;
   final String intensity;
+
+  /// The recipient's quiet hours apply now: no vibration or sound (FR-NUDGE-06).
+  final bool quiet;
 }
 
 /// `nudge.state`: a buzz this user sent was delivered, seen or replied to.

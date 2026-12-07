@@ -1,3 +1,5 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
+
 buildscript {
     repositories {
         google()
@@ -7,6 +9,10 @@ buildscript {
         // Applied by app/build.gradle.kts only when google-services.json exists.
         classpath("com.google.gms:google-services:4.4.2")
     }
+}
+
+plugins {
+    id("com.android.application") apply false
 }
 
 allprojects {
@@ -25,6 +31,13 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
+
+    pluginManager.withPlugin("com.android.library") {
+        extensions.configure<LibraryAndroidComponentsExtension> {
+            // Some pinned Flutter plugins declare SDKs below their AndroidX dependencies.
+            finalizeDsl { android -> android.compileSdk = maxOf(android.compileSdk ?: 0, 36) }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")
