@@ -195,7 +195,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-39 | M3 | done | 10a3dae | 2026-12-05 | goldens generated on Windows |
 | T-MOB-40 | M3 | done | a6dc22e | 2026-12-06 | 116 chat, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-41 | M3 | done | 44c729c | 2026-12-05 | schema v8 |
-| T-MOB-42 | M3 | doing | 62ea2ca | 2026-12-06 | 41 host tests passed; GitHub Actions Android acceptance run 47682108520 |
+| T-MOB-42 | M3 | done | 0279b6e | 2026-12-07 | Android emulator run 47715422539 passed both buzz scenarios; integrated Flutter suite 837 passed, one skipped |
 | T-MOB-43 | M3 | todo |  |  |  |
 | T-MOB-44 | M3 | done | 079dc3e | 2026-12-05 | app.dart now watches realtimeLifecycleProvider |
 | T-MOB-45 | M3 | todo |  |  |  |
