@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +21,7 @@ import '../../../ui/big_button.dart';
 import '../../../ui/listen_button.dart';
 import '../../../ui/member_avatar.dart';
 import '../../buzz/ui/full_screen_guide.dart';
+import '../../call/ui/call_picker_sheet.dart';
 import '../../family/state/family_providers.dart';
 import '../../notifications/state/inbox_providers.dart';
 import '../../privacy/ui/delete_account_screen.dart';
@@ -233,7 +236,8 @@ class _NormalHome extends ConsumerWidget {
                               icon: Icons.videocam_outlined,
                               bg: pal.tileBg,
                               fg: pal.onTile,
-                              onTap: () => context.push(_callPicker()),
+                              onTap: () =>
+                                  unawaited(showCallPicker(context, ref)),
                             ),
                           ),
                         ],
@@ -253,11 +257,6 @@ class _NormalHome extends ConsumerWidget {
     );
   }
 }
-
-String _callPicker([String? to]) => Uri(
-      path: '/call/new',
-      queryParameters: to == null ? null : {'to': to},
-    ).toString();
 
 class _Header extends ConsumerWidget {
   const _Header({required this.greeting, required this.pal});
@@ -662,14 +661,14 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _AvatarRow extends StatelessWidget {
+class _AvatarRow extends ConsumerWidget {
   const _AvatarRow({required this.members, required this.scheme});
 
   final List<Member> members;
   final ColorScheme scheme;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -684,7 +683,7 @@ class _AvatarRow extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 10),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => _openMemberSheet(context, m),
+                      onTap: () => _openMemberSheet(context, ref, m),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minWidth: 56),
                         child: Column(
@@ -725,7 +724,7 @@ class _AvatarRow extends StatelessWidget {
   }
 }
 
-void _openMemberSheet(BuildContext context, Member m) {
+void _openMemberSheet(BuildContext context, WidgetRef ref, Member m) {
   final l10n = context.l10n;
   showModalBottomSheet<void>(
     context: context,
@@ -771,7 +770,7 @@ void _openMemberSheet(BuildContext context, Member m) {
               height: 56,
               onPressed: () {
                 Navigator.of(sheet).pop();
-                context.push(_callPicker(m.userId));
+                unawaited(startCallAndOpen(context, ref, m.userId));
               },
             ),
           ],

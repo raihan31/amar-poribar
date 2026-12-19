@@ -1,3 +1,4 @@
+import 'package:amar_poribar/features/call/data/call_repository.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
@@ -36,8 +37,11 @@ List<Override> _over({
   FakeMemberAdminRepository? admin,
   FakeChatRepository? chat,
   List<String>? shared,
+  FakeCallEntryRepository? calls,
 }) =>
     [
+      callRepositoryProvider
+          .overrideWithValue(calls ?? FakeCallEntryRepository()),
       myUserIdProvider.overrideWith((ref) async => me),
       memberAdminRepositoryProvider
           .overrideWithValue(admin ?? FakeMemberAdminRepository()),
@@ -98,7 +102,7 @@ void main() {
     expect(find.byKey(const ValueKey('fam-video-u-ammu')), findsNothing);
     await t.tap(find.byKey(const ValueKey('fam-video-u-tanvir')));
     await _settle(t);
-    expect(find.text('CALL /call/new?to=u-tanvir'), findsOneWidget);
+    expect(find.text('CALL /call/call-1'), findsOneWidget);
   });
 
   testWidgets('buzz opens the buzz screen for that member', (t) async {

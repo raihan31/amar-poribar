@@ -928,17 +928,6 @@
       }
     }
   },
-  "chat_cardCall": "{name} made a video call · {duration}",
-  "@chat_cardCall": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "chat_cardCallMissed": "Missed call",
   "chat_cardJoined": "{name} joined the family",
   "@chat_cardJoined": {
@@ -1231,5 +1220,20 @@
     }
   },
   "priv_cancel": "Cancel",
-  "priv_cancelled": "Deletion request cancelled"
+  "priv_cancelled": "Deletion request cancelled",
+  "chat_cardCallDone": "Video call · {duration}",
+  "@chat_cardCallDone": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCallDeclined": "Did not answer",
+  "chat_cardCallBusy": "Was busy",
+  "call_pickerTitle": "Who do you want to video call?",
+  "call_pickerEmpty": "There is nobody to call",
+  "call_startFailed": "Could not start the call. Try again in a moment",
+  "call_busyNow": "You are already in a call",
+  "notif_actionCallBack": "Call back"
 }

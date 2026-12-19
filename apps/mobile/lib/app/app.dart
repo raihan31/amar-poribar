@@ -12,6 +12,7 @@ import '../features/settings/state/ui_mode.dart';
 import '../features/voice/state/voice_capability_provider.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'buzz_wiring.dart';
+import 'call_wiring.dart';
 import 'push_wiring.dart';
 import 'router.dart';
 import 'sync_wiring.dart';
@@ -35,6 +36,8 @@ class AmarPoribarApp extends ConsumerWidget {
     ref.watch(presenceHideWiringProvider);
     // A buzz while the app is open vibrates and opens screen 6 (T-MOB-42).
     ref.watch(foregroundBuzzWiringProvider);
+    // An incoming call rings screen 5 (T-MOB-70).
+    ref.watch(callInviteWiringProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).common_appName,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -12,6 +12,7 @@ import '../../../data/api/api_exception.dart';
 import '../../../domain/models/member.dart';
 import '../../../domain/models/role.dart';
 import '../../../ui/big_button.dart';
+import '../../call/ui/call_picker_sheet.dart';
 import '../../chat/state/chat_providers.dart';
 import '../state/family_providers.dart';
 import '../state/family_tab_providers.dart';
@@ -95,11 +96,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     });
   }
 
-  /// Calls (T-MOB-70) replace this with `callRepository.start`; until then the same call picker
-  /// link Home uses.
-  void _video(Member m) => context.push(
-        Uri(path: '/call/new', queryParameters: {'to': m.userId}).toString(),
-      );
+  void _video(Member m) => unawaited(startCallAndOpen(context, ref, m.userId));
 
   Future<void> _invitePhone(FamilyRole myRole) async {
     final l10n = context.l10n;

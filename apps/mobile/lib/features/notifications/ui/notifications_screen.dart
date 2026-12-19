@@ -16,6 +16,7 @@ import '../../../presentation/providers/auth_provider.dart';
 import '../../../ui/app_header.dart';
 import '../../../ui/empty_state.dart';
 import '../../../ui/listen_button.dart';
+import '../../call/ui/call_picker_sheet.dart';
 import '../../home/state/home_providers.dart';
 import '../state/inbox_providers.dart';
 import '../state/reminder_scheduler.dart';
@@ -141,8 +142,27 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     await ref.read(voiceServiceProvider).stopSpeaking();
   }
 
+  /// The caller of a missed-call item (T-MOB-70): the "ফোন করুন" action calls them back.
+  static String? missedCaller(InboxItem i) {
+    final d = i.data ?? const <String, dynamic>{};
+    if (i.kind != 'call' || d['outcome'] != 'missed') return null;
+    for (final k in ['from', 'fromUserId', 'callerId', 'initiatorId']) {
+      final v = d[k];
+      if (v is String && v.isNotEmpty) return v;
+    }
+    return null;
+  }
+
+  Future<void> _callBack(InboxItem i, String userId) async {
+    await ref.read(inboxRepositoryProvider).markRead([i.id]);
+    if (!mounted) return;
+    await startCallAndOpen(context, ref, userId);
+  }
+
   Future<void> _open(InboxItem i) async {
     await ref.read(inboxRepositoryProvider).markRead([i.id]);
+    // A missed call has ended: its action button calls back instead.
+    if (missedCaller(i) != null) return;
     final data = <String, String>{
       for (final e in (i.data ?? const <String, dynamic>{}).entries)
         e.key: '${e.value}',
@@ -219,6 +239,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               item: i,
                               when: timeInWords(l10n, i.createdAt, now),
                               onTap: () => _open(i),
+                              action: missedCaller(i) == null
+                                  ? null
+                                  : (
+                                      l10n.notif_actionCallBack,
+                                      () => _callBack(i, missedCaller(i)!),
+                                    ),
                             ),
                             const SizedBox(height: 10),
                           ],
@@ -330,11 +356,19 @@ class _QuietCard extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.item, required this.when, required this.onTap});
+  const _Row({
+    required this.item,
+    required this.when,
+    required this.onTap,
+    this.action,
+  });
 
   final InboxItem item;
   final String when;
   final VoidCallback onTap;
+
+  /// An extra button under the text: (label, onPressed).
+  final (String, VoidCallback)? action;
 
   @override
   Widget build(BuildContext context) {
@@ -408,6 +442,18 @@ class _Row extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
+                    if (action != null) ...[
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        key: const Key('inbox-call-back'),
+                        onPressed: action!.$2,
+                        icon: const Icon(Icons.videocam_outlined),
+                        label: Text(action!.$1),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

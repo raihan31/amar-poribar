@@ -136,7 +136,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('আম্মু খরচ লিখেছেন: বাজার ৳ ৮৫০'), findsOneWidget);
-    expect(find.text('তানভীর ভিডিও কল করেছিলেন · ৫:২৩'), findsOneWidget);
+    expect(find.text('ভিডিও কল · ৫:২৩'), findsOneWidget);
     expect(find.text('মিস্ড কল'), findsOneWidget);
     expect(find.bySemanticsLabel('শুনুন'), findsOneWidget); // voice play
 
