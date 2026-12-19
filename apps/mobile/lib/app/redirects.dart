@@ -141,7 +141,7 @@ String? redirect(Ref ref, GoRouterState state) {
 
   final onEntryPage = _signedOutPages.contains(path) ||
       path == Routes.sessionExpired ||
-      path == Routes.consent;
+      (path == Routes.consent && uri.queryParameters['mode'] != 'create');
   if (onEntryPage) {
     if (!ref.read(tutorialDoneProvider)) return Routes.tutorial;
     return _safeFrom(uri.queryParameters['from']) ?? Routes.home;
