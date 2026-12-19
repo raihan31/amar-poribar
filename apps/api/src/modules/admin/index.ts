@@ -1,5 +1,6 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
+import { createPrivacyQueue } from "./app/privacy-queue.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -47,7 +48,23 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     "shopping",
   ],
   register(app, ctx) {
-    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }));
+    const auth = createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) });
+    const { privacy, families } = ctx.facades;
+    adminRoutes(
+      app,
+      auth,
+      privacy
+        ? {
+            db: ctx.db,
+            clock: ctx.clock,
+            queue: createPrivacyQueue({
+              privacy,
+              clock: ctx.clock,
+              familyName: async (id) => (await families?.getFamilyForAdmin(id))?.name ?? null,
+            }),
+          }
+        : undefined,
+    );
     return { name: "admin" };
   },
 };

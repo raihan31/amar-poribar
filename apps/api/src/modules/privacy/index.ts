@@ -2,9 +2,15 @@ import type { ModuleDefinition } from "../../platform/module.js";
 import type { ExportDeps } from "./app/export-job.js";
 import type { EraseReport } from "./app/export-registry.js";
 import { registerPrivacyHooks } from "./app/privacy-hooks.js";
-import { createPrivacyAdmin, type AdminOk, type AdminPrivacyRequest } from "./infra/admin-facade.js";
+import {
+  createPrivacyAdmin,
+  type AdminOk,
+  type AdminPrivacyCounts,
+  type AdminPrivacyRequest,
+  type AdminPrivacyRequestDetail,
+} from "./infra/admin-facade.js";
 import { POLICY_VERSION } from "./domain/policy.js";
-import { reportEraseDone, type ErasureDeps } from "./app/erasure.js";
+import { reportEraseDone, startErasureNow, type ErasureDeps } from "./app/erasure.js";
 import { erasureRoutes } from "./http/erasure-routes.js";
 import { exportRoutes } from "./http/export-routes.js";
 import { policyRoutes } from "./http/policy-routes.js";
@@ -12,7 +18,7 @@ import { getRetentionStatus, type RetentionPorts, type RetentionStatus } from ".
 import { eraseRetryJob, erasureSweepJob, exportCleanupJob, exportJob, retentionJob } from "./jobs.js";
 import { cleanupExpiredExports } from "./app/export-job.js";
 export * from "./events.js";
-export type { AdminOk, AdminPrivacyRequest };
+export type { AdminOk, AdminPrivacyCounts, AdminPrivacyRequest, AdminPrivacyRequestDetail };
 /**
  * Hook registry types (FR-PRIV-03/04). Modules register through `ctx.privacyHooks.registerExportHook(name, fn)`
  * and `ctx.privacyHooks.registerEraseHook(name, fn)` in `register()`; the registry object lives in the platform
@@ -43,10 +49,18 @@ export interface PrivacyFacade {
   getRetentionStatus(): Promise<RetentionStatus>;
   /** FR-ADM-09. Newest first; person data is initials and a masked phone. @staff-safe */
   listRequestsForAdmin(filter?: {
-    status?: string;
+    status?: string | string[];
     kind?: "export" | "erasure";
     limit?: number;
   }): Promise<AdminPrivacyRequest[]>;
+  /** @staff-safe */
+  getRequestForAdmin(requestId: string): Promise<AdminPrivacyRequestDetail | null>;
+  /** @staff-safe Open (open and in progress), done and rejected requests. */
+  countRequestsForAdmin(): Promise<AdminPrivacyCounts>;
+  /** @staff-safe */
+  adminMarkExportOffered(requestId: string): Promise<AdminOk>;
+  /** @staff-safe Refused during the grace period unless the user waived it. */
+  adminStartErasure(requestId: string): Promise<AdminOk>;
   /** @staff-safe */
   adminAdvance(requestId: string, step: string): Promise<AdminOk>;
   /** @staff-safe */
@@ -120,6 +134,22 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
       identity: {
         getUserBasics: async (id) => (identityFacade ? identityFacade.getUserBasics(id) : null),
         maskPhone: (phone) => (identityFacade ? identityFacade.maskPhone(phone) : "***"),
+        enableUser: async (id) => {
+          await identityFacade?.enableUser(id);
+        },
+      },
+      notify: async (userId, text) => {
+        const user = await identityFacade?.getUserWithPhone(userId);
+        if (!user || !ctx.ports?.sms) return;
+        try {
+          await ctx.ports.sms.send({ to: user.phone, text, kind: "notice" });
+        } catch (e) {
+          ctx.logger?.warn({ err: e }, "privacy: reject notice SMS failed");
+        }
+      },
+      startErasure: async (id) => {
+        if (!erasure) throw new Error("privacy: erasure is not available without privacy hooks");
+        return startErasureNow(erasure, id);
       },
     });
     return {

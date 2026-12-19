@@ -46,11 +46,20 @@ export interface ErasureDeps {
  * `POST /v1/me/erasure`: checks the last three phone digits and the owner rule, creates the request (30 days of
  * grace), disables the user and publishes `privacy.ErasureRequested.v1`.
  */
-export async function requestErasure(deps: ErasureDeps, userId: string, confirmLast3: string) {
+export async function requestErasure(
+  deps: ErasureDeps,
+  userId: string,
+  confirmLast3: string,
+  opts: { waiveGrace?: boolean; confirmLast3Again?: string } = {},
+) {
   const user = await deps.identity.getUserWithPhone(userId);
   if (!user) throw new HttpError(401, "unauthorized", "User not found");
   if (confirmLast3 !== user.phone.slice(-3)) {
     throw new HttpError(400, "confirm_mismatch", "The digits do not match your phone number");
+  }
+  // Waiving the grace period needs the digits typed a second time (T-ADM-09 step 4); only the user can do this.
+  if (opts.waiveGrace && opts.confirmLast3Again !== user.phone.slice(-3)) {
+    throw new HttpError(400, "confirm_mismatch", "Type the last 3 digits twice to waive the grace period");
   }
   if (await erasureRepo.liveOf(deps.db, userId)) {
     throw new HttpError(409, "erasure_in_progress", "An erasure request is already open");
@@ -74,7 +83,7 @@ export async function requestErasure(deps: ErasureDeps, userId: string, confirmL
       now,
       graceUntil,
       // Families with no other member go with the user; the families erase hook deletes them (T-PRIV-04).
-      meta: { scheduledFamilyIds: owned.solo.map((f) => f.id) },
+      meta: { scheduledFamilyIds: owned.solo.map((f) => f.id), ...(opts.waiveGrace ? { graceWaived: true } : {}) },
     });
     if (!created) throw new HttpError(409, "erasure_in_progress", "An erasure request is already open");
     await deps.bus.publish(tx, "privacy.ErasureRequested.v1", {
@@ -227,6 +236,26 @@ export async function runErasureSweep(deps: ErasureDeps): Promise<number> {
     }
     if (progressed === 0 || batch.length < 20) return started;
   }
+}
+
+/**
+ * Staff trigger (T-ADM-09): starts one open erasure now and runs its hooks. The caller checks the grace rule;
+ * returns false when the request was no longer open.
+ */
+export async function startErasureNow(deps: ErasureDeps, requestId: string): Promise<boolean> {
+  const now = deps.clock();
+  const claimed = await deps.db.transaction(async (tx) => {
+    transition("requested", "start");
+    const req = await erasureRepo.find(tx, requestId);
+    if (!req || !(await erasureRepo.start(tx, requestId, now))) return false;
+    await deps.bus.publish(tx, "identity.UserErased.v1", { userId: req.userId, requestId });
+    return true;
+  });
+  if (!claimed) return false;
+  const fresh = (await erasureRepo.find(deps.db, requestId))!;
+  await runHooks(deps, fresh);
+  await finalize(deps, fresh);
+  return true;
 }
 
 /**
