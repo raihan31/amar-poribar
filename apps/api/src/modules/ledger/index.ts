@@ -37,6 +37,8 @@ import { accountsRoutes } from "./http/accounts.routes.js";
 import { categoriesRoutes } from "./http/categories.routes.js";
 import { attachmentRoutes } from "./http/attachment-routes.js";
 import { transactionsRoutes } from "./http/transactions.routes.js";
+import { merchantRuleRoutes } from "./http/merchant-rule-routes.js";
+import { matchMerchantRule, type MerchantMatch } from "./app/merchant-rules.js";
 import { splitRoutes } from "./http/split-routes.js";
 import type { Account, Category } from "./infra/catalog.repo.js";
 import { totalsRepo, type ExportRow } from "./infra/totals.repo.js";
@@ -52,6 +54,7 @@ export type {
   Transaction as TransactionDto,
   ApplyResult,
   AccountWithBalance,
+  MerchantMatch,
   AskQueries,
   Category,
   ChangesPage,
@@ -135,6 +138,8 @@ export interface LedgerFacade {
   ): Promise<ApplyResult>;
   /** Throws `ClockDriftError` when any HLC is more than 24h ahead of `nowMs`. */
   checkClockDrift(hlcs: string[], nowMs: number): void;
+  /** Family correction rule for a merchant text: longest pattern at token boundaries, newest on a tie (T-LED-11). */
+  matchMerchantRule(familyId: string, text: string): Promise<MerchantMatch | null>;
   /** Runs inside the caller's transaction; also registered for `families.FamilyCreated.v1`. */
   seedDefaults(tx: Tx, familyId: string, ownerUserId?: string | null): Promise<void>;
 }
@@ -172,6 +177,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     splitRoutes(app, deps);
     transactionsRoutes(app, deps);
     attachmentRoutes(app, deps);
+    merchantRuleRoutes(app, deps);
     // Invariant, not a notification: a family without categories must not exist (SRS §3.5).
     ctx.bus.onInTx("families.FamilyCreated.v1", (event, tx) =>
       seedDefaults(tx, event.payload.familyId, event.payload.ownerUserId),
@@ -225,6 +231,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       listChangesSince: (familyId, viewerUserId, cursorSeq, limit) =>
         listChangesSince(deps, familyId, viewerUserId, cursorSeq, limit),
       applyRemoteChange: (familyId, actor, change) => applyRemoteChange(deps, familyId, actor, change),
+      matchMerchantRule: (familyId, text) => matchMerchantRule(deps, familyId, text),
       checkClockDrift,
       seedDefaults: (tx, familyId, ownerUserId = null) => seedDefaults(tx, familyId, ownerUserId),
     };

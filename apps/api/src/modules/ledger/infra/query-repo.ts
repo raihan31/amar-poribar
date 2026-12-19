@@ -2,7 +2,7 @@ import { and, desc, eq, gte, ilike, inArray, lt, max, or, sql } from "drizzle-or
 import { escapeLike, type TransactionFilter } from "../domain/filter.js";
 import type { Viewer } from "../domain/viewer.js";
 import { visibleTo } from "./visibility.js";
-import { accounts, categories, transactions } from "../schema.js";
+import { accounts, categories, merchantRules, transactions } from "../schema.js";
 import type { Executor } from "./catalog.repo.js";
 import type { Transaction } from "./transactions.repo.js";
 
@@ -139,6 +139,7 @@ export const queryRepo = {
   /** Hard delete of everything the family owns in this module (FamilyDeleted). */
   async deleteFamilyRows(x: Executor, familyId: string): Promise<void> {
     await x.delete(transactions).where(eq(transactions.familyId, familyId));
+    await x.delete(merchantRules).where(eq(merchantRules.familyId, familyId));
     await x.delete(categories).where(eq(categories.familyId, familyId));
     await x.delete(accounts).where(eq(accounts.familyId, familyId));
   },

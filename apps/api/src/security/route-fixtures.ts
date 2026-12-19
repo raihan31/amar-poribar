@@ -20,6 +20,8 @@ export interface TenantCtx {
   txnId: string;
   /** A split group of family A (T-LED-10). */
   splitGroupId: string;
+  /** A merchant rule of family A (T-LED-11). */
+  merchantRuleId: string;
   nudgeId: string;
   conversationId: string;
   messageId: string;
@@ -84,6 +86,14 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "PATCH /v1/families/{familyId}/categories/{categoryId}": (c) => ({
     params: { ...fam(c), categoryId: c.categoryId },
     body: { nameEn: "Hijacked" },
+  }),
+  "GET /v1/families/{familyId}/merchant-rules": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/merchant-rules": (c) => ({
+    params: fam(c),
+    body: { pattern: "isolation shop", categoryId: c.categoryId },
+  }),
+  "DELETE /v1/families/{familyId}/merchant-rules/{ruleId}": (c) => ({
+    params: { ...fam(c), ruleId: c.merchantRuleId },
   }),
   "GET /v1/families/{familyId}/festival-budgets": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/festival-budgets": (c) => ({
@@ -313,6 +323,10 @@ export async function seedFamilyA(
     }),
     "split",
   );
+  const rule = must<{ id: string }>(
+    await call("POST", `${base}/merchant-rules`, { token, body: { pattern: "Shwapno A", categoryId: category.id } }),
+    "merchant rule",
+  );
   const exportReq = must<{ requestId: string }>(await call("POST", "/v1/me/export", { token }), "export request");
   const invite = must<{ token: string }>(
     await call("POST", `${base}/invites`, { token, body: { role: "member" } }),
@@ -337,6 +351,7 @@ export async function seedFamilyA(
     recurringId: recurring.id,
     txnId: txn.id,
     splitGroupId: split.groupId,
+    merchantRuleId: rule.id,
     nudgeId: buzz.items[0].nudgeId,
     exportRequestId: exportReq.requestId,
   };

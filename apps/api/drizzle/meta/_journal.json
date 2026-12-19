@@ -309,6 +309,13 @@
       "when": 1797720555363,
       "tag": "0043_split_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797723050626,
+      "tag": "0044_merchant_rules",
+      "breakpoints": true
     }
   ]
 }
