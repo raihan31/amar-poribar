@@ -32,6 +32,8 @@ export { SUSPENDED_MESSAGE_BN, SUSPENDED_MESSAGE_EN } from "./app/require-role.j
 /** Public surface of the families module. Other modules may import only this file (SRS R1). */
 export interface FamiliesFacade {
   readonly name: "families";
+  /** Deletes unaccepted invites that expired or were revoked before `before`; returns the count (FR-PRIV-06). */
+  purgeExpiredInvites(before: Date): Promise<number>;
   /** 404 for non-members, 403 for an insufficient role. */
   requireRole(
     familyId: string,
@@ -132,6 +134,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
     transferRoutes(app, deps);
     return {
       name: "families",
+      purgeExpiredInvites: (before) => familiesRepo.purgeInvites(ctx.db, before),
       requireRole: (familyId, userId, minRole, opts) => requireRole(ctx.db, familyId, userId, minRole, opts),
       listMemberships: (userId) => memberRepo.listForUser(ctx.db, userId),
       async listMemberIds(familyId) {

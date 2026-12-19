@@ -7,7 +7,9 @@ import { reportEraseDone, type ErasureDeps } from "./app/erasure.js";
 import { erasureRoutes } from "./http/erasure-routes.js";
 import { exportRoutes } from "./http/export-routes.js";
 import { policyRoutes } from "./http/policy-routes.js";
-import { eraseRetryJob, erasureSweepJob, exportCleanupJob, exportJob } from "./jobs.js";
+import { getRetentionStatus, type RetentionPorts, type RetentionStatus } from "./app/retention-jobs.js";
+import { eraseRetryJob, erasureSweepJob, exportCleanupJob, exportJob, retentionJob } from "./jobs.js";
+import { cleanupExpiredExports } from "./app/export-job.js";
 export * from "./events.js";
 /**
  * Hook registry types (FR-PRIV-03/04). Modules register through `ctx.privacyHooks.registerExportHook(name, fn)`
@@ -35,6 +37,10 @@ export interface PrivacyFacade {
   getCurrentPolicyVersion(): string;
   /** A module reports it finished erasing a user for `requestId` (counts only); completes the request when all did. */
   reportEraseDone(requestId: string, module: string, report: EraseReport): Promise<void>;
+  /** @staff-safe Last retention run: counts and timestamps only (FR-PRIV-06). */
+  getRetentionStatus(): Promise<RetentionStatus>;
+  /** Supplies `notifications.purgeInbox` (bound by the composition layer: privacy does not depend on notifications). */
+  bindInboxPurge(fn: (before: Date) => Promise<number>): void;
 }
 
 declare module "../../platform/module.js" {
@@ -43,10 +49,13 @@ declare module "../../platform/module.js" {
   }
 }
 
+const unboundInbox = () => Promise.reject(new Error("privacy: inbox purge port not bound"));
+
 export const privacyModule: ModuleDefinition<PrivacyFacade> = {
   name: "privacy",
   dependsOn: ["identity", "families", "ledger", "comms"],
   register(app, ctx) {
+    let inboxPurge: (before: Date) => Promise<number> = unboundInbox;
     policyRoutes(app);
     let erasure: ErasureDeps | undefined;
     // The policy endpoint is public and needs no services (unit tests register the module with an empty ctx).
@@ -65,8 +74,10 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
       exportRoutes(app, deps);
       ctx.jobs.register(exportJob(deps));
       ctx.jobs.register(exportCleanupJob(deps));
-      const { identity, families } = ctx.facades;
-      if (!identity || !families) throw new Error("privacy: identity and families must be registered first");
+      const { identity, families, ledger, comms } = ctx.facades;
+      if (!identity || !families || !ledger || !comms) {
+        throw new Error("privacy: identity, families, ledger and comms must be registered first");
+      }
       erasure = {
         db: ctx.db,
         bus: ctx.bus,
@@ -79,6 +90,16 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
       erasureRoutes(app, erasure);
       ctx.jobs.register(erasureSweepJob(erasure));
       ctx.jobs.register(eraseRetryJob(erasure));
+      // privacy may not depend on notifications (SRS 3.3); the composition layer binds the inbox purge.
+      const ports: RetentionPorts = {
+        purgeDeletedTransactions: (before) => ledger.purgeDeletedTransactions(before),
+        purgeExpiredInvites: (before) => families.purgeExpiredInvites(before),
+        purgeOtpChallenges: (before) => identity.purgeOtpChallenges(before),
+        purgeInbox: (before) => inboxPurge(before),
+        purgeComms: (now, callLogBefore) => comms.purgeExpired(now, callLogBefore),
+        purgeExports: () => cleanupExpiredExports(deps),
+      };
+      ctx.jobs.register(retentionJob({ db: ctx.db, clock: ctx.clock, ports, logger: ctx.logger }));
     }
     return {
       name: "privacy",
@@ -86,6 +107,10 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
       async reportEraseDone(requestId, module, report) {
         if (!erasure) throw new Error("privacy: erasure is not available without privacy hooks");
         await reportEraseDone(erasure, requestId, module, report);
+      },
+      getRetentionStatus: () => getRetentionStatus(ctx.db),
+      bindInboxPurge(fn) {
+        inboxPurge = fn;
       },
     };
   },

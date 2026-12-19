@@ -78,6 +78,8 @@ export interface IdentityFacade {
   cancelErasure(userId: string): Promise<void>;
   /** Anonymises the user and publishes `identity.UserErased.v1`; idempotent. */
   eraseUser(userId: string): Promise<void>;
+  /** Deletes OTP challenges created before `before`; returns the count (FR-PRIV-06). */
+  purgeOtpChallenges(before: Date): Promise<number>;
   /** Used only inside identity. */
   createUserIfMissing(phone: string): Promise<{ id: string }>;
 }
@@ -178,6 +180,7 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
     });
     return {
       name: "identity",
+      purgeOtpChallenges: (before) => createOtpRepo(ctx.db).purgeCreatedBefore(before),
       getUserBasics: (id) => users.getBasics(id),
       getUser: (id) => q.getUser(users, id),
       getUsers: (ids) => q.getUsers(users, ids),

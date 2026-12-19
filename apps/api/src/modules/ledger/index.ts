@@ -26,7 +26,7 @@ import { getMonthlySeries, type MonthlyPoint } from "./app/series.js";
 import { seedDefaults } from "./app/seed-defaults.js";
 import { currentDhakaMonth, dayRange, monthRange, monthsBetween, previousMonth } from "../../platform/time/month.js";
 import { nextHlc } from "../../platform/hlc.js";
-import { purgeDeletedJob } from "./jobs.js";
+import { purgeDeletedBefore, purgeDeletedJob } from "./jobs.js";
 import { listAccountsWithBalance, type AccountDto as AccountWithBalance } from "./app/list-accounts.js";
 import { accountsRoutes } from "./http/accounts.routes.js";
 import { categoriesRoutes } from "./http/categories.routes.js";
@@ -110,6 +110,8 @@ export interface LedgerFacade {
   /** Sync download: tombstones included, other members' private rows excluded; `lastSeq` is the next cursor. */
   /** Highest `sync_seq` the purge job removed for the family; 0 when nothing was ever purged (T-SYNC-03). */
   purgedThroughSeq(familyId: string): Promise<number>;
+  /** Hard-deletes transactions soft-deleted before `before` with their receipts; returns the count (FR-PRIV-06). */
+  purgeDeletedTransactions(before: Date): Promise<number>;
   listChangesSince(familyId: string, viewerUserId: string, cursorSeq: number, limit?: number): Promise<ChangesPage>;
   /** Merge one device row (greater HLC wins). Publishes the matching ledger event only when `applied`. */
   applyRemoteChange(
@@ -194,6 +196,8 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       listForExport: (familyId, userId, range) => totalsRepo.exportRows(ctx.db, familyId, { userId }, range),
       remittanceByMonth: (familyId, userId, from, to) => remittanceByMonth(deps, familyId, userId, from, to),
       purgedThroughSeq: (familyId) => transactionsRepo.purgedThroughSeq(ctx.db, familyId),
+      purgeDeletedTransactions: (before) =>
+        purgeDeletedBefore({ db: ctx.db, storage: ctx.storage }, before, ctx.clock()),
       listChangesSince: (familyId, viewerUserId, cursorSeq, limit) =>
         listChangesSince(deps, familyId, viewerUserId, cursorSeq, limit),
       applyRemoteChange: (familyId, actor, change) => applyRemoteChange(deps, familyId, actor, change),

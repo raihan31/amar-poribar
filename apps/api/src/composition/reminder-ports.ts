@@ -12,3 +12,10 @@ export function bindReminderPorts(ctx: ModuleContext) {
     ...(recurring ? { listDueReminders: (date: string) => recurring.listDueReminders(date) } : {}),
   });
 }
+
+/** Hands `notifications.purgeInbox` to the privacy retention job (T-PRIV-05); privacy may not depend on notifications. */
+export function bindRetentionPorts(ctx: ModuleContext) {
+  const { privacy, notifications } = ctx.facades;
+  if (!privacy || !notifications) return;
+  privacy.bindInboxPurge((before) => notifications.purgeInbox(before));
+}

@@ -14,7 +14,15 @@ const BATCH = 500;
 
 /** Deletes transactions soft-deleted more than 31 days before `now`, receipt objects first. Returns the count. */
 export async function purgeDeleted(deps: { db: Db; storage: ObjectStorage }, now: Date): Promise<number> {
-  const cutoff = new Date(now.getTime() - PURGE_AFTER_MS);
+  return purgeDeletedBefore(deps, new Date(now.getTime() - PURGE_AFTER_MS), now);
+}
+
+/** Deletes transactions soft-deleted before `cutoff` and records the purge mark at `now` (T-PRIV-05). */
+export async function purgeDeletedBefore(
+  deps: { db: Db; storage: ObjectStorage },
+  cutoff: Date,
+  now: Date,
+): Promise<number> {
   let purged = 0;
   for (;;) {
     const batch = await transactionsRepo.staleTombstones(deps.db, cutoff, BATCH);
