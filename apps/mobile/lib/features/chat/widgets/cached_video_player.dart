@@ -6,10 +6,13 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/l10n/l10n_x.dart';
 
+/// Full-screen player for a downloaded video message (T-MOB-67). Plays the cached file; the
+/// download itself happens only on a tap (no auto-download on mobile data).
 Future<void> showCachedVideoPlayer(BuildContext context, File file) =>
     showDialog<void>(
       context: context,
-      builder: (_) => _CachedVideoPlayer(file: file),
+      useSafeArea: false,
+      builder: (_) => Dialog.fullscreen(child: _CachedVideoPlayer(file: file)),
     );
 
 class _CachedVideoPlayer extends StatefulWidget {
@@ -50,9 +53,18 @@ class _CachedVideoPlayerState extends State<_CachedVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.chat_playVideo),
-      content: ValueListenableBuilder<VideoPlayerValue>(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.chat_playVideo),
+        automaticallyImplyLeading: false,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+          ),
+        ],
+      ),
+      body: ValueListenableBuilder<VideoPlayerValue>(
         valueListenable: _player,
         builder: (context, value, _) {
           if (_failed || value.hasError) {
@@ -101,12 +113,6 @@ class _CachedVideoPlayerState extends State<_CachedVideoPlayer> {
           );
         },
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(MaterialLocalizations.of(context).closeButtonLabel),
-        ),
-      ],
     );
   }
 }

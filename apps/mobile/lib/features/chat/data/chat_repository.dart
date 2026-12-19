@@ -23,6 +23,15 @@ abstract class ChatRepository implements CatchUp {
   /// outbox uploads it (presign, `PUT`, confirm) and deletes the file afterwards (T-MOB-45).
   Future<String> sendVoice(String conversationId, File file, int durationMs);
 
+  /// Queues the compressed clip in [file] with its poster [thumb] (a `sending` video bubble at
+  /// once); the outbox uploads both and deletes them afterwards (T-MOB-67).
+  Future<String> sendVideo(
+    String conversationId,
+    File file,
+    File thumb,
+    int durationMs,
+  );
+
   /// Everything in [conversationId] up to [upToMessageId] is read: resets `unread`.
   Future<void> markRead(String conversationId, String upToMessageId);
 

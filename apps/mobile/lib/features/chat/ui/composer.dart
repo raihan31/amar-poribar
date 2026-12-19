@@ -108,6 +108,41 @@ class _ComposerState extends ConsumerState<Composer> {
         ),
       );
 
+  void _videoMessage() => unawaited(
+        context.push(
+          Routes.videoMessage.replaceFirst(
+            ':conversationId',
+            widget.conversationId,
+          ),
+        ),
+      );
+
+  /// Long-press on the mic: the menu with "ভিডিও পাঠান" (T-MOB-67).
+  Future<void> _micMenu() async {
+    final l10n = context.l10n;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const ValueKey('composer-menu-video'),
+              minVerticalPadding: 16,
+              leading: const Icon(Icons.videocam_outlined, size: 32),
+              title: Text(
+                l10n.chat_video_menu,
+                style: const TextStyle(fontSize: 22),
+              ),
+              onTap: () => Navigator.of(ctx).pop('video'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == 'video' && mounted) _videoMessage();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -195,6 +230,7 @@ class _ComposerState extends ConsumerState<Composer> {
                   iconSize: 30,
                   label: l10n.chat_recordVoice,
                   onTap: _voiceNote,
+                  onLongPress: _micMenu,
                 ),
             ],
           ),
@@ -247,6 +283,7 @@ class _RoundButton extends StatelessWidget {
     required this.iconSize,
     required this.label,
     required this.onTap,
+    this.onLongPress,
   });
 
   final double size;
@@ -256,6 +293,7 @@ class _RoundButton extends StatelessWidget {
   final double iconSize;
   final String label;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -264,12 +302,14 @@ class _RoundButton extends StatelessWidget {
       enabled: onTap != null,
       label: label,
       excludeSemantics: true,
+      onLongPress: onLongPress,
       child: Material(
         color: color,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
+          onLongPress: onLongPress,
           child: SizedBox(
             width: size,
             height: size,

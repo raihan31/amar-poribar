@@ -27,6 +27,7 @@ class Routes {
   static const buzzIncoming = '/buzz/incoming/:nudgeId';
   static const conversation = '/talk/:conversationId';
   static const voiceNote = '/voice-note/:conversationId';
+  static const videoMessage = '/talk/:conversationId/video';
   static const call = '/call/:callId';
   static const add = '/add';
   static const addVoice = '/add/voice';
