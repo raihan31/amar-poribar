@@ -227,6 +227,24 @@ export const familiesRepo = {
     return row?.n ?? 0;
   },
 
+  /** Totals and per-week creation counts (Dhaka weeks, Monday start) since `since`; counts only (FR-ADM-02). */
+  async overviewStats(
+    x: Executor,
+    since: Date,
+  ): Promise<{ families: number; members: number; weekly: { weekStart: string; count: number }[] }> {
+    const week = sql<string>`to_char(date_trunc('week', "families"."families"."created_at" + interval '6 hours'), 'YYYY-MM-DD')`;
+    const [weekly, fam, mem] = await Promise.all([
+      x
+        .select({ weekStart: sql<string>`${week}`.as("week_start"), count: count() })
+        .from(families)
+        .where(sql`${families.createdAt} >= ${since.toISOString()}::timestamptz`)
+        .groupBy(sql`week_start`),
+      x.select({ n: count() }).from(families),
+      x.select({ n: count() }).from(familyMembers),
+    ]);
+    return { families: fam[0]?.n ?? 0, members: mem[0]?.n ?? 0, weekly };
+  },
+
   /** Families that have no member with the owner role. */
   async withoutOwner(x: Executor) {
     return x

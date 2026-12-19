@@ -4,6 +4,7 @@ import type { ModuleDefinition } from "../../platform/module.js";
 import { createAggregates } from "./app/aggregates.js";
 import type {
   FamilyAggregate,
+  FamilyOverviewStats,
   FamilySummaryPage,
   FamilySummaryRow,
   ListFamilySummariesInput,
@@ -34,7 +35,7 @@ import { familiesRepo } from "./infra/families.repo.js";
 import { memberRepo, type FamilySummary, type MembershipSummary } from "./infra/member-repo.js";
 export * from "./events.js";
 
-export type { FamilyAggregate, FamilySummaryPage, FamilySummaryRow, ListFamilySummariesInput };
+export type { FamilyAggregate, FamilyOverviewStats, FamilySummaryPage, FamilySummaryRow, ListFamilySummariesInput };
 export type { AdminFamilyDetail, AdminFamilyFilter, AdminFamilyRow, AdminFamilyStatus, AdminOk };
 export type { FamilySummary, MembershipSummary, InvitePorts, TransferActor };
 export { canAssignRole, canEditAll, canManageMember };
@@ -93,6 +94,8 @@ export interface FamiliesFacade {
   getFamilyAggregate(familyId: string): Promise<FamilyAggregate | null>;
   /** @staff-safe */
   countFamilies(): Promise<number>;
+  /** FR-ADM-02. Totals plus new families per Dhaka week (Monday start), oldest first, `weeks` items. @staff-safe */
+  getOverviewStats(opts: { now: Date; weeks: number }): Promise<FamilyOverviewStats>;
   /** FR-ADM-04. Families with no member holding the owner role. @staff-safe */
   listFamiliesWithoutOwner(): Promise<FamilySummaryRow[]>;
   /** FR-ADM-02. Rows carry counts, masked phone, plan and status only. @staff-safe */
@@ -206,6 +209,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
       listFamilySummaries: (input) => aggregates.listFamilySummaries(input),
       getFamilyAggregate: (familyId) => aggregates.getFamilyAggregate(familyId),
       countFamilies: () => aggregates.countFamilies(),
+      getOverviewStats: (opts) => aggregates.getOverviewStats(opts),
       listFamiliesWithoutOwner: () => aggregates.listFamiliesWithoutOwner(),
       ...admin,
       bindActivityPort: (port) => {

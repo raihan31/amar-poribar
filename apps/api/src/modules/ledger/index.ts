@@ -15,6 +15,7 @@ import {
   listCategories,
   listVisibleTransactions,
   countActiveFamilies,
+  countActiveFamiliesBetween,
 } from "./app/queries.js";
 import { getLedgerCounts, type LedgerCounts } from "./infra/staff-counts.js";
 import { registerLedgerEraseHook } from "./app/privacy-hooks.js";
@@ -91,6 +92,8 @@ export interface LedgerFacade {
   getLedgerCounts(familyId: string): Promise<LedgerCounts>;
   /** @staff-safe Families with at least one transaction in `month` (YYYY-MM, Dhaka); a count only. */
   countActiveFamilies(month: string): Promise<number>;
+  /** @staff-safe Families with at least one transaction in `[from, to)`; a count only (FR-ADM-02). */
+  countActiveFamiliesBetween(from: Date, to: Date): Promise<number>;
   /** Read public expense fields while locking concurrent transaction edits until the card commits. */
   lockPublicExpenseForChat(
     tx: Tx,
@@ -188,6 +191,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       countTransactions: (familyId) => countTransactions(deps, familyId),
       getLedgerCounts: (familyId) => getLedgerCounts(ctx.db, familyId, ctx.clock()),
       countActiveFamilies: (month) => countActiveFamilies(deps, month),
+      countActiveFamiliesBetween: (from, to) => countActiveFamiliesBetween(deps, from, to),
       lockPublicExpenseForChat: async (tx, familyId, transactionId) => {
         const row = await transactionsRepo.lockById(tx, transactionId);
         if (!row || row.familyId !== familyId || row.type !== "expense" || row.isPrivate || row.deletedAt) return null;

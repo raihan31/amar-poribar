@@ -131,6 +131,11 @@ export const queryRepo = {
     return Number(row?.n ?? 0);
   },
 
+  /** Alias with an explicit name for windows other than a month. */
+  countActiveFamiliesBetween(x: Executor, start: Date, end: Date): Promise<number> {
+    return queryRepo.countActiveFamilies(x, start, end);
+  },
+
   /** Hard delete of everything the family owns in this module (FamilyDeleted). */
   async deleteFamilyRows(x: Executor, familyId: string): Promise<void> {
     await x.delete(transactions).where(eq(transactions.familyId, familyId));

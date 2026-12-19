@@ -7,6 +7,7 @@ import { z } from "zod";
 import { defineJob } from "../../platform/jobs/define.js";
 import { createHealth } from "./app/health.js";
 import { createPlansAdmin } from "./app/plans.js";
+import { createOverview } from "./app/overview.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -99,6 +100,15 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
       clock: ctx.clock,
       ports: { billing: bl, ai: aiF, families: f.families },
     });
+    if (!f.privacy) throw new Error("admin: privacy facade is required for the overview");
+    const overview = createOverview({
+      clock: ctx.clock,
+      families: f.families,
+      ledger: f.ledger,
+      ai: aiF,
+      identity: f.identity,
+      privacy: f.privacy,
+    });
     adminRoutes(
       app,
       createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }),
@@ -107,6 +117,7 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
       families,
       health,
       plans,
+      overview,
       f.privacy
         ? {
             db: ctx.db,
