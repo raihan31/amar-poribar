@@ -931,7 +931,7 @@
                       ],
                       "type": "object"
                     },
-                    "otp": {
+                    "otpDelivery": {
                       "additionalProperties": false,
                       "properties": {
                         "deliveryRatePct": {
@@ -1022,7 +1022,7 @@
                   "required": [
                     "asOf",
                     "api",
-                    "otp",
+                    "otpDelivery",
                     "push",
                     "sms",
                     "ai",

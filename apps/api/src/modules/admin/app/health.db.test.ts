@@ -83,7 +83,7 @@ describe("system health aggregator", () => {
     expect(res.statusCode).toBe(200);
     const body = HealthReportSchema.parse(res.json());
     expect(body.api).toMatchObject({ p95LatencyMs: 182, availabilityPct: 99.93, targetPct: 99.5 });
-    expect(body.otp).toMatchObject({ deliveryRatePct: 95.8, normalMinPct: 98.5, providerStatus: "degraded" });
+    expect(body.otpDelivery).toMatchObject({ deliveryRatePct: 95.8, normalMinPct: 98.5, providerStatus: "degraded" });
     expect(body.backups.lastRestoreTestOk).toBe(true);
     expect((await t.app.inject({ method: "GET", url: "/admin/v1/health?range=1y", headers: h })).statusCode).toBe(400);
     expect((await t.app.inject({ method: "GET", url: "/admin/v1/health?range=7d", headers: h })).statusCode).toBe(200);

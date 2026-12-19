@@ -31,7 +31,7 @@ export const HealthReportSchema = z.object({
     p95LatencyMs: Pct,
     errorRatePct: Pct,
   }),
-  otp: z.object({
+  otpDelivery: z.object({
     deliveryRatePct: Pct,
     normalMinPct: z.number(),
     provider: z.string(),
@@ -114,7 +114,7 @@ export function createHealth(deps: HealthDeps) {
         p95LatencyMs: m.http_p95_seconds === undefined ? null : Math.round(m.http_p95_seconds * 1000),
         errorRatePct: ok === null ? null : round(100 - ok, 2),
       },
-      otp: {
+      otpDelivery: {
         deliveryRatePct: otpRate,
         normalMinPct: OTP_NORMAL_MIN_PCT,
         provider: deps.smsProvider,
@@ -160,7 +160,7 @@ export function createHealth(deps: HealthDeps) {
         rule: "otp_delivery",
         severity: "warning" as const,
         title: "OTP delivery below normal",
-        firing: r.otp.deliveryRatePct !== null && r.otp.deliveryRatePct < OTP_NORMAL_MIN_PCT,
+        firing: r.otpDelivery.deliveryRatePct !== null && r.otpDelivery.deliveryRatePct < OTP_NORMAL_MIN_PCT,
       },
       {
         rule: "push_delivery",

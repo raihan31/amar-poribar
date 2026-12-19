@@ -540,7 +540,7 @@ export interface paths {
                             media: {
                                 familiesOverStorageAlarm: number;
                             };
-                            otp: {
+                            otpDelivery: {
                                 deliveryRatePct: number | null;
                                 normalMinPct: number;
                                 provider: string;
