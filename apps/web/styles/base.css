@@ -55,7 +55,7 @@ button {
   background: var(--accent);
   border: 0;
   border-radius: 8px;
-  min-height: 44px;
+  min-height: 48px;
 }
 button.secondary {
   background: transparent;
@@ -274,7 +274,7 @@ button.danger {
   border-bottom: 0;
 }
 .member select {
-  min-height: 44px;
+  min-height: 48px;
 }
 .invite-link {
   word-break: break-all;
@@ -293,7 +293,7 @@ button.danger {
 details.card summary {
   cursor: pointer;
   font-weight: 600;
-  min-height: 44px;
+  min-height: 48px;
   display: flex;
   align-items: center;
 }
@@ -306,7 +306,7 @@ details.card summary {
   border-bottom: 1px solid var(--border);
 }
 .manage-row input {
-  min-height: 44px;
+  min-height: 48px;
 }
 .manage-row.hidden-item {
   opacity: 0.55;
@@ -320,7 +320,7 @@ details.card summary {
 .add-row input,
 .add-row select {
   flex: 1 1 120px;
-  min-height: 44px;
+  min-height: 48px;
 }
 
 /* Focus ring (FR-A11Y-01): 3px green, offset 2px. */
@@ -345,6 +345,8 @@ details.card summary {
   cursor: not-allowed;
 }
 .ui-btn--primary {
+  /* Primary actions: 56 px, 72 px in Simple mode (FR-A11Y-02, FR-VOICE-09); wins over the size prop. */
+  min-height: max(56px, var(--primary-height)) !important;
   background: var(--green-700);
   color: var(--on-green);
 }
@@ -394,7 +396,7 @@ details.card summary {
   padding: 16px;
 }
 .ui-chip {
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 16px;
   border-radius: var(--r-pill);
   background: var(--card);
@@ -414,6 +416,7 @@ details.card summary {
 }
 .ui-seg button {
   flex: 1;
+  min-height: 48px;
   background: transparent;
   color: var(--ink);
   border-radius: var(--r-pill);
@@ -422,19 +425,29 @@ details.card summary {
   background: var(--green-700);
   color: var(--on-green);
 }
+/* The 56x32 track is drawn by ::before so the control itself keeps a 48 px touch height (FR-A11Y-02). */
 .ui-toggle {
   position: relative;
   width: 56px;
-  min-height: 32px;
-  height: 32px;
+  min-height: 48px;
+  height: 48px;
   padding: 0;
   border-radius: var(--r-pill);
-  background: var(--border);
+  background: transparent;
+  border: 0;
+  --track: var(--border);
+}
+.ui-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-radius: var(--r-pill);
+  background: var(--track);
 }
 .ui-toggle::after {
   content: "";
   position: absolute;
-  top: 4px;
+  top: 12px;
   left: 4px;
   width: 24px;
   height: 24px;
@@ -442,7 +455,7 @@ details.card summary {
   background: var(--card);
 }
 .ui-toggle[aria-checked="true"] {
-  background: var(--green-700);
+  --track: var(--green-700);
 }
 .ui-toggle[aria-checked="true"]::after {
   left: 28px;
@@ -722,4 +735,12 @@ details.card summary {
   display: grid;
   place-items: center;
   padding: 24px 16px;
+}
+
+/* Touch targets (FR-A11Y-02): every control is at least 48 px high. */
+button,
+select,
+input:not([type="hidden"]),
+a[role="button"] {
+  min-height: 48px;
 }
