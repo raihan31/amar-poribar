@@ -1,5 +1,6 @@
 import { HttpError } from "../../../platform/errors.js";
 import type { Transaction } from "../../ledger/index.js";
+import { confirmTransactionId } from "../domain/confirm-id.js";
 import { dueDateIn, isDueIn } from "../domain/due.js";
 import { templatesRepo } from "../infra/templates.repo.js";
 import type { RecurringDeps } from "./deps.js";
@@ -11,9 +12,15 @@ import type { RecurringDeps } from "./deps.js";
  */
 export async function confirmDraft(
   deps: RecurringDeps,
-  input: { familyId: string; templateId: string; userId: string; month: string },
+  input: {
+    familyId: string;
+    templateId: string;
+    userId: string;
+    month: string;
+    overrides?: { amountPaisa?: number; paidByUserId?: string };
+  },
 ): Promise<Transaction> {
-  const { familyId, templateId, userId, month } = input;
+  const { familyId, templateId, userId, month, overrides } = input;
   return deps.db.transaction(async (tx) => {
     const t = await templatesRepo.getForUpdate(tx, familyId, templateId);
     if (!t) throw new HttpError(404, "not_found", "Recurring entry not found");
@@ -23,8 +30,12 @@ export async function confirmDraft(
       familyId,
       { userId },
       {
+        // Deterministic id: the ledger answers a retry with the existing row, so a crash before
+        // `markConfirmed` is repaired by the next call.
+        id: confirmTransactionId(t.id, month),
         type: t.type,
-        amountPaisa: t.amountPaisa,
+        amountPaisa: overrides?.amountPaisa ?? t.amountPaisa,
+        ...(overrides?.paidByUserId ? { paidByUserId: overrides.paidByUserId } : {}),
         feePaisa: 0,
         occurredAt: `${dueDateIn(month, t.dayOfMonth)}T12:00:00+06:00`,
         categoryId: t.categoryId,
