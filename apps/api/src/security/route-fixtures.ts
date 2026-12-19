@@ -157,6 +157,15 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     query: { month: MONTH },
     body: {},
   }),
+  "POST /v1/families/{familyId}/recurring/{recurringId}/skip": (c) => ({
+    params: { ...fam(c), recurringId: c.recurringId },
+    query: { month: MONTH },
+    body: {},
+  }),
+  "DELETE /v1/families/{familyId}/recurring/{recurringId}/skip": (c) => ({
+    params: { ...fam(c), recurringId: c.recurringId },
+    query: { month: MONTH },
+  }),
   "GET /v1/families/{familyId}/reports/export.csv": (c) => ({ params: fam(c), query: { month: MONTH } }),
   "GET /v1/families/{familyId}/reports/remittances": (c) => ({ params: fam(c) }),
   "GET /v1/families/{familyId}/reports/summary": (c) => ({ params: fam(c), query: { month: MONTH } }),

@@ -15,8 +15,9 @@ export function dueDateIn(month: string, dayOfMonth: number): string {
 }
 
 /** Whether the template has an unconfirmed draft for `month`. */
-export function isDueIn(t: RecurringLike, month: string): boolean {
+export function isDueIn(t: RecurringLike, month: string, skippedMonths: ReadonlySet<string> = new Set()): boolean {
   if (!t.active) return false;
+  if (skippedMonths.has(month)) return false;
   const due = dueDateIn(month, t.dayOfMonth);
   if (due < t.startsOn) return false;
   if (t.endsOn && due > t.endsOn) return false;
@@ -30,9 +31,13 @@ function addDays(date: string, days: number): string {
 }
 
 /** Bill reminder: unconfirmed, and today is within `remindDaysBefore` of the due date (or past it) (FR-NOT-03). */
-export function reminderState(t: RecurringLike, today: string): { due: string; daysUntil: number } | null {
+export function reminderState(
+  t: RecurringLike,
+  today: string,
+  skippedMonths: ReadonlySet<string> = new Set(),
+): { due: string; daysUntil: number } | null {
   const month = today.slice(0, 7);
-  if (!isDueIn(t, month)) return null;
+  if (!isDueIn(t, month, skippedMonths)) return null;
   const due = dueDateIn(month, t.dayOfMonth);
   const daysUntil = Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   return today >= addDays(due, -t.remindDaysBefore) ? { due, daysUntil } : null;
