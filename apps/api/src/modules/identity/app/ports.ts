@@ -1,3 +1,4 @@
+import type { Tx } from "../../../platform/events/bus.js";
 import type { SessionRow } from "../domain/session.js";
 
 export type NewSession = Omit<SessionRow, "rotatedAt" | "revokedAt">;
@@ -78,4 +79,12 @@ export interface UserRepo {
 /** The slice of the device registry that logout needs (the full registry is T-ID-09). */
 export interface DeviceRemover {
   removeDevice(userId: string, deviceId: string): Promise<void>;
+}
+
+/** Erasure state changes (T-ID-10). */
+export interface ErasureRepo {
+  markRequested(userId: string, at: Date): Promise<boolean>;
+  cancel(userId: string): Promise<boolean>;
+  /** One transaction: anonymises the user, revokes sessions, deletes devices and consents, then runs `publish`. False when already erased. */
+  eraseInTx(userId: string, now: Date, publish: (tx: Tx) => Promise<void>): Promise<boolean>;
 }
