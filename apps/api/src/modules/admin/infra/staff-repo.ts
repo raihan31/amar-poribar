@@ -168,8 +168,9 @@ export function createStaffRepo(db: Db) {
       tokenHash: string;
       expiresAt: Date;
       createdBy: string | null;
-    }): Promise<void> {
-      await db.insert(staffInvites).values(v);
+    }): Promise<string> {
+      const [row] = await db.insert(staffInvites).values(v).returning({ id: staffInvites.id });
+      return row!.id;
     },
     async findOpenInvite(tokenHash: string, now: Date): Promise<InviteRow | null> {
       const [row] = await db

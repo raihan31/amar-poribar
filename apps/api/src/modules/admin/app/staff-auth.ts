@@ -175,12 +175,14 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     name: string;
     role: "staff_owner" | "support" | "read_only";
     createdBy?: string | null;
-  }): Promise<{ token: string; expiresAt: Date }> {
+    /** Defaults to `INVITE_HOURS`. */
+    ttlHours?: number;
+  }): Promise<{ token: string; expiresAt: Date; inviteId: string }> {
     const now = clock();
     if (await findByEmail(input.email)) throw new HttpError(409, "duplicate", "A staff account with this email exists");
     const token = randomBytes(32).toString("base64url");
-    const expiresAt = addMs(now, INVITE_HOURS * 3_600_000);
-    await repo.insertInvite({
+    const expiresAt = addMs(now, (input.ttlHours ?? INVITE_HOURS) * 3_600_000);
+    const inviteId = await repo.insertInvite({
       email: input.email,
       name: input.name,
       role: input.role,
@@ -188,7 +190,7 @@ export function createStaffAuth(deps: StaffAuthDeps) {
       expiresAt,
       createdBy: input.createdBy ?? null,
     });
-    return { token, expiresAt };
+    return { token, expiresAt, inviteId };
   }
 
   /** Resolves a bearer token to a live session; null when invalid, revoked, expired or the staff is disabled. */

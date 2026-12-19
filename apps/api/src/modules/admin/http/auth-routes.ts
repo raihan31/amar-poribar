@@ -12,7 +12,6 @@ const Login = z.object({
 });
 const Totp = z.object({ challengeId: z.uuid(), code: z.string().trim().min(1).max(12) });
 const Invite = z.object({ token: z.string().min(16).max(256), password: z.string().min(1).max(1024) });
-const IdParam = z.object({ id: z.uuid() });
 
 /** Reads and validates the staff bearer token (routes of T-ADM-04/07/09/12 use this; T-ADM-03 guards cover auth routes). */
 export async function requireStaffPrincipal(req: FastifyRequest, auth: StaffAuth): Promise<StaffPrincipal> {
@@ -86,19 +85,5 @@ export function authRoutes(scope: FastifyInstance, auth: StaffAuth, guards: Guar
       schema: { tags, summary: "Current staff member", ...docs.object },
     },
     async (req) => auth.me(staffOf(req).staffId),
-  );
-
-  route(
-    scope,
-    {
-      method: "POST",
-      url: "/staff/:id/reset-totp",
-      preHandler: guards.requirePermission("staff.manage"),
-      schema: { params: IdParam, tags, summary: "Reset a staff member's TOTP (Staff Owner)", ...docs.noContent },
-    },
-    async (req, reply) => {
-      await auth.resetTotp((req.params as z.infer<typeof IdParam>).id);
-      return reply.status(204).send();
-    },
   );
 }

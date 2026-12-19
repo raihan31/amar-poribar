@@ -4,6 +4,7 @@ import type { StaffAuth } from "../app/staff-auth.js";
 import { auditRoutes } from "./audit-routes.js";
 import type { FamiliesAdmin } from "../app/families.js";
 import type { Health } from "../app/health.js";
+import type { StaffAdmin } from "../app/staff.js";
 import type { PlansAdmin } from "../app/plans.js";
 import { authRoutes } from "./auth-routes.js";
 import { createGuards } from "./guards.js";
@@ -12,6 +13,7 @@ import type { FamilyActions } from "../app/family-actions.js";
 import { familiesRoutes } from "./families-routes.js";
 import { privacyRoutes, type PrivacyRoutesDeps } from "./privacy-routes.js";
 import { healthRoutes } from "./health-routes.js";
+import { staffRoutes } from "./staff-routes.js";
 import { plansRoutes } from "./plans-routes.js";
 import { overviewRoutes } from "./overview-routes.js";
 import type { OverviewService } from "../app/overview.js";
@@ -29,6 +31,7 @@ export function adminRoutes(
   health: Health,
   plans: PlansAdmin,
   overview: OverviewService,
+  staff: StaffAdmin,
   privacy?: Omit<PrivacyRoutesDeps, "auth">,
   actions?: FamilyActions,
 ): void {
@@ -43,6 +46,7 @@ export function adminRoutes(
       healthRoutes(scope, auth, health);
       plansRoutes(scope, auth, plans);
       overviewRoutes(scope, auth, overview);
+      staffRoutes(scope, guards, staff);
       done();
     },
     { prefix: ADMIN_PREFIX },

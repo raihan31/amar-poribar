@@ -7,6 +7,7 @@ import { createPrivacyQueue } from "./app/privacy-queue.js";
 import { z } from "zod";
 import { defineJob } from "../../platform/jobs/define.js";
 import { createHealth } from "./app/health.js";
+import { createStaffAdmin } from "./app/staff.js";
 import { createPlansAdmin } from "./app/plans.js";
 import { createOverview } from "./app/overview.js";
 import { adminRoutes } from "./http/routes.js";
@@ -110,15 +111,24 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
       identity: f.identity,
       privacy: f.privacy,
     });
+    const staffAuth = createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) });
+    const staff = createStaffAdmin({
+      db: ctx.db,
+      clock: ctx.clock,
+      auth: staffAuth,
+      mailer: ctx.ports.mailer,
+      adminUrl: (ctx.config as { adminUrl?: string }).adminUrl ?? "http://localhost:3002",
+    });
     adminRoutes(
       app,
-      createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }),
+      staffAuth,
       ctx.db,
       ctx.clock,
       families,
       health,
       plans,
       overview,
+      staff,
       f.privacy
         ? {
             db: ctx.db,
