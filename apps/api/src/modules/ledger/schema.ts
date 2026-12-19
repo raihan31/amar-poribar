@@ -1,5 +1,17 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, index, pgSchema, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  pgSchema,
+  real,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { ACCOUNT_TYPES } from "@amar-poribar/shared";
 
 export const ledgerSchema = pgSchema("ledger");
@@ -113,3 +125,22 @@ export const purgeMarks = ledgerSchema.table("purge_marks", {
   purgedThroughSeq: bigint("purged_through_seq", { mode: "number" }).notNull(),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const merchantRules = ledgerSchema.table(
+  "merchant_rules",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // families.families.id
+    familyId: uuid("family_id").notNull(),
+    pattern: text("pattern").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
+    // identity.users.id
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    hits: integer("hits").notNull().default(0),
+    lastHitAt: timestamp("last_hit_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("merchant_rules_family_pattern_uidx").on(t.familyId, t.pattern)],
+);
