@@ -16,7 +16,7 @@ import type { OtpHealth } from "../../identity/index.js";
 import type { LedgerCounts } from "../../ledger/index.js";
 import type { LendingCounts } from "../../lending/index.js";
 import type { DeliveryHealth } from "../../notifications/index.js";
-import type { AdminPrivacyRequest } from "../../privacy/index.js";
+import type { AdminPrivacyCounts, AdminPrivacyRequest, AdminPrivacyRequestDetail } from "../../privacy/index.js";
 import type { ShoppingCounts } from "../../shopping/index.js";
 import type { SystemHealth } from "../../../platform/health/system-health.js";
 
@@ -26,7 +26,9 @@ export type {
   AdminFamilyRow,
   AdminFamilyStatus,
   AdminOk,
+  AdminPrivacyCounts,
   AdminPrivacyRequest,
+  AdminPrivacyRequestDetail,
   CommsCounts,
   DeliveryHealth,
   FamilyBillingSummary,

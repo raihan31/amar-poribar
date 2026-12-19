@@ -2,6 +2,7 @@ import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
 import { auditVerifyJob } from "./jobs.js";
 import { createFamiliesAdmin } from "./app/families.js";
+import { createPrivacyQueue } from "./app/privacy-queue.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -72,6 +73,17 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
       ctx.db,
       ctx.clock,
       families,
+      f.privacy
+        ? {
+            db: ctx.db,
+            clock: ctx.clock,
+            queue: createPrivacyQueue({
+              privacy: f.privacy,
+              clock: ctx.clock,
+              familyName: async (id) => (await f.families?.getFamilyForAdmin(id))?.name ?? null,
+            }),
+          }
+        : undefined,
     );
     ctx.jobs.register(auditVerifyJob({ db: ctx.db, logger: ctx.logger }));
     return { name: "admin" };
