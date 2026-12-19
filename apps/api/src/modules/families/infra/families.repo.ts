@@ -182,6 +182,8 @@ export const familiesRepo = {
     x: Executor,
     f: {
       query?: string | undefined;
+      /** Users whose phone matched the query; a family matches when one of them is its owner. */
+      ownerUserIds?: string[] | undefined;
       status?: string | undefined;
       plan?: string | undefined;
       cursor?: { createdAt: Date; id: string } | undefined;
@@ -190,7 +192,16 @@ export const familiesRepo = {
   ) {
     const created = sql`date_trunc('milliseconds', ${families.createdAt})`;
     const conds: SQL[] = [];
-    if (f.query) conds.push(ilike(families.name, `%${f.query.replace(/[\\%_]/g, "\\$&")}%`));
+    if (f.query) {
+      const byName = ilike(families.name, `%${f.query.replace(/[\\%_]/g, "\\$&")}%`);
+      const owned = f.ownerUserIds?.length
+        ? sql`exists (select 1 from ${familyMembers} m where m.family_id = ${families.id} and m.role = 'owner' and m.user_id in (${sql.join(
+            f.ownerUserIds.map((id) => sql`${id}::uuid`),
+            sql`, `,
+          )}))`
+        : undefined;
+      conds.push((owned ? or(byName, owned) : byName)!);
+    }
     if (f.status) conds.push(eq(families.status, f.status));
     if (f.plan) conds.push(eq(families.plan, f.plan));
     if (f.cursor)

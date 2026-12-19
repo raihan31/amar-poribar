@@ -46,13 +46,17 @@ function scopedParams(path: string): string[] {
   return ids.length === 1 && (ids[0] === "userId" || ids[0] === "deviceId") ? [] : ids;
 }
 
-const operations: Operation[] = Object.entries(openapi.paths).flatMap(([path, item]) =>
-  METHODS.filter((m) => item[m] && scopedParams(path).length > 0).map((method) => ({
-    key: `${method.toUpperCase()} ${path}`,
-    method,
-    path,
-  })),
-);
+// Staff routes (`/admin/v1`) cross families by design and reject family tokens outright; the staff boundary
+// crawler (T-ADM-13) and each admin route test cover them.
+const operations: Operation[] = Object.entries(openapi.paths)
+  .filter(([path]) => !path.startsWith("/admin/v1/"))
+  .flatMap(([path, item]) =>
+    METHODS.filter((m) => item[m] && scopedParams(path).length > 0).map((method) => ({
+      key: `${method.toUpperCase()} ${path}`,
+      method,
+      path,
+    })),
+  );
 const cases = operations.map((o) => [o.key, o] as const);
 
 function buildUrl(op: Operation, req: RouteRequest): string {

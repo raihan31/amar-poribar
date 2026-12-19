@@ -31,6 +31,7 @@ import { eraseUser } from "./app/erase-user.js";
 import { revokeAllSessions } from "./infra/revoke-all-sessions.js";
 import { cancelErasure, markErasureRequested } from "./app/erasure-state.js";
 import { getOtpHealth, type OtpHealth } from "./infra/otp-health.js";
+import { findUserIdsByPhoneSuffix } from "./infra/phone-suffix.js";
 import { createErasureRepo } from "./infra/erasure-repo.js";
 import { createUserRepo } from "./infra/user-repo.js";
 export * from "./events.js";
@@ -85,6 +86,8 @@ export interface IdentityFacade {
   purgeOtpChallenges(before: Date): Promise<number>;
   /** Sign-in codes issued and verified in `[from, to)`; counts only (FR-ADM-10). @staff-safe */
   getOtpHealth(range: { from: Date; to: Date }): Promise<OtpHealth>;
+  /** User ids whose phone ends with the 3 to 6 digits given; ids only (FR-ADM-03). @staff-safe */
+  findUserIdsByPhoneSuffix(digits: string): Promise<string[]>;
   /** Revokes every active family session (breach response, `admin:cli revoke-all-sessions`); returns the count. */
   revokeAllSessions(): Promise<number>;
   /** Used only inside identity. */
@@ -193,6 +196,7 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       name: "identity",
       purgeOtpChallenges: (before) => createOtpRepo(ctx.db).purgeCreatedBefore(before),
       getOtpHealth: (range) => getOtpHealth(ctx.db, range),
+      findUserIdsByPhoneSuffix: (digits) => findUserIdsByPhoneSuffix(ctx.db, digits),
       getUserBasics: (id) => users.getBasics(id),
       getUser: (id) => q.getUser(users, id),
       getUsers: (ids) => q.getUsers(users, ids),

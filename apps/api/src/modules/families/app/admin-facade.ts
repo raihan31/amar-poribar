@@ -31,6 +31,8 @@ export interface AdminFamilyDetail extends AdminFamilyRow {
 
 export interface AdminFamilyFilter {
   q?: string | undefined;
+  /** Users whose phone ends with the digits typed in `q`; resolved by the admin app from identity. */
+  ownerUserIds?: string[] | undefined;
   plan?: string | undefined;
   status?: AdminFamilyStatus | undefined;
   /** Percentage of the AI quota used; applied by the admin composition (usage lives in ai). */
@@ -83,6 +85,7 @@ export function createAdminFacade(deps: FamiliesDeps, aggregates: Aggregates) {
     ): Promise<{ items: AdminFamilyRow[]; nextCursor: string | null }> {
       const input: ListFamilySummariesInput = {
         query: filter.q,
+        ownerUserIds: filter.ownerUserIds,
         plan: filter.plan,
         status: filter.status === "suspended" ? "suspended" : undefined,
         cursor: filter.cursor,

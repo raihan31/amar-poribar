@@ -32,6 +32,7 @@ export interface FamilySummaryPage {
 
 export interface ListFamilySummariesInput {
   query?: string | undefined;
+  ownerUserIds?: string[] | undefined;
   status?: string | undefined;
   plan?: string | undefined;
   cursor?: string | undefined;
@@ -100,6 +101,7 @@ export function createAggregates(deps: AggregatesDeps) {
       const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
       const found = await familiesRepo.listForStaff(db, {
         query: input.query?.trim() || undefined,
+        ownerUserIds: input.ownerUserIds,
         status: input.status,
         plan: input.plan,
         cursor: input.cursor ? decodeCursor(input.cursor) : undefined,
