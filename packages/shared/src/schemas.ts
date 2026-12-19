@@ -480,3 +480,20 @@ export const ApiErrorSchema = z.object({
   }),
 });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+/** Reference-data bundle for offline screens (SRS FR-SYNC-08). `etag` is weak and also sent as the `ETag` header. */
+export const ReferenceBundleSchema = z.object({
+  etag: z.string(),
+  serverTime: z.string(),
+  categories: z.array(z.looseObject({ id: z.string() })),
+  accounts: z.array(z.looseObject({ id: z.string() })),
+  budgets: z.object({ month: MonthSchema, items: z.array(z.looseObject({ categoryId: z.string().nullable() })) }),
+  members: z.array(z.object({ userId: z.string(), displayName: z.string(), role: RoleSchema })),
+  entitlements: z.object({
+    memberLimit: z.number(),
+    aiQuotaMonth: z.number(),
+    features: z.record(z.string(), z.boolean()),
+  }),
+  policy: z.object({ version: z.string() }),
+});
+export type ReferenceBundle = z.infer<typeof ReferenceBundleSchema>;

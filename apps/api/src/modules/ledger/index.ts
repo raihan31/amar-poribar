@@ -27,6 +27,7 @@ import { seedDefaults } from "./app/seed-defaults.js";
 import { currentDhakaMonth, dayRange, monthRange, monthsBetween, previousMonth } from "../../platform/time/month.js";
 import { nextHlc } from "../../platform/hlc.js";
 import { purgeDeletedJob } from "./jobs.js";
+import { listAccountsWithBalance, type AccountDto as AccountWithBalance } from "./app/list-accounts.js";
 import { accountsRoutes } from "./http/accounts.routes.js";
 import { categoriesRoutes } from "./http/categories.routes.js";
 import { transactionsRoutes } from "./http/transactions.routes.js";
@@ -42,6 +43,7 @@ export type {
   Category as CategoryDto,
   Transaction as TransactionDto,
   ApplyResult,
+  AccountWithBalance,
   AskQueries,
   Category,
   ChangesPage,
@@ -71,6 +73,12 @@ export interface LedgerFacade {
   askQueries(familyId: string, userId: string): AskQueries;
   listCategories(familyId: string, opts: { includeHidden: boolean }): Promise<Category[]>;
   listAccounts(familyId: string, opts: { includeArchived: boolean }): Promise<Account[]>;
+  /** Accounts as E1 shows them: balance is null where `role` and `userId` may not see it (T-LED-08). */
+  listAccountsWithBalance(
+    familyId: string,
+    viewer: { userId: string; role: Role },
+    opts: { includeArchived: boolean },
+  ): Promise<AccountWithBalance[]>;
   getCategoriesByKeys(familyId: string, keys: readonly string[]): Promise<Category[]>;
   /** `max(updated_at)` over the family's transactions, or null when it has none. */
   getLastActivity(familyId: string): Promise<Date | null>;
@@ -157,6 +165,8 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       askQueries: (familyId, userId) => askQueries(deps, familyId, userId),
       listCategories: (familyId, opts) => listCategories(deps, familyId, opts),
       listAccounts: (familyId, opts) => listAccounts(deps, familyId, opts),
+      listAccountsWithBalance: (familyId, viewer, opts) =>
+        listAccountsWithBalance(deps, { familyId, userId: viewer.userId, role: viewer.role, ...opts }),
       getCategoriesByKeys: (familyId, keys) => getCategoriesByKeys(deps, familyId, keys),
       getLastActivity: (familyId) => getLastActivity(deps, familyId),
       countTransactions: (familyId) => countTransactions(deps, familyId),
