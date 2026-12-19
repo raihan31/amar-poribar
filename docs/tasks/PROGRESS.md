@@ -115,7 +115,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-13 | M3 | done | d3cebb6 | 2026-12-07 | 152 integrated MinIO, voice upload, and tenant isolation checks passed; migration integrated as 0030 |
 | T-COMM-14 | M3 | done | f531cb5 | 2026-12-07 | M3 signed playback scope; 156 integrated PostgreSQL and MinIO checks passed |
 | T-COMM-15 | M3 | done | d87bd39 | 2026-12-19 |  |
-| T-COMM-16 | M6 | todo |  |  |  |
+| T-COMM-16 | M6 | done | 1344a78 | 2026-12-19 | merged M6; verify --full ok |
 | T-COMM-17 | M6 | todo |  |  |  |
 | T-COMM-18 | M6 | todo |  |  |  |
 | T-COMM-19 | M6 | todo |  |  |  |
@@ -220,10 +220,10 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-64 | M5 | done | 15ad283 | 2026-12-19 | merged into m5; verify --full OK |
 | T-MOB-65 | M8 | todo |  |  |  |
 | T-MOB-66 | M8 | todo |  |  |  |
-| T-MOB-67 | M6 | todo |  |  |  |
+| T-MOB-67 | M6 | done | b27cb77 | 2026-12-19 | merged M6; verify --full ok |
 | T-MOB-68 | M6 | done | ae966b7 | 2026-12-05 | WebRtcCallEngine + loopback integration test need a device |
 | T-MOB-69 | M6 | done | 9261d9290 | 2026-12-19 | merged, verify --full ok |
-| T-MOB-70 | M6 | todo |  |  |  |
+| T-MOB-70 | M6 | done | b56d40d | 2026-12-19 | merged M6; verify --full ok |
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
 | T-MOB-72 | M3 | done | 8400010 | 2026-12-04 | Android build not verifiable locally (no SDK); CI |
 | T-MOB-73 | M4 | done | 08297a3 | 2026-12-19 | merged into m4; verify --full OK |
