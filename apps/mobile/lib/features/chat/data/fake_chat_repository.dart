@@ -267,6 +267,30 @@ class FakeChatRepository implements ChatRepository {
   }
 
   @override
+  Future<String> sendVideo(
+    String conversationId,
+    File file,
+    File thumb,
+    int durationMs,
+  ) async {
+    calls.add('sendVideo $conversationId');
+    final id = 'local-${++_seq}';
+    receive(
+      ChatMessage(
+        id: id,
+        conversationId: conversationId,
+        clientId: id,
+        senderId: myUserId,
+        kind: 'video',
+        durationMs: durationMs,
+        createdAt: _clock().toUtc().toIso8601String(),
+        receipt: ChatReceipt.sending,
+      ),
+    );
+    return id;
+  }
+
+  @override
   Future<void> markRead(String conversationId, String upToMessageId) async {
     calls.add('markRead $conversationId $upToMessageId');
     final i = _conversations.indexWhere((c) => c.id == conversationId);

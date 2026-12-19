@@ -10,6 +10,7 @@ import '../features/buzz/ui/incoming_buzz_screen.dart';
 import '../features/call/ui/call_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_list_screen.dart';
+import '../features/chat/ui/video_message_screen.dart';
 import '../features/chat/ui/voice_note_screen.dart';
 import '../features/entry/ui/category_picker_screen.dart';
 import '../features/entry/ui/sms_paste_screen.dart';
@@ -145,6 +146,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(
         Routes.voiceNote,
         (s) => VoiceNoteScreen(
+          conversationId: s.pathParameters['conversationId']!,
+        ),
+      ),
+      simple(
+        Routes.videoMessage,
+        (s) => VideoMessageScreen(
           conversationId: s.pathParameters['conversationId']!,
         ),
       ),

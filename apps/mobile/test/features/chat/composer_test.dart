@@ -55,6 +55,11 @@ Future<_Harness> _pump(
             Text('voice note ${s.pathParameters['conversationId']}'),
       ),
       GoRoute(
+        path: '/talk/:conversationId/video',
+        builder: (_, s) =>
+            Text('video message ${s.pathParameters['conversationId']}'),
+      ),
+      GoRoute(
         path: '/buzz',
         builder: (_, s) => Text(
           'buzz ${(s.extra as BuzzArgs?)?.recipientIds?.join(',') ?? 'all'}',
@@ -107,6 +112,17 @@ void main() {
     await t.tap(_mic);
     await t.pumpAndSettle();
     expect(find.text('voice note $_group'), findsOneWidget);
+  });
+
+  testWidgets('long-press on the mic offers "ভিডিও পাঠান" (T-MOB-67)',
+      (t) async {
+    await _pump(t);
+    await t.longPress(_mic);
+    await t.pumpAndSettle();
+    expect(find.text('ভিডিও পাঠান'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('composer-menu-video')));
+    await t.pumpAndSettle();
+    expect(find.text('video message $_group'), findsOneWidget);
   });
 
   testWidgets('buzz opens /buzz, with the other person in a direct chat',

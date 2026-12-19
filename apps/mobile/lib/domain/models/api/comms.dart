@@ -156,6 +156,46 @@ class VoiceNoteUpload {
   }
 }
 
+/// A presigned `PUT` target: `{url, method, headers, expiresAt}`.
+class PresignedPut {
+  const PresignedPut({required this.url, this.headers = const {}});
+
+  final Uri url;
+  final Map<String, String> headers;
+
+  factory PresignedPut.fromJson(Map<String, dynamic> json) => PresignedPut(
+        url: Uri.parse(json['url'] as String),
+        headers: {
+          for (final e in (json['headers'] as Map? ?? const {}).entries)
+            e.key as String: e.value as String,
+        },
+      );
+}
+
+/// Presigned upload of a video message (T-MOB-67):
+/// `{mediaId, uploads: {video: {...}, video_thumb: {...}}}`.
+class VideoMessageUpload {
+  const VideoMessageUpload({
+    required this.mediaId,
+    required this.video,
+    required this.thumb,
+  });
+
+  final String mediaId;
+  final PresignedPut video;
+  final PresignedPut thumb;
+
+  factory VideoMessageUpload.fromJson(Map<String, dynamic> json) {
+    final uploads = json['uploads'] as Map<String, dynamic>;
+    return VideoMessageUpload(
+      mediaId: json['mediaId'] as String,
+      video: PresignedPut.fromJson(uploads['video'] as Map<String, dynamic>),
+      thumb:
+          PresignedPut.fromJson(uploads['video_thumb'] as Map<String, dynamic>),
+    );
+  }
+}
+
 @JsonSerializable(explicitToJson: true)
 class Nudge {
   final String id;

@@ -105,6 +105,30 @@ class CommsApi {
         ) as Map<String, dynamic>,
       );
 
+  /// `POST /v1/conversations/:id/video-messages {clientId, durationMs, bytes, mime, thumbBytes}`
+  /// (T-COMM-14): two presigned `PUT`s, the clip and its poster.
+  Future<VideoMessageUpload> presignVideoMessage(
+    String conversationId,
+    Map<String, dynamic> body,
+  ) async =>
+      VideoMessageUpload.fromJson(
+        await _t.send(
+          'POST',
+          '/v1/conversations/${Uri.encodeComponent(conversationId)}/video-messages',
+          body: body,
+        ) as Map<String, dynamic>,
+      );
+
+  /// `POST /v1/video-messages/:id/confirm {clientId}`: the message appears now.
+  Future<Message> confirmVideoMessage(String mediaId, String clientId) async =>
+      Message.fromJson(
+        await _t.send(
+          'POST',
+          '/v1/video-messages/${Uri.encodeComponent(mediaId)}/confirm',
+          body: {'clientId': clientId},
+        ) as Map<String, dynamic>,
+      );
+
   Future<MediaDownload> mediaDownload(String mediaId) async =>
       MediaDownload.fromJson(
         await _t.send('GET', '/v1/media/${Uri.encodeComponent(mediaId)}')

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/video/video_compressor.dart' show videoThumbPath;
 import '../../../data/api/api_exception.dart';
 import '../../../data/api/comms_api.dart';
 import '../../../data/database/database.dart';
@@ -563,11 +564,11 @@ class LocalChatRepository implements ChatRepository {
     return clientId;
   }
 
-  /// Text goes straight to `POST …/messages`; a voice note is uploaded first (presign, `PUT`,
+  /// Text goes straight to `POST …/messages`; a voice note or video is uploaded first (presign, `PUT`,
   /// confirm: the confirm call creates the message). A recording that is gone (the system
   /// cleared its cache) is refused for good.
   Future<Message> _sendRow(OutboxMessageRow r) async {
-    if (r.kind != 'voice') {
+    if (r.kind != 'voice' && r.kind != 'video') {
       return _api.sendMessage(
         r.conversationId,
         {'id': r.clientId, 'body': r.body},
@@ -578,12 +579,14 @@ class LocalChatRepository implements ChatRepository {
     if (path == null || !File(path).existsSync() || uploader == null) {
       throw ApiException(400, 'recording missing', code: 'media_missing');
     }
+    final video = r.kind == 'video';
     final ref = await uploader.upload(
-      MediaKind.voice,
+      video ? MediaKind.video : MediaKind.voice,
       File(path),
       r.durationMs ?? 0,
       conversationId: r.conversationId,
       clientId: r.clientId,
+      thumb: video ? File(videoThumbPath(path)) : null,
     );
     return ref.message;
   }
@@ -636,15 +639,65 @@ class LocalChatRepository implements ChatRepository {
   }
 
   @override
+  Future<String> sendVideo(
+    String conversationId,
+    File file,
+    File thumb,
+    int durationMs,
+  ) async {
+    final me = await _meId() ?? '';
+    final clientId = _newId();
+    final now = _iso(_clock());
+    await _db.transaction(() async {
+      await _db.into(_db.outboxMessages).insert(
+            OutboxMessagesCompanion.insert(
+              clientId: clientId,
+              conversationId: conversationId,
+              kind: 'video',
+              localMediaPath: Value(file.path),
+              durationMs: Value(durationMs),
+              createdAt: now,
+            ),
+          );
+      await _db.into(_db.messages).insert(
+            MessagesCompanion.insert(
+              id: clientId,
+              conversationId: conversationId,
+              clientId: Value(clientId),
+              senderId: me,
+              kind: 'video',
+              durationMs: Value(durationMs),
+              createdAt: now,
+              receipt: Value(ChatReceipt.sending.name),
+            ),
+          );
+      await (_db.update(_db.conversations)
+            ..where((t) => t.id.equals(conversationId)))
+          .write(
+        ConversationsCompanion(
+          lastMessageId: Value(clientId),
+          lastPreview: const Value(''),
+          lastKind: const Value('video'),
+          lastAt: Value(now),
+        ),
+      );
+    });
+    unawaited(flushOutbox());
+    return clientId;
+  }
+
+  @override
   Future<void> flushOutbox() => _worker.wake();
 
   void _deleteRecording(OutboxMessageRow r) {
     final path = r.localMediaPath;
     if (path == null) return;
-    try {
-      final f = File(path);
-      if (f.existsSync()) f.deleteSync();
-    } catch (_) {}
+    for (final p in [path, if (r.kind == 'video') videoThumbPath(path)]) {
+      try {
+        final f = File(p);
+        if (f.existsSync()) f.deleteSync();
+      } catch (_) {}
+    }
   }
 
   /// The server took [r] ([server] is its copy; null after a `409`, when it already had the
