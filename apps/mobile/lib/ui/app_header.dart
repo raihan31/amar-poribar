@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../core/theme/tokens.dart';
+import '../core/theme/ui_scale.dart';
 
 /// Screen header with a back button and title. Board: every inner screen.
-class AppHeader extends StatelessWidget {
+class AppHeader extends ConsumerWidget {
   const AppHeader({
     super.key,
     required this.title,
@@ -12,6 +15,7 @@ class AppHeader extends StatelessWidget {
   });
 
   static const double backSize = 56;
+  static const double simpleBackSize = 72;
   static const double titleSize = 26;
   static const String backLabel = 'পেছনে';
 
@@ -20,7 +24,10 @@ class AppHeader extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final size = ref.watch(uiScaleProvider) == UiScale.simple
+        ? simpleBackSize
+        : backSize;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
@@ -33,11 +40,15 @@ class AppHeader extends StatelessWidget {
               onTap: () => Navigator.maybePop(context),
               child: InkResponse(
                 onTap: () => Navigator.maybePop(context),
-                radius: backSize / 2,
-                child: const SizedBox(
-                  width: backSize,
-                  height: backSize,
-                  child: Icon(Icons.arrow_back, size: 30, color: AppTokens.ink),
+                radius: size / 2,
+                child: SizedBox(
+                  width: size,
+                  height: size,
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 30,
+                    color: AppTokens.ink,
+                  ),
                 ),
               ),
             )

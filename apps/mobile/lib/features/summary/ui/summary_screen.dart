@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_x.dart';
 import '../../../core/money/money_format.dart';
+import '../../../core/speech/auto_speak.dart';
 import '../../../core/speech/bangla_words.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../presentation/providers/auth_provider.dart';
@@ -85,6 +86,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (summary != null) AutoSpeak(text: summary.speechText),
               AppHeader(title: monthLabel),
               Text(
                 l10n.summary_title,

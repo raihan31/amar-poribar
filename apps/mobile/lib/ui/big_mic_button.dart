@@ -9,13 +9,15 @@ class BigMicButton extends StatelessWidget {
     required this.onPressed,
     this.listening = false,
     this.label = 'বলুন',
-  }) : huge = false;
+  })  : huge = false,
+        size = hugeSize;
 
   const BigMicButton.huge({
     super.key,
     required this.onPressed,
     this.listening = false,
     this.label = 'বলুন',
+    this.size = hugeSize,
   }) : huge = true;
 
   static const double height = 84;
@@ -28,11 +30,14 @@ class BigMicButton extends StatelessWidget {
   final String label;
   final bool huge;
 
+  /// Circle diameter of the huge variant (Simple mode home uses 160).
+  final double size;
+
   @override
   Widget build(BuildContext context) {
     final icon = Icon(
       listening ? Icons.stop_rounded : Icons.mic,
-      size: huge ? hugeIconSize : iconSize,
+      size: huge ? (size > hugeSize ? 64.0 : hugeIconSize) : iconSize,
       color: AppTokens.ink,
     );
     final text = listening ? 'শুনছি…' : label;
@@ -50,9 +55,26 @@ class BigMicButton extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 onTap: onPressed,
                 child: SizedBox(
-                  width: hugeSize,
-                  height: hugeSize,
-                  child: Center(child: icon),
+                  width: size,
+                  height: size,
+                  child: Center(
+                    child: size > hugeSize
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              icon,
+                              Text(
+                                text,
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTokens.ink,
+                                ),
+                              ),
+                            ],
+                          )
+                        : icon,
+                  ),
                 ),
               ),
             )

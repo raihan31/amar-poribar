@@ -8,6 +8,7 @@ import '../data/realtime/realtime_providers.dart';
 import '../features/budgets/state/budget_providers.dart';
 import '../features/presence/state/presence_provider.dart';
 import '../features/settings/state/preferences_controller.dart';
+import '../features/settings/state/ui_mode.dart';
 import '../features/voice/state/voice_capability_provider.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'buzz_wiring.dart';
@@ -39,6 +40,8 @@ class AmarPoribarApp extends ConsumerWidget {
       theme: lightTheme(scale),
       darkTheme: darkTheme(scale),
       themeMode: ThemeMode.system,
+      builder: (context, child) =>
+          UiModeScope(child: child ?? const SizedBox.shrink()),
       routerConfig: ref.watch(routerProvider),
       debugShowCheckedModeBanner: false,
     );
