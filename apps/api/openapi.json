@@ -193,6 +193,334 @@
         ]
       }
     },
+    "/admin/v1/health": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "24h",
+                "7d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ai": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "costPerActiveFamilyPaisa": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "errorRatePct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "templateFallbackRatePct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "errorRatePct",
+                        "templateFallbackRatePct",
+                        "costPerActiveFamilyPaisa"
+                      ],
+                      "type": "object"
+                    },
+                    "api": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "availabilityPct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "errorRatePct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "p95LatencyMs": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "targetPct": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "availabilityPct",
+                        "targetPct",
+                        "p95LatencyMs",
+                        "errorRatePct"
+                      ],
+                      "type": "object"
+                    },
+                    "asOf": {
+                      "type": "string"
+                    },
+                    "audit": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "lastVerifyAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastVerifyOk": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "lastVerifyOk",
+                        "lastVerifyAt"
+                      ],
+                      "type": "object"
+                    },
+                    "backups": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "lastBackupAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastRestoreTestAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastRestoreTestOk": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "lastBackupAt",
+                        "lastRestoreTestAt",
+                        "lastRestoreTestOk"
+                      ],
+                      "type": "object"
+                    },
+                    "incidents": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "at": {
+                            "type": "string"
+                          },
+                          "severity": {
+                            "enum": [
+                              "info",
+                              "warning",
+                              "critical"
+                            ],
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "open",
+                              "resolved"
+                            ],
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "severity",
+                          "title",
+                          "status"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "jobs": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deadLetters": {
+                          "type": "number"
+                        },
+                        "failedLast24h": {
+                          "type": "number"
+                        },
+                        "queueDepth": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "queueDepth",
+                        "failedLast24h",
+                        "deadLetters"
+                      ],
+                      "type": "object"
+                    },
+                    "media": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "familiesOverStorageAlarm": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "familiesOverStorageAlarm"
+                      ],
+                      "type": "object"
+                    },
+                    "otp": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deliveryRatePct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "normalMinPct": {
+                          "type": "number"
+                        },
+                        "provider": {
+                          "type": "string"
+                        },
+                        "providerStatus": {
+                          "enum": [
+                            "ok",
+                            "degraded",
+                            "unknown"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "deliveryRatePct",
+                        "normalMinPct",
+                        "provider",
+                        "providerStatus"
+                      ],
+                      "type": "object"
+                    },
+                    "push": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deliveryRatePct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "unregisteredTokensRemoved": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "deliveryRatePct",
+                        "unregisteredTokensRemoved"
+                      ],
+                      "type": "object"
+                    },
+                    "retention": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "failures": {
+                          "type": "number"
+                        },
+                        "lastRunAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "lastRunAt",
+                        "failures"
+                      ],
+                      "type": "object"
+                    },
+                    "sms": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "ok",
+                            "degraded",
+                            "unknown"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "asOf",
+                    "api",
+                    "otp",
+                    "push",
+                    "sms",
+                    "ai",
+                    "jobs",
+                    "backups",
+                    "audit",
+                    "retention",
+                    "media",
+                    "incidents"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "System health (FR-ADM-10)",
+        "tags": [
+          "admin-health"
+        ]
+      }
+    },
     "/admin/v1/me": {
       "get": {
         "responses": {

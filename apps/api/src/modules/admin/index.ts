@@ -1,5 +1,8 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
+import { z } from "zod";
+import { defineJob } from "../../platform/jobs/define.js";
+import { createHealth } from "./app/health.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -47,7 +50,28 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     "shopping",
   ],
   register(app, ctx) {
-    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }));
+    const { ai, notifications } = ctx.facades;
+    if (!ai || !notifications) throw new Error("admin: ai and notifications facades are required");
+    const health = createHealth({
+      db: ctx.db,
+      clock: ctx.clock,
+      smsProvider: (ctx.config as { smsGateway?: string }).smsGateway ?? "fake",
+      notifications,
+      ai,
+      jobs: ctx.jobs,
+    });
+    ctx.jobs.register(
+      defineJob({
+        name: "admin.health-evaluate",
+        schema: z.object({}).passthrough(),
+        cron: "*/5 * * * *",
+        retryLimit: 0,
+        handler: async () => {
+          await health.evaluate();
+        },
+      }),
+    );
+    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }), health);
     return { name: "admin" };
   },
 };
