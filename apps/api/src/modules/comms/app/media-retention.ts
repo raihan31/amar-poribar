@@ -65,3 +65,17 @@ export async function listMediaAlarms(db: Db, thresholdBytes: number): Promise<F
   );
   return rows.map((r) => ({ familyId: r.family_id, bytes: Number(r.bytes), thresholdBytes }));
 }
+
+/** Deletes call records (and participants) that started before `before` (FR-VIDEO-07, FR-PRIV-06). Returns calls removed. */
+export async function purgeCallLog(db: Db, beforeDate: Date): Promise<number> {
+  const before = beforeDate.toISOString();
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`delete from comms.call_participants where call_id in (select id from comms.call_sessions where started_at < ${before}::timestamptz)`,
+    );
+    const rows = await tx.execute(
+      sql`delete from comms.call_sessions where started_at < ${before}::timestamptz returning id`,
+    );
+    return rows.length;
+  });
+}

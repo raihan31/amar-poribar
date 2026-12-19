@@ -4,7 +4,9 @@ import { registerPrivacyHooks } from "./app/privacy-hooks.js";
 import { POLICY_VERSION } from "./domain/policy.js";
 import { exportRoutes } from "./http/export-routes.js";
 import { policyRoutes } from "./http/policy-routes.js";
-import { exportCleanupJob, exportJob } from "./jobs.js";
+import { getRetentionStatus, type RetentionPorts, type RetentionStatus } from "./app/retention-jobs.js";
+import { exportCleanupJob, exportJob, retentionJob } from "./jobs.js";
+import { cleanupExpiredExports } from "./app/export-job.js";
 export * from "./events.js";
 /**
  * Hook registry types (FR-PRIV-03/04). Modules register through `ctx.privacyHooks.registerExportHook(name, fn)`
@@ -30,6 +32,10 @@ export function getCurrentPolicyVersion(): string {
 export interface PrivacyFacade {
   readonly name: "privacy";
   getCurrentPolicyVersion(): string;
+  /** @staff-safe Last retention run: counts and timestamps only (FR-PRIV-06). */
+  getRetentionStatus(): Promise<RetentionStatus>;
+  /** Supplies `notifications.purgeInbox` (bound by the composition layer: privacy does not depend on notifications). */
+  bindInboxPurge(fn: (before: Date) => Promise<number>): void;
 }
 
 declare module "../../platform/module.js" {
@@ -38,10 +44,13 @@ declare module "../../platform/module.js" {
   }
 }
 
+const unboundInbox = () => Promise.reject(new Error("privacy: inbox purge port not bound"));
+
 export const privacyModule: ModuleDefinition<PrivacyFacade> = {
   name: "privacy",
   dependsOn: ["identity", "families", "ledger", "comms"],
   register(app, ctx) {
+    let inboxPurge: (before: Date) => Promise<number> = unboundInbox;
     policyRoutes(app);
     // The policy endpoint is public and needs no services (unit tests register the module with an empty ctx).
     if (ctx.privacyHooks) {
@@ -59,7 +68,28 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
       exportRoutes(app, deps);
       ctx.jobs.register(exportJob(deps));
       ctx.jobs.register(exportCleanupJob(deps));
+      const { identity, families, ledger, comms } = ctx.facades;
+      if (!identity || !families || !ledger || !comms) {
+        throw new Error("privacy: identity, families, ledger and comms must be registered first");
+      }
+      // privacy may not depend on notifications (SRS 3.3); the composition layer binds the inbox purge.
+      const ports: RetentionPorts = {
+        purgeDeletedTransactions: (before) => ledger.purgeDeletedTransactions(before),
+        purgeExpiredInvites: (before) => families.purgeExpiredInvites(before),
+        purgeOtpChallenges: (before) => identity.purgeOtpChallenges(before),
+        purgeInbox: (before) => inboxPurge(before),
+        purgeComms: (now, callLogBefore) => comms.purgeExpired(now, callLogBefore),
+        purgeExports: () => cleanupExpiredExports(deps),
+      };
+      ctx.jobs.register(retentionJob({ db: ctx.db, clock: ctx.clock, ports, logger: ctx.logger }));
     }
-    return { name: "privacy", getCurrentPolicyVersion };
+    return {
+      name: "privacy",
+      getCurrentPolicyVersion,
+      getRetentionStatus: () => getRetentionStatus(ctx.db),
+      bindInboxPurge(fn) {
+        inboxPurge = fn;
+      },
+    };
   },
 };

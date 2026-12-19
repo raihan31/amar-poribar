@@ -14,7 +14,13 @@ import type { MessageDeps } from "./app/messages.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindReceiptFrames, recordMessageDelivery, type ReceiptDeps } from "./app/receipts.js";
-import { DEFAULT_MEDIA_FAMILY_BYTES_ALARM, listMediaAlarms, type FamilyMediaAlarm } from "./app/media-retention.js";
+import {
+  DEFAULT_MEDIA_FAMILY_BYTES_ALARM,
+  listMediaAlarms,
+  purgeCallLog,
+  runMediaRetention,
+  type FamilyMediaAlarm,
+} from "./app/media-retention.js";
 import { getCommsCounts, type CommsCounts } from "./app/staff-counts.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { eraseUser, exportUserData, registerCommsPrivacyHooks } from "./app/privacy-hooks.js";
@@ -38,6 +44,8 @@ export type { CommsCounts, FamilyMediaAlarm };
 /** Public surface of the comms module. Other modules may import only this file (SRS R1). */
 export interface CommsFacade {
   readonly name: "comms";
+  /** Retention sweep (FR-PRIV-06): expired media, and call records ended before `callLogBefore`. Returns counts. */
+  purgeExpired(now: Date, callLogBefore: Date): Promise<{ media: number; calls: number }>;
   /** A buzz phrase by id (active or not), null when unknown (FR-NUDGE-01). */
   getPhrase(id: string): Promise<Phrase | null>;
   /** Posts a system card into the family group, or an explicitly supplied direct conversation. */
@@ -240,6 +248,10 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
         await eraseUser(ctx, userId);
       },
       getCommsCounts: (familyId) => getCommsCounts(ctx.db, familyId, ctx.clock()),
+      purgeExpired: async (now, callLogBefore) => ({
+        media: await runMediaRetention({ ...retention, clock: () => now }),
+        calls: await purgeCallLog(ctx.db, callLogBefore),
+      }),
       getMediaAlarms: () => listMediaAlarms(ctx.db, config?.mediaFamilyBytesAlarm ?? DEFAULT_MEDIA_FAMILY_BYTES_ALARM),
     };
   },

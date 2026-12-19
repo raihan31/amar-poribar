@@ -43,3 +43,10 @@ export const exportFiles = privacySchema.table("export_files", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One row per daily retention run; `results` holds counts and errors per purge, never content (T-PRIV-05). */
+export const retentionRuns = privacySchema.table("retention_runs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ranAt: timestamp("ran_at", { withTimezone: true }).notNull(),
+  results: jsonb("results").notNull(),
+});

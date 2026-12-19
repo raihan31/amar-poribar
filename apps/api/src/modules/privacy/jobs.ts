@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineJob } from "../../platform/jobs/define.js";
+import { RETENTION_CRON_DHAKA, RETENTION_JOB, runRetention, type RetentionDeps } from "./app/retention-jobs.js";
 import { cleanupExpiredExports, EXPORT_JOB, runExport, type ExportDeps } from "./app/export-job.js";
 
 export const jobs: readonly never[] = [];
@@ -23,6 +24,20 @@ export function exportCleanupJob(deps: ExportDeps) {
     handler: async () => {
       const removed = await cleanupExpiredExports(deps);
       deps.logger?.info({ removed }, "privacy.export-cleanup");
+    },
+  });
+}
+
+/** `privacy.retention-daily`, 03:00 Asia/Dhaka (21:00 UTC): runs every retention purge and records the run. */
+export function retentionJob(deps: RetentionDeps) {
+  return defineJob({
+    name: RETENTION_JOB,
+    schema: z.object({}).passthrough(),
+    cron: RETENTION_CRON_DHAKA,
+    cronData: {},
+    handler: async () => {
+      const results = await runRetention(deps);
+      deps.logger?.info({ results }, RETENTION_JOB);
     },
   });
 }
