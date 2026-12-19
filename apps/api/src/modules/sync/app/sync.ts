@@ -16,6 +16,8 @@ export interface SyncDeps {
 export interface SyncResponse {
   cursor: string;
   more: boolean;
+  /** True for a request with `cursor = null` (a full download). See the OpenAPI description. */
+  snapshot: boolean;
   applied: number;
   rejected: { id: string | null; reason: string }[];
   changes: { transactions: SyncTransaction[] };
@@ -52,6 +54,14 @@ export async function syncRequest(
     write: body.changes.transactions.length > 0,
   });
   const cursor = parseCursor(body.cursor);
+  const fromStart = body.cursor === null || body.cursor === undefined || body.cursor === "";
+  // Tombstones older than the cursor may be purged: the device cannot tell what was deleted. Apply nothing.
+  const purgedThrough = await deps.ledger.purgedThroughSeq(familyId);
+  if (!fromStart && cursor < purgedThrough) {
+    throw new HttpError(409, "cursor_too_old", "This device has been offline too long; download everything again", {
+      action: "full_resync",
+    });
+  }
 
   // Validate each pushed row on its own so one bad row doesn't discard the batch.
   const rejected: SyncResponse["rejected"] = [];
@@ -79,9 +89,13 @@ export async function syncRequest(
   }
 
   const page = await deps.ledger.listChangesSince(familyId, userId, cursor, PAGE);
+  // Once everything is delivered, nothing at or below the purge mark remains, so the cursor may skip past it.
+  // Without this a snapshot would hand back a cursor that the very next request rejects as too old.
+  const nextSeq = page.more ? page.lastSeq : Math.max(page.lastSeq, purgedThrough);
   return {
-    cursor: formatCursor(page.lastSeq),
+    cursor: formatCursor(nextSeq),
     more: page.more,
+    snapshot: fromStart,
     applied,
     rejected,
     changes: { transactions: page.rows },

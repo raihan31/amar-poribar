@@ -98,3 +98,13 @@ export const transactions = ledgerSchema.table(
 
 /** Use in every UPDATE of `transactions` so sync clients see the change. */
 export const bumpSyncSeq = sql`nextval('ledger.txn_sync_seq')`;
+
+/**
+ * Per family, the highest `sync_seq` the purge job has hard-deleted (T-SYNC-03). A device whose sync cursor is
+ * below it may hold rows whose tombstones are gone, so it must do a full resync.
+ */
+export const purgeMarks = ledgerSchema.table("purge_marks", {
+  familyId: uuid("family_id").primaryKey(),
+  purgedThroughSeq: bigint("purged_through_seq", { mode: "number" }).notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+});

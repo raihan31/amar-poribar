@@ -32,6 +32,7 @@
       "response": {
         "cursor": "1",
         "more": false,
+        "snapshot": true,
         "applied": 1,
         "rejected": [],
         "changes": {
@@ -69,6 +70,7 @@
       "response": {
         "cursor": "0",
         "more": false,
+        "snapshot": true,
         "applied": 0,
         "rejected": [],
         "changes": {
@@ -89,6 +91,7 @@
       "response": {
         "cursor": "2",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [],
         "changes": {
@@ -143,6 +146,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 1,
         "rejected": [],
         "changes": {
@@ -197,6 +201,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [],
         "changes": {
@@ -234,6 +239,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [
           {
@@ -276,6 +282,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [
           {
@@ -318,6 +325,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [
           {
@@ -360,6 +368,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [
           {
@@ -402,6 +411,7 @@
       "response": {
         "cursor": "3",
         "more": false,
+        "snapshot": false,
         "applied": 0,
         "rejected": [
           {
