@@ -15,12 +15,8 @@ import {
   listCategories,
   listVisibleTransactions,
 } from "./app/queries.js";
-<<<<<<< HEAD
 import { getLedgerCounts, type LedgerCounts } from "./infra/staff-counts.js";
-||||||| cc76253
-=======
 import { registerLedgerEraseHook } from "./app/privacy-hooks.js";
->>>>>>> 7ef95f9
 import { onFamilyDeleted } from "./app/on-family-deleted.js";
 import type { Viewer } from "./domain/viewer.js";
 import type { VisibleFilter } from "./infra/query-repo.js";
