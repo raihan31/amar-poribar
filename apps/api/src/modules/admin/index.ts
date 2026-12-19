@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
 /** Public surface of the admin module. Other modules may import only this file (SRS R1). */
@@ -15,7 +16,8 @@ declare module "../../platform/module.js" {
 export const adminModule: ModuleDefinition<AdminFacade> = {
   name: "admin",
   dependsOn: ["families", "billing", "privacy"],
-  register() {
+  register(app) {
+    adminRoutes(app);
     return { name: "admin" };
   },
 };
