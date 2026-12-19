@@ -18,13 +18,13 @@ export type ApplyResult =
  * Each row has its own transaction: a duplicate TrxID rejects that row only. Events are published after the
  * merge, inside the same transaction.
  */
-export async function applyChange(
+export async function applyRemoteChange(
   deps: LedgerDeps,
   familyId: string,
-  userId: string,
-  role: Role,
+  actor: { userId: string; role: Role },
   r: SyncTransaction,
 ): Promise<ApplyResult> {
+  const { userId, role } = actor;
   // References must belong to this family (tenant isolation, NFR-06).
   if (
     (r.categoryId && !(await catalogRepo.categoryExists(deps.db, familyId, r.categoryId))) ||

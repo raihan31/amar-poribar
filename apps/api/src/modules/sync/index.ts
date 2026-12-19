@@ -1,5 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
-import { syncRoutes } from "./http/sync.routes.js";
+import { syncRoutes } from "./http/sync-route.js";
 export * from "./events.js";
 
 /** Public surface of the sync module. Other modules may import only this file (SRS R1). */
