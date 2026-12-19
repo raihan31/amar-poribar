@@ -21,6 +21,10 @@ export async function purgeDeleted(deps: { db: Db; storage: ObjectStorage }, now
     if (batch.length === 0) break;
     // Objects go first: a crash leaves rows to retry, never orphaned objects.
     for (const r of batch) await deps.storage.delete(storageKeys.receipt(r.familyId, r.id));
+    // Record the mark before deleting: a crash then leaves a mark with rows to retry, never a gap without a mark.
+    const maxSeq = new Map<string, number>();
+    for (const r of batch) maxSeq.set(r.familyId, Math.max(maxSeq.get(r.familyId) ?? 0, r.syncSeq));
+    for (const [familyId, seq] of maxSeq) await transactionsRepo.markPurged(deps.db, familyId, seq, now);
     await transactionsRepo.purgeTombstones(
       deps.db,
       batch.map((r) => r.id),

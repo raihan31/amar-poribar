@@ -116,6 +116,8 @@ export const BudgetListResponseSchema = z.strictObject({
 export const SyncResponseSchema = z.strictObject({
   cursor: z.string().regex(/^\d{1,18}$/),
   more: z.boolean(),
+  /** True when the request had `cursor = null` (full download). */
+  snapshot: z.boolean(),
   applied: z.number().int().min(0),
   rejected: z.array(z.strictObject({ id: z.string().nullable(), reason: z.string() })),
   changes: z.strictObject({ transactions: z.array(SyncTransactionSchema) }),

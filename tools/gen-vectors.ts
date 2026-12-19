@@ -210,6 +210,7 @@ const BODIES: Record<VectorName, unknown> = {
   "sync-response": {
     cursor: "2",
     more: false,
+    snapshot: true,
     applied: 1,
     rejected: [{ id: TXN2, reason: "duplicate_trx_id" }],
     changes: {

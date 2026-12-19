@@ -108,6 +108,8 @@ export interface LedgerFacade {
   /** Remittance received vs. spending for each month from `from` to `to` (YYYY-MM, inclusive). */
   remittanceByMonth(familyId: string, userId: string, from: string, to: string): Promise<RemittanceByMonth>;
   /** Sync download: tombstones included, other members' private rows excluded; `lastSeq` is the next cursor. */
+  /** Highest `sync_seq` the purge job removed for the family; 0 when nothing was ever purged (T-SYNC-03). */
+  purgedThroughSeq(familyId: string): Promise<number>;
   listChangesSince(familyId: string, viewerUserId: string, cursorSeq: number, limit?: number): Promise<ChangesPage>;
   /** Merge one device row (greater HLC wins). Publishes the matching ledger event only when `applied`. */
   applyRemoteChange(
@@ -191,6 +193,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       assertRefs: (familyId, refs) => assertRefs(ctx.db, familyId, refs),
       listForExport: (familyId, userId, range) => totalsRepo.exportRows(ctx.db, familyId, { userId }, range),
       remittanceByMonth: (familyId, userId, from, to) => remittanceByMonth(deps, familyId, userId, from, to),
+      purgedThroughSeq: (familyId) => transactionsRepo.purgedThroughSeq(ctx.db, familyId),
       listChangesSince: (familyId, viewerUserId, cursorSeq, limit) =>
         listChangesSince(deps, familyId, viewerUserId, cursorSeq, limit),
       applyRemoteChange: (familyId, actor, change) => applyRemoteChange(deps, familyId, actor, change),

@@ -1,6 +1,6 @@
-import { and, asc, eq, gt, inArray, isNotNull, lt } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import type { PgInsertValue, PgUpdateSetSource } from "drizzle-orm/pg-core";
-import { transactions } from "../schema.js";
+import { purgeMarks, transactions } from "../schema.js";
 import type { Executor } from "./catalog.repo.js";
 import { stampChange } from "./stamp-change.js";
 import { notPrivateToOthers, visibleTo } from "../infra/visibility.js";
@@ -71,9 +71,13 @@ export const transactionsRepo = {
   },
 
   /** Tombstones deleted before `cutoff` (purge job). */
-  async staleTombstones(x: Executor, cutoff: Date, limit: number): Promise<{ id: string; familyId: string }[]> {
+  async staleTombstones(
+    x: Executor,
+    cutoff: Date,
+    limit: number,
+  ): Promise<{ id: string; familyId: string; syncSeq: number }[]> {
     return x
-      .select({ id: transactions.id, familyId: transactions.familyId })
+      .select({ id: transactions.id, familyId: transactions.familyId, syncSeq: transactions.syncSeq })
       .from(transactions)
       .where(and(isNotNull(transactions.deletedAt), lt(transactions.deletedAt, cutoff)))
       .limit(limit);
@@ -84,5 +88,24 @@ export const transactionsRepo = {
     await x
       .delete(transactions)
       .where(and(inArray(transactions.id, ids), isNotNull(transactions.deletedAt), lt(transactions.deletedAt, cutoff)));
+  },
+
+  /** Raises the family's purge mark to at least `seq` (never lowers it). */
+  async markPurged(x: Executor, familyId: string, seq: number, at: Date): Promise<void> {
+    await x
+      .insert(purgeMarks)
+      .values({ familyId, purgedThroughSeq: seq, at })
+      .onConflictDoUpdate({
+        target: purgeMarks.familyId,
+        set: { purgedThroughSeq: sql`greatest(${purgeMarks.purgedThroughSeq}, excluded.purged_through_seq)`, at },
+      });
+  },
+
+  async purgedThroughSeq(x: Executor, familyId: string): Promise<number> {
+    const [row] = await x
+      .select({ seq: purgeMarks.purgedThroughSeq })
+      .from(purgeMarks)
+      .where(eq(purgeMarks.familyId, familyId));
+    return row?.seq ?? 0;
   },
 };
