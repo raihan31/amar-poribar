@@ -114,7 +114,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-12 | M3 | done | c0257e1 | 2026-12-06 | Presence, privacy and typing tests passed; migration regenerated in edb2396 |
 | T-COMM-13 | M3 | done | d3cebb6 | 2026-12-07 | 152 integrated MinIO, voice upload, and tenant isolation checks passed; migration integrated as 0030 |
 | T-COMM-14 | M3 | done | f531cb5 | 2026-12-07 | M3 signed playback scope; 156 integrated PostgreSQL and MinIO checks passed |
-| T-COMM-15 | M3 | doing |  | 2026-12-19 | merged into m3; verify --full failed on pre-existing api route-write-flag/lint, db tests, repo-wide format (worktrees) |
+| T-COMM-15 | M3 | done | d87bd39 | 2026-12-19 |  |
 | T-COMM-16 | M6 | todo |  |  |  |
 | T-COMM-17 | M6 | todo |  |  |  |
 | T-COMM-18 | M6 | todo |  |  |  |
@@ -196,9 +196,9 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-40 | M3 | done | a6dc22e | 2026-12-06 | 116 chat, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-41 | M3 | done | 44c729c | 2026-12-05 | schema v8 |
 | T-MOB-42 | M3 | done | 0279b6e | 2026-12-07 | Android emulator run 47715422539 passed both buzz scenarios; integrated Flutter suite 837 passed, one skipped |
-| T-MOB-43 | M3 | doing |  | 2026-12-19 | merged into m3; verify --full failed on pre-existing api route-write-flag/lint, db tests, repo-wide format (worktrees) |
+| T-MOB-43 | M3 | done | d87bd39 | 2026-12-19 |  |
 | T-MOB-44 | M3 | done | 079dc3e | 2026-12-05 | app.dart now watches realtimeLifecycleProvider |
-| T-MOB-45 | M3 | doing |  | 2026-12-19 | merged into m3; verify --full failed on pre-existing api route-write-flag/lint, db tests, repo-wide format (worktrees) |
+| T-MOB-45 | M3 | done | d87bd39 | 2026-12-19 |  |
 | T-MOB-46 | M3 | done | ca9ff71 | 2026-12-05 | 59 targeted tests; full Flutter 742 passed, 1 skipped; analyze clean |
 | T-MOB-47 | M3 | done | 4bc416f | 2026-12-06 | 66 targeted family, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-48 | M4 | todo |  |  |  |
@@ -265,7 +265,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-32 | M3 | done | 3c9568b | 2026-12-04 | nudge frame from accepts {id,name} |
 | T-WEB-33 | M3 | done | 6ac581f | 2026-12-05 | comms API via local types + mocks; separate IndexedDB outbox.messages |
 | T-WEB-34 | M3 | done | 1d4fac2 | 2026-12-05 | comms media API via mocks |
-| T-WEB-35 | M6 | doing |  | 2026-12-19 | merged into m3; verify --full failed on pre-existing api route-write-flag/lint, db tests, repo-wide format (worktrees) |
+| T-WEB-35 | M6 | done | d87bd39 | 2026-12-19 |  |
 | T-WEB-36 | M3 | done | 463c3dc | 2026-12-05 | FCM behind port; separate SW scope |
 | T-WEB-37 | M2 | done | 3ba8d81a9 | 2026-11-11 |  |
 | T-WEB-38 | M2 | done | 0a992654f | 2026-11-13 |  |
