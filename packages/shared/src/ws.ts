@@ -99,9 +99,11 @@ export const WsPresenceHideFrameSchema = frame("presence.hide", { hidden: z.bool
 export const CALL_FRAME_TYPES = [
   "call.invite",
   "call.accept",
+  "call.join",
   "call.reject",
   "call.cancel",
   "call.accepted",
+  "call.participant",
   "call.rejected",
   "call.offer",
   "call.answer",

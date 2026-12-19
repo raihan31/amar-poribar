@@ -6,17 +6,18 @@
 export const PARTICIPANT_STATES = ["invited", "ringing", "joined", "declined", "missed", "left"] as const;
 export type ParticipantState = (typeof PARTICIPANT_STATES)[number];
 
-export type ParticipantEvent = "ring" | "accept" | "reject" | "timeout" | "leave";
+export type ParticipantEvent = "ring" | "accept" | "reject" | "timeout" | "leave" | "join";
 
 export const CALL_OUTCOMES = ["completed", "missed", "declined", "busy", "failed", "cancelled"] as const;
 export type CallOutcome = (typeof CALL_OUTCOMES)[number];
 
 const TRANSITIONS: Record<ParticipantState, Partial<Record<ParticipantEvent, ParticipantState>>> = {
-  invited: { ring: "ringing", accept: "joined", reject: "declined", timeout: "missed" },
-  ringing: { accept: "joined", reject: "declined", timeout: "missed" },
+  invited: { ring: "ringing", accept: "joined", join: "joined", reject: "declined", timeout: "missed" },
+  ringing: { accept: "joined", join: "joined", reject: "declined", timeout: "missed" },
   joined: { leave: "left" },
   declined: {},
-  missed: {},
+  // A participant who missed the ring may still join while the session is unfinished (T-COMM-19).
+  missed: { join: "joined" },
   left: {},
 };
 
