@@ -13,6 +13,7 @@ import '../l10n/gen/app_localizations.dart';
 import 'buzz_wiring.dart';
 import 'push_wiring.dart';
 import 'router.dart';
+import 'sync_wiring.dart';
 
 class AmarPoribarApp extends ConsumerWidget {
   const AmarPoribarApp({super.key});
@@ -27,6 +28,8 @@ class AmarPoribarApp extends ConsumerWidget {
     ref.watch(spokenAlertWiringProvider); // spoken budget alerts (FR-BUD-02)
     // The realtime socket: open while signed in and in the foreground (T-MOB-36).
     ref.watch(realtimeLifecycleProvider);
+    // Background sync: start, resume, reconnect, after writes, every 15 min (T-MOB-48).
+    ref.watch(syncWiringProvider);
     // `presence.hide` when the preference changes (FR-PRES-02).
     ref.watch(presenceHideWiringProvider);
     // A buzz while the app is open vibrates and opens screen 6 (T-MOB-42).

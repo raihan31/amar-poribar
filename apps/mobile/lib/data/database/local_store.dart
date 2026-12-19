@@ -49,6 +49,9 @@ class LocalStore {
   final DateTime Function() _now;
   Hlc _clock;
 
+  /// Called after each local write is stamped (T-MOB-48: triggers the debounced background sync).
+  void Function()? onLocalWrite;
+
   LocalStore._(this.db, this.nodeId, this._clock, this._now);
 
   /// Opens the store. A device keeps the same node id and clock across restarts.
@@ -78,6 +81,7 @@ class LocalStore {
 
   Future<Hlc> _tick() async {
     _clock = _clock.send(_now());
+    onLocalWrite?.call();
     await db.into(db.meta).insertOnConflictUpdate(
           MetaCompanion.insert(key: _clockKey, value: _clock.toString()),
         );
