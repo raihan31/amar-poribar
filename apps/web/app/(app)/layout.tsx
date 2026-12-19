@@ -6,6 +6,7 @@ import { AT_COOKIE, RT_COOKIE } from "@/lib/auth/cookies";
 import { FamilyProvider } from "@/components/shell/FamilyProvider";
 import { TabBar } from "@/components/shell/TabBar";
 import { RealtimeProvider } from "@/lib/realtime/RealtimeProvider";
+import { IncomingCall } from "@/components/features/call/IncomingCall";
 import { IncomingBuzz } from "@/components/features/comms/IncomingBuzz";
 
 // Session guard for every signed-in screen; the middleware does the same for first loads.
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <TabBar />
         </div>
         <IncomingBuzz />
+        <IncomingCall />
       </RealtimeProvider>
     </FamilyProvider>
   );
