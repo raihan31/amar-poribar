@@ -232,6 +232,13 @@
       "when": 1797698197463,
       "tag": "0032_worried_harpoon",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797701857829,
+      "tag": "0033_opposite_captain_marvel",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, ne } from "drizzle-orm";
 import type { Role } from "@amar-poribar/shared";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
@@ -22,6 +22,32 @@ export interface MembershipSummary extends FamilySummary {
 
 /** The only file (with schema.ts) that reads or writes family_members. */
 export const memberRepo = {
+  /**
+   * Families where the user holds the owner role, split for erasure (FR-PRIV-04): `blocking` has other members and
+   * no other owner (ownership must be transferred first); `solo` has no other member.
+   */
+  async ownedForErasure(
+    x: Executor,
+    userId: string,
+  ): Promise<{ blocking: { id: string; name: string }[]; solo: { id: string; name: string }[] }> {
+    const owned = await x
+      .select({ id: families.id, name: families.name })
+      .from(familyMembers)
+      .innerJoin(families, eq(families.id, familyMembers.familyId))
+      .where(and(eq(familyMembers.userId, userId), eq(familyMembers.role, "owner")))
+      .orderBy(asc(families.createdAt), asc(families.id));
+    const out = { blocking: [] as { id: string; name: string }[], solo: [] as { id: string; name: string }[] };
+    for (const f of owned) {
+      const others = await x
+        .select({ role: familyMembers.role })
+        .from(familyMembers)
+        .where(and(eq(familyMembers.familyId, f.id), ne(familyMembers.userId, userId)));
+      if (others.length === 0) out.solo.push(f);
+      else if (!others.some((m) => m.role === "owner")) out.blocking.push(f);
+    }
+    return out;
+  },
+
   async memberRole(x: Executor, familyId: string, userId: string): Promise<Role | null> {
     const [row] = await x
       .select({ role: familyMembers.role })

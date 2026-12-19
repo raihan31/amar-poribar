@@ -31,9 +31,14 @@ export function createSessionService(deps: {
   repo: SessionRepo;
   tokens: TokenService;
   clock: () => Date;
+  /** Tokens of a user with an open erasure request are limited to the cancel path (FR-PRIV-04). */
+  erasurePending?: (userId: string) => Promise<boolean>;
 }): SessionService {
   const { repo, tokens, clock } = deps;
   const cache = new Map<string, { revoked: boolean; until: number }>();
+
+  const signFor = async (userId: string, sid: string) =>
+    (await deps.erasurePending?.(userId)) ? tokens.sign(userId, sid, "erasure_cancel") : tokens.sign(userId, sid);
 
   const invalid = () => new HttpError(401, "refresh_invalid", "Invalid refresh token");
 
@@ -51,7 +56,7 @@ export function createSessionService(deps: {
       expiresAt: new Date(now.getTime() + REFRESH_TTL_MS),
       now,
     });
-    return { accessToken: tokens.sign(userId, id), refreshToken: token };
+    return { accessToken: await signFor(userId, id), refreshToken: token };
   }
 
   async function rotate(refreshToken: string, deviceId?: string | null): Promise<TokenPair> {
@@ -88,7 +93,7 @@ export function createSessionService(deps: {
     );
     // Lost a race with a concurrent rotation of the same token: same as the in-flight case.
     if (!ok) throw new HttpError(409, "refresh_in_flight", "Refresh already in progress; retry with the new token");
-    return { accessToken: tokens.sign(row.userId, id), refreshToken: next.token };
+    return { accessToken: await signFor(row.userId, id), refreshToken: next.token };
   }
 
   function markRevoked(ids: readonly string[], now: Date) {

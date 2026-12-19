@@ -66,6 +66,16 @@ export function createUserRepo(db: Db): UserRepo {
         .from(users)
         .where(inArray(users.id, [...ids]));
     },
+    async setErasureRequested(userId, at) {
+      await db.update(users).set({ erasureRequestedAt: at }).where(eq(users.id, userId));
+    },
+    async isErasurePending(userId) {
+      const [row] = await db
+        .select({ at: users.erasureRequestedAt, erasedAt: users.erasedAt })
+        .from(users)
+        .where(eq(users.id, userId));
+      return !!row && row.at !== null && row.erasedAt === null;
+    },
     async getManyNames(ids) {
       if (ids.length === 0) return new Map();
       const rows = await db
