@@ -36,6 +36,33 @@ export const familiesRepo = {
     return before.status;
   },
 
+  async setScheduledDeletion(x: Executor, familyId: string, at: Date | null): Promise<void> {
+    await x.update(families).set({ scheduledDeletionAt: at }).where(eq(families.id, familyId));
+  },
+
+  /** Memberless families whose deletion date has passed. */
+  async dueForDeletion(x: Executor, now: Date): Promise<string[]> {
+    const rows = await x
+      .select({ id: families.id })
+      .from(families)
+      .where(
+        and(
+          lt(families.scheduledDeletionAt, now),
+          notExists(
+            x
+              .select({ one: sql`1` })
+              .from(familyMembers)
+              .where(eq(familyMembers.familyId, families.id)),
+          ),
+        ),
+      );
+    return rows.map((r) => r.id);
+  },
+
+  async deleteFamily(x: Executor, familyId: string): Promise<void> {
+    await x.delete(families).where(eq(families.id, familyId));
+  },
+
   async aiQuota(x: Executor, familyId: string): Promise<{ quotaMonth: number; plan: string } | null> {
     const [row] = await x
       .select({ quotaMonth: families.aiQuotaMonth, plan: families.plan })

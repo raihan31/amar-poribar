@@ -157,7 +157,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     );
     // The event is declared by families (T-FAM); the payload is read defensively until its type exists.
     ctx.bus.on("families.FamilyDeleted.v1", "ledger.delete-family-data", async (event, hctx) => {
-      const { familyId } = event.payload as { familyId: string };
+      const { familyId } = event.payload;
       await onFamilyDeleted(hctx.db, ctx.storage, familyId);
     });
     return {

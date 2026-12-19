@@ -48,6 +48,25 @@ export const memberRepo = {
     return out;
   },
 
+  /** Family ids the user belongs to, ascending. */
+  async familyIdsForUser(x: Executor, userId: string): Promise<string[]> {
+    const rows = await x
+      .select({ id: familyMembers.familyId })
+      .from(familyMembers)
+      .where(eq(familyMembers.userId, userId))
+      .orderBy(asc(familyMembers.familyId));
+    return rows.map((r) => r.id);
+  },
+
+  /** Members with join time, oldest first (ties by user id). */
+  async listByJoined(x: Executor, familyId: string): Promise<{ userId: string; role: Role; joinedAt: Date }[]> {
+    return x
+      .select({ userId: familyMembers.userId, role: familyMembers.role, joinedAt: familyMembers.joinedAt })
+      .from(familyMembers)
+      .where(eq(familyMembers.familyId, familyId))
+      .orderBy(asc(familyMembers.joinedAt), asc(familyMembers.userId));
+  },
+
   async memberRole(x: Executor, familyId: string, userId: string): Promise<Role | null> {
     const [row] = await x
       .select({ role: familyMembers.role })
