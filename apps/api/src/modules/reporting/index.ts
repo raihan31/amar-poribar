@@ -3,6 +3,7 @@ import { registerProcessing } from "../../platform/processing-registry.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import type { ReportingDeps } from "./app/deps.js";
 import { monthSummary } from "./app/month-summary.js";
+import { exportRoutes } from "./http/export-routes.js";
 import { reportsRoutes } from "./http/report-routes.js";
 export * from "./events.js";
 
@@ -27,6 +28,7 @@ export const reportingModule: ModuleDefinition<ReportingFacade> = {
     if (!families || !ledger) throw new Error("reporting: families and ledger must be registered first");
     const deps: ReportingDeps = { families, ledger };
     reportsRoutes(app, deps);
+    exportRoutes(app, deps, ctx.flags);
     return {
       name: "reporting",
       monthSummary: (familyId, userId, month) => monthSummary(deps, familyId, userId, month),

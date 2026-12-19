@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ilike, inArray, lt, max, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lt, max, or, sql } from "drizzle-orm";
 import { escapeLike, type TransactionFilter } from "../domain/filter.js";
 import type { Viewer } from "../domain/viewer.js";
 import { visibleTo } from "./visibility.js";
@@ -10,6 +10,10 @@ export interface VisibleFilter {
   start?: Date | undefined;
   end?: Date | undefined;
   limit?: number | undefined;
+  /** `asc` walks oldest first (exports). Default `desc`. */
+  order?: "asc" | "desc" | undefined;
+  /** Keyset cursor: the last row of the previous page, in the same `order`. */
+  after?: { occurredAt: Date; id: string } | undefined;
 }
 
 /** Rows for one page, newest first. Fetches `limit + 1` so the caller can tell whether another page exists. */
@@ -70,11 +74,19 @@ export const queryRepo = {
     const conditions = [visibleTo(familyId, viewer)];
     if (filter.start) conditions.push(gte(transactions.occurredAt, filter.start));
     if (filter.end) conditions.push(lt(transactions.occurredAt, filter.end));
+    const asc_ = filter.order === "asc";
+    if (filter.after) {
+      const cmp = asc_ ? sql`>` : sql`<`;
+      conditions.push(
+        sql`(${transactions.occurredAt}, ${transactions.id}) ${cmp} (${filter.after.occurredAt.toISOString()}::timestamptz, ${filter.after.id}::uuid)`,
+      );
+    }
+    const dir = asc_ ? asc : desc;
     return x
       .select()
       .from(transactions)
       .where(and(...conditions))
-      .orderBy(desc(transactions.occurredAt), desc(transactions.id))
+      .orderBy(dir(transactions.occurredAt), dir(transactions.id))
       .limit(filter.limit ?? 200);
   },
 

@@ -78,7 +78,7 @@ export interface LedgerFacade {
   getRangeTotals(familyId: string, viewer: Viewer, from: Date, to: Date): Promise<RangeTotals>;
   /** Zero-filled monthly income and expense (with per-category-key split) from `fromMonth` to `toMonth` inclusive. */
   getMonthlySeries(familyId: string, viewer: Viewer, fromMonth: string, toMonth: string): Promise<MonthlyPoint[]>;
-  /** Newest first; other members' private entries are excluded (FR-TXN-05). */
+  /** Newest first unless `order: "asc"`, keyset-paged with `after`; other members' private entries are excluded (FR-TXN-05). */
   listVisibleTransactions(familyId: string, viewer: Viewer, filter: VisibleFilter): Promise<Transaction[]>;
   /** Read-only queries for the Ask feature; other members' private entries are never read (FR-TXN-05). */
   askQueries(familyId: string, userId: string): AskQueries;

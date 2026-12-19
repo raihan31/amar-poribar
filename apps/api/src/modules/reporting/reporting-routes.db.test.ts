@@ -208,8 +208,8 @@ describe("reporting routes (db)", () => {
       expect(res.headers["content-type"]).toBe("text/csv; charset=utf-8");
       expect(res.headers["content-disposition"]).toBe('attachment; filename="amar-poribar-2026-01.csv"');
       expect(res.body).toBe(
-        "﻿Date,Type,Amount (BDT),Fee (BDT),Category,Category (বাংলা),Account,Counterparty,TrxID,Note\r\n" +
-          '2026-01-10 12:00,expense,123.45,0.05,,,,Shwapno,TX1,"chal, ""dal"""\r\n',
+        "﻿Date,Type,Amount (BDT),Fee (BDT),Category,Category (বাংলা),Account,Counterparty,TrxID,Note,Source,Split group\r\n" +
+          '2026-01-10 12:00,expense,123.45,0.05,,,,Shwapno,TX1,"chal, ""dal""",manual,\r\n',
       );
       const denied = await t.app.inject({
         method: "GET",

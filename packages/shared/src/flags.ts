@@ -12,6 +12,7 @@ export const FLAG_NAMES = [
   "simple_mode",
   "receipts",
   "ask",
+  "export_office",
 ] as const;
 
 export type FlagName = (typeof FLAG_NAMES)[number];
@@ -30,4 +31,5 @@ export const FLAG_DEFAULTS: Readonly<Record<FlagName, boolean>> = {
   simple_mode: false,
   receipts: false,
   ask: false,
+  export_office: false,
 };
