@@ -261,3 +261,34 @@ class NudgePhrases extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Shared bazaar lists of a family (FR-SHOP-01, T-MOB-63). [archivedAt] set by "তালিকা শেষ";
+/// the newest 10 archived lists are kept.
+@DataClassName('ShoppingListRow')
+class ShoppingLists extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId => text()();
+  TextColumn get name => text()();
+  TextColumn get archivedAt => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One line of a shopping list. Last write wins per item by [updatedAt] (ISO 8601 UTC).
+@DataClassName('ShoppingItemRow')
+class ShoppingItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get listId => text()();
+  TextColumn get name => text()();
+  TextColumn get qtyText => text().nullable()();
+  IntColumn get estPricePaisa => integer().nullable()();
+  TextColumn get addedBy => text()();
+  TextColumn get checkedBy => text().nullable()();
+  TextColumn get checkedAt => text().nullable()();
+  IntColumn get position => integer()();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

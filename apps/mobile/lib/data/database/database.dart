@@ -26,6 +26,8 @@ part 'database.g.dart';
     MediaCache,
     NudgeLog,
     NudgePhrases,
+    ShoppingLists,
+    ShoppingItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -45,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +98,10 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(nudgeLog);
             await m.createTable(nudgePhrases);
             await seedNudgePhrases();
+          }
+          if (from < 9) {
+            await m.createTable(shoppingLists);
+            await m.createTable(shoppingItems);
           }
         },
       );
