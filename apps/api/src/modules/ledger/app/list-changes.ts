@@ -14,6 +14,7 @@ export function toWire(r: Transaction): SyncTransaction {
     categoryId: r.categoryId,
     accountId: r.accountId,
     toAccountId: r.toAccountId,
+    splitGroupId: r.splitGroupId,
     note: r.note,
     counterparty: r.counterparty,
     trxId: r.trxId,

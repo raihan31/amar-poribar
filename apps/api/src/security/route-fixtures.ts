@@ -18,6 +18,8 @@ export interface TenantCtx {
   festivalId: string;
   recurringId: string;
   txnId: string;
+  /** A split group of family A (T-LED-10). */
+  splitGroupId: string;
   nudgeId: string;
   conversationId: string;
   messageId: string;
@@ -202,6 +204,23 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
       accountId: c.accountId,
     },
   }),
+  "POST /v1/families/{familyId}/transactions/split": (c) => ({
+    params: fam(c),
+    body: {
+      occurredAt: "2026-01-10T06:00:00.000Z",
+      accountId: c.accountId,
+      lines: [
+        { categoryId: c.categoryId, amountPaisa: TAKA_100 },
+        { categoryId: c.categoryId, amountPaisa: TAKA_100 },
+      ],
+    },
+  }),
+  "GET /v1/families/{familyId}/transactions/split/{groupId}": (c) => ({
+    params: { ...fam(c), groupId: c.splitGroupId },
+  }),
+  "DELETE /v1/families/{familyId}/transactions/split/{groupId}": (c) => ({
+    params: { ...fam(c), groupId: c.splitGroupId },
+  }),
   "GET /v1/families/{familyId}/transactions/{txnId}": (c) => ({ params: { ...fam(c), txnId: c.txnId } }),
   "DELETE /v1/families/{familyId}/transactions/{txnId}": (c) => ({ params: { ...fam(c), txnId: c.txnId } }),
   "POST /v1/families/{familyId}/transactions/{txnId}/restore": (c) => ({
@@ -280,6 +299,20 @@ export async function seedFamilyA(
     }),
     "transaction",
   );
+  const split = must<{ groupId: string }>(
+    await call("POST", `${base}/transactions/split`, {
+      token,
+      body: {
+        occurredAt: "2026-01-10T06:00:00.000Z",
+        accountId: accounts[0].id,
+        lines: [
+          { categoryId: category.id, amountPaisa: TAKA_100 },
+          { categoryId: category.id, amountPaisa: TAKA_100 },
+        ],
+      },
+    }),
+    "split",
+  );
   const exportReq = must<{ requestId: string }>(await call("POST", "/v1/me/export", { token }), "export request");
   const invite = must<{ token: string }>(
     await call("POST", `${base}/invites`, { token, body: { role: "member" } }),
@@ -303,6 +336,7 @@ export async function seedFamilyA(
     festivalId: festival.id,
     recurringId: recurring.id,
     txnId: txn.id,
+    splitGroupId: split.groupId,
     nudgeId: buzz.items[0].nudgeId,
     exportRequestId: exportReq.requestId,
   };

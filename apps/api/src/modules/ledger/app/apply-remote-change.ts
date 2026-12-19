@@ -76,6 +76,7 @@ export async function applyRemoteChange(
           ...values,
           id: r.id,
           familyId,
+          splitGroupId: r.splitGroupId ?? null,
           paidByUserId: userId,
           createdBy: userId,
         });
