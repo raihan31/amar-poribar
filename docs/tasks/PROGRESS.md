@@ -90,7 +90,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-REP-05 | M7 | todo |  |  |  |
 | T-SYNC-01 | M4 | done | 6b67889 | 2026-12-19 | merged into m4; verify --full ok |
 | T-SYNC-02 | M4 | done | 3482bc6 | 2026-12-19 | merged into m4; verify --full OK |
-| T-SYNC-03 | M4 | todo |  |  |  |
+| T-SYNC-03 | M4 | done | 4a917de | 2026-12-19 | verify ok; mobile SyncResponse.snapshot added |
 | T-SYNC-04 | M4 | done | babb755 | 2026-12-19 | merged into m4; verify --full OK |
 | T-NOTIF-01 | M1 | done | 2d4a053cd | 2026-11-11 |  |
 | T-NOTIF-02 | M1 | done | 731ad78bc | 2026-11-11 |  |
