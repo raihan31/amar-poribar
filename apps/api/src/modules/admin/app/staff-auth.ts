@@ -18,6 +18,8 @@ export const LOCK_MINUTES = 15;
 export const CHALLENGE_MINUTES = 5;
 export const ABSOLUTE_SESSION_HOURS = 8;
 export const INVITE_HOURS = 72;
+export const IDLE_TIMEOUT_MINUTES = 30;
+export const REFRESH_AFTER_MINUTES = 5;
 
 export interface StaffAuthDeps {
   db: Db;
@@ -192,6 +194,32 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     return { staffId: row.staff.id, sessionId: row.session.id, role: row.staff.role };
   }
 
+  /**
+   * Resolves a bearer token for a guarded request (T-ADM-03). Idle over 30 minutes or past the 8 hour limit is
+   * `401 session_expired`; a request more than 5 minutes after the last one touches the session and returns a
+   * fresh token for the `x-staff-token` header.
+   */
+  async function authenticateSession(token: string): Promise<(StaffPrincipal & { refreshedToken?: string }) | null> {
+    const now = clock();
+    const claims = verifyStaffToken(deps.jwtSecret, token, now.getTime(), { ignoreExp: true });
+    if (!claims) return null;
+    const row = await repo.findSession(claims.sid);
+    if (!row || row.session.staffId !== claims.sub || row.session.revokedAt || row.staff.disabledAt) return null;
+    const expired = () => new HttpError(401, "session_expired", "Session expired, sign in again");
+    if (row.session.absoluteExpiresAt <= now) throw expired();
+    const idleMs = now.getTime() - row.session.lastSeenAt.getTime();
+    if (idleMs > IDLE_TIMEOUT_MINUTES * 60_000) throw expired();
+    const principal = { staffId: row.staff.id, sessionId: row.session.id, role: row.staff.role };
+    if (idleMs <= REFRESH_AFTER_MINUTES * 60_000) return principal;
+    await repo.touchSession(row.session.id, now);
+    const { token: refreshedToken } = signStaffToken(
+      deps.jwtSecret,
+      { sub: row.staff.id, sid: row.session.id, role: row.staff.role },
+      now.getTime(),
+    );
+    return { ...principal, refreshedToken };
+  }
+
   const logout = (sessionId: string) => repo.revokeSession(sessionId, clock());
 
   async function me(staffId: string) {
@@ -214,6 +242,7 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     acceptInvite,
     createInvite,
     authenticate,
+    authenticateSession,
     logout,
     me,
     resetTotp,

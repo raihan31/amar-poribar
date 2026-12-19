@@ -143,6 +143,9 @@ export function createStaffRepo(db: Db) {
         .limit(1);
       return row ?? null;
     },
+    async touchSession(id: string, now: Date): Promise<void> {
+      await db.update(staffSessions).set({ lastSeenAt: now }).where(eq(staffSessions.id, id));
+    },
     async revokeSession(id: string, now: Date): Promise<void> {
       await db
         .update(staffSessions)

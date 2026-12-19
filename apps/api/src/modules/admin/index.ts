@@ -47,7 +47,12 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     "shopping",
   ],
   register(app, ctx) {
-    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }));
+    adminRoutes(
+      app,
+      createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }),
+      ctx.db,
+      ctx.clock,
+    );
     return { name: "admin" };
   },
 };

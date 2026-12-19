@@ -106,7 +106,10 @@ export async function buildApp({ config, db, deps = {} }: BuildAppOptions) {
   const ports = createPorts(config, deps.ports);
 
   const allowed = config.corsOrigins;
-  await app.register(cors, { origin: config.isProd ? (allowed.length ? allowed : false) : true });
+  await app.register(cors, {
+    origin: config.isProd ? (allowed.length ? allowed : false) : true,
+    exposedHeaders: ["x-staff-token"],
+  });
   // Swagger must come before any route so its onRoute hook sees them all.
   await registerOpenApi(app, { version: apiVersion(), expose: !config.isProd || config.openapiPublic });
   await app.register(rateLimitPlugin, { limiter });

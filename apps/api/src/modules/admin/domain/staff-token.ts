@@ -31,7 +31,12 @@ export function signStaffToken(
 }
 
 /** Returns the claims, or null for a bad signature, wrong audience or issuer, or an expired token. */
-export function verifyStaffToken(secret: string, token: string, nowMs: number): StaffClaims | null {
+export function verifyStaffToken(
+  secret: string,
+  token: string,
+  nowMs: number,
+  opts: { ignoreExp?: boolean } = {},
+): StaffClaims | null {
   const parts = token.split(".");
   if (parts.length !== 3) return null;
   const [head, body, sig] = parts as [string, string, string];
@@ -44,7 +49,8 @@ export function verifyStaffToken(secret: string, token: string, nowMs: number): 
     const c = JSON.parse(Buffer.from(body, "base64url").toString()) as StaffClaims;
     if (c.aud !== STAFF_AUDIENCE || c.iss !== STAFF_ISSUER) return null;
     if (typeof c.sub !== "string" || typeof c.sid !== "string" || typeof c.role !== "string") return null;
-    if (typeof c.exp !== "number" || c.exp * 1000 <= nowMs) return null;
+    if (typeof c.exp !== "number") return null;
+    if (!opts.ignoreExp && c.exp * 1000 <= nowMs) return null;
     return c;
   } catch {
     return null;
