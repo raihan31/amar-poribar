@@ -143,16 +143,16 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-PRIV-07 | M5 | done | 808c398 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-01 | M5 | done | b911628 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-02 | M5 | done | 0b22622 | 2026-12-19 | merged into m5; verify --full OK |
-| T-ADM-03 | M5 | todo |  |  |  |
-| T-ADM-04 | M5 | todo |  |  |  |
+| T-ADM-03 | M5 | done | 8ec6976 | 2026-12-19 | merged into m5; verify --full OK |
+| T-ADM-04 | M5 | done | e6869f6 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-05 | M5 | done | 002e477 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-06 | M5 | todo |  |  |  |
-| T-ADM-07 | M5 | todo |  |  |  |
+| T-ADM-07 | M5 | done | 536cf2c | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-08 | M5 | todo |  |  |  |
-| T-ADM-09 | M5 | todo |  |  |  |
-| T-ADM-10 | M8 | todo |  |  |  |
+| T-ADM-09 | M5 | done | e116b21 | 2026-12-19 | merged into m5; verify --full OK |
+| T-ADM-10 | M8 | done | b4e07a4 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-11 | M5 | todo |  |  |  |
-| T-ADM-12 | M5 | todo |  |  |  |
+| T-ADM-12 | M5 | done | 9b6a1e9 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-13 | M5 | todo |  |  |  |
 | T-MOB-01 | M0 | done | c72d016d1 | 2026-11-10 |  |
 | T-MOB-02 | M0 | done | 241957e | 2026-11-10 |  |
