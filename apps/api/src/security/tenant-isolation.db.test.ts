@@ -116,10 +116,14 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
         const storage = new MemoryObjectStorage();
         const t = await buildTestApp({ db, sql, storage });
         try {
+          // Unauthenticated requests share a 60/min per-IP bucket; give each its own address so the number of
+          // routes under test never trips the limiter.
+          let anon = 0;
           call = async (method, url, opts) => {
             const res = await t.app.inject({
               method,
               url,
+              remoteAddress: opts?.token ? undefined : `10.1.${Math.floor(++anon / 250)}.${(anon % 250) + 1}`,
               payload: opts?.body as Record<string, unknown> | undefined,
               headers: opts?.token ? { authorization: `Bearer ${opts.token}` } : undefined,
             });
@@ -169,8 +173,18 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             body: { clientId: voiceClientId },
           });
           if (confirmed.status !== 201) throw new Error("voice-note confirmation fixture failed");
+          const callId = randomUUID();
+          await sql`
+            insert into comms.call_sessions (id, family_id, initiator_id, mode)
+            values (${callId}, ${family.familyId}, ${family.userId}, 'video')
+          `;
+          await sql`
+            insert into comms.call_participants (call_id, user_id, state)
+            values (${callId}, ${family.userId}, 'joined')
+          `;
           ctx = {
             ...family,
+            callId,
             conversationId: group.id,
             messageId: (message.body as { id: string }).id,
             voiceUploadId: mediaId,

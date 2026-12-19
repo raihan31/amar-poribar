@@ -22,6 +22,8 @@ export interface TenantCtx {
   conversationId: string;
   messageId: string;
   voiceUploadId: string;
+  /** A call of family A (GET /v1/calls/{callId}). */
+  callId: string;
   voiceClientId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
@@ -121,6 +123,7 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { conversationId: c.conversationId },
     body: { upTo: c.messageId },
   }),
+  "GET /v1/calls/{callId}": (c) => ({ params: { callId: c.callId } }),
   "DELETE /v1/messages/{messageId}": (c) => ({ params: { messageId: c.messageId } }),
   "POST /v1/conversations/{conversationId}/voice-notes": (c) => ({
     params: { conversationId: c.conversationId },
@@ -196,7 +199,7 @@ export async function seedFamilyA(
   call: Call,
   ownerToken: string,
   recipientToken: string,
-): Promise<Omit<TenantCtx, "conversationId" | "messageId" | "voiceUploadId" | "voiceClientId">> {
+): Promise<Omit<TenantCtx, "conversationId" | "messageId" | "voiceUploadId" | "voiceClientId" | "callId">> {
   const token = ownerToken;
   const me = must<{ user: { id: string } }>(await call("GET", "/v1/me", { token }), "me");
   const family = must<{ id: string }>(
