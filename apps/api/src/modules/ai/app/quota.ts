@@ -1,6 +1,7 @@
 import { HttpError } from "../../../platform/errors.js";
 import { currentDhakaMonth } from "../../ledger/index.js";
 import type { AiDeps, AiFeature } from "./deps.js";
+import { dailyCeiling, dailyLimitError, dhakaDay } from "./daily-ceiling.js";
 
 export interface QuotaState {
   used: number;
@@ -41,27 +42,46 @@ export async function assertFeature(deps: AiDeps, familyId: string, feature: "re
   if (!features[feature]) throw new HttpError(403, "plan_feature", "Your plan does not include this", { feature });
 }
 
+export type Reservation<T> = { ok: true; value: T } | { ok: false; reason: "monthly" | "daily" };
+
 /**
- * Runs `fn` holding one atomically reserved request, so a burst cannot overshoot the quota. Returns `null` when the
- * quota is used up (`fn` not called). A call that throws, or reports it did not use AI, gives the request back.
+ * Runs `fn` holding one atomically reserved request against both the monthly quota and the daily ceiling, so a burst
+ * cannot overshoot either. Returns `{ ok: false }` when one is used up (`fn` not called). A call that throws, or
+ * reports it did not use AI, gives the request back.
  */
 export async function withReservation<T>(
   deps: AiDeps,
   feature: AiFeature,
   familyId: string,
   fn: () => Promise<{ value: T; usedAi: boolean }>,
-): Promise<{ value: T } | null> {
-  const month = currentDhakaMonth(deps.clock());
+): Promise<Reservation<T>> {
+  const now = deps.clock();
+  const month = currentDhakaMonth(now);
+  const day = dhakaDay(now);
   const { aiQuotaMonth } = await deps.entitlements.get(familyId);
-  if (!(await deps.store.reserve(familyId, month, feature, aiQuotaMonth))) return null;
+  const result = await deps.store.reserve(familyId, month, feature, aiQuotaMonth, {
+    day,
+    limit: dailyCeiling(aiQuotaMonth),
+  });
+  if (result === "daily") deps.onCeilingHit?.(day);
+  if (result !== "ok") return { ok: false, reason: result };
   try {
     const { value, usedAi } = await fn();
-    if (!usedAi) await deps.store.release(familyId, month, feature);
-    return { value };
+    if (!usedAi) await deps.store.release(familyId, month, feature, day);
+    return { ok: true, value };
   } catch (err) {
-    await deps.store.release(familyId, month, feature);
+    await deps.store.release(familyId, month, feature, day);
     throw err;
   }
+}
+
+/** The 429 for a denied reservation: `ai_daily_limit` or `ai_quota`. */
+export async function denialError(deps: AiDeps, familyId: string, reason: "monthly" | "daily"): Promise<HttpError> {
+  if (reason === "daily") {
+    const { aiQuotaMonth } = await deps.entitlements.get(familyId);
+    return dailyLimitError(dailyCeiling(aiQuotaMonth), deps.clock());
+  }
+  return quotaError(await checkQuota(deps, familyId));
 }
 
 /** Requests used in `month` and the quota, for `GET /ai/usage` and admin. */

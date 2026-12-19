@@ -3,7 +3,7 @@ import type { ParseResponse } from "@amar-poribar/shared";
 import { HttpError } from "../../../platform/errors.js";
 import type { AiDeps } from "./deps.js";
 import { withMetering } from "./metering.js";
-import { assertFeature, checkQuota, quotaError, withReservation } from "./quota.js";
+import { assertFeature, denialError, withReservation } from "./quota.js";
 
 /** Receipt or memo photo → drafts to confirm (FR-AI-09). The image is read once and not stored. */
 export async function receipt(
@@ -22,7 +22,7 @@ export async function receipt(
       );
       return { value: drafts, usedAi: true };
     });
-    if (!reserved) throw quotaError(await checkQuota(deps, familyId));
+    if (!reserved.ok) throw await denialError(deps, familyId, reserved.reason);
     return { drafts: reserved.value, usedAi: true };
   } catch (err) {
     if (err instanceof AiUnavailableError)

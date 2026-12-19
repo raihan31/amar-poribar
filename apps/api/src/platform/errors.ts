@@ -5,7 +5,7 @@
  *  400 invalid_request | 401 unauthorized | 403 forbidden | 404 not_found
  *  409 duplicate / duplicate_trx_id / id_taken | 413 payload_too_large
  *  423 family_suspended
- *  429 rate_limited / ai_quota / nudge_rate_limited / otp_rate_limited
+ *  429 rate_limited / ai_quota / ai_daily_limit / nudge_rate_limited / otp_rate_limited
  *  500 internal
  */
 import type { FastifyInstance } from "fastify";

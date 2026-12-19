@@ -1,7 +1,9 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import type { AiDeps, AiStore } from "./app/deps.js";
 import { createEntitlementsPort } from "./app/entitlements-port.js";
+import { dhakaDay } from "./app/daily-ceiling.js";
 import { getUsage } from "./app/quota.js";
+import { purgeDailyJob } from "./jobs.js";
 import { askRoutes } from "./http/ask-routes.js";
 import { parseRoutes } from "./http/parse-routes.js";
 import { receiptRoutes } from "./http/receipt-routes.js";
@@ -24,6 +26,8 @@ export interface AiFacade {
   readonly name: "ai";
   /** Requests used in `month` (YYYY-MM) and the family's monthly quota. */
   getUsage(familyId: string, month: string): Promise<{ month: string; requests: number; quota: number }>;
+  /** Requests denied by the daily cost ceiling since the start of today (Dhaka), this process (FR-ADM-10). */
+  countCeilingHitsToday(): number;
 }
 
 declare module "../../platform/module.js" {
@@ -44,6 +48,8 @@ export function createAiModule(overrides: AiModuleOverrides = {}): ModuleDefinit
     register(app, ctx) {
       const { families, ledger } = ctx.facades;
       if (!families || !ledger) throw new Error("ai: families and ledger must be registered first");
+      let hits = { day: dhakaDay(ctx.clock()), count: 0 };
+      const onHit = (ctx.config as { metrics?: { aiCeilingHit?: () => void } } | undefined)?.metrics?.aiCeilingHit;
       const cfg = (ctx.config as { ai?: AiConfig } | undefined)?.ai ?? {};
       const deps: AiDeps = {
         store: overrides.store ?? createAiStore(ctx.db),
@@ -55,12 +61,22 @@ export function createAiModule(overrides: AiModuleOverrides = {}): ModuleDefinit
           "model" in overrides ? overrides.model : cfg.model,
         ),
         clock: ctx.clock,
+        onCeilingHit: (day) => {
+          if (hits.day !== day) hits = { day, count: 0 };
+          hits.count++;
+          onHit?.();
+        },
       };
+      ctx.jobs.register(purgeDailyJob({ store: deps.store, clock: ctx.clock, logger: ctx.logger }));
       parseRoutes(app, deps);
       summaryRoutes(app, deps);
       askRoutes(app, deps);
       receiptRoutes(app, deps);
-      return { name: "ai", getUsage: (familyId, month) => getUsage(deps, familyId, month) };
+      return {
+        name: "ai",
+        getUsage: (familyId, month) => getUsage(deps, familyId, month),
+        countCeilingHitsToday: () => (hits.day === dhakaDay(ctx.clock()) ? hits.count : 0),
+      };
     },
   };
 }

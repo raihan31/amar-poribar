@@ -79,6 +79,11 @@ export function createMetrics() {
     labelNames: ["feature", "outcome"] as const,
     registers: [registry],
   });
+  const aiDailyCeilingHits = new Counter({
+    name: "ai_daily_ceiling_hits_total",
+    help: "AI requests denied by the daily cost ceiling",
+    registers: [registry],
+  });
   const pushSent = new Counter({
     name: "push_sent_total",
     help: "Push notifications sent",
@@ -128,6 +133,7 @@ export function createMetrics() {
     jobsDead,
     rateLimited,
     aiRequests,
+    aiDailyCeilingHits,
     pushSent,
     otpSent,
     ledgerPurged,

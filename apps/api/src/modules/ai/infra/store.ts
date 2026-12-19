@@ -1,7 +1,9 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
-import type { AiStore } from "../app/deps.js";
-import { aiSummaries, aiUsage } from "../schema.js";
+import type { AiStore, ReserveResult } from "../app/deps.js";
+import { aiSummaries, aiUsage, aiUsageDaily } from "../schema.js";
+
+class DailyDenied extends Error {}
 
 export function createAiStore(db: Db): AiStore {
   return {
@@ -12,26 +14,54 @@ export function createAiStore(db: Db): AiStore {
         .where(and(eq(aiUsage.familyId, familyId), eq(aiUsage.month, month)));
       return row?.requests ?? 0;
     },
-    async reserve(familyId, month, feature, limit) {
+    async reserve(familyId, month, feature, limit, daily) {
       // The advisory lock serialises reservations per family: without it two first-time inserts would both pass the
       // total check, because ON CONFLICT re-checks only against the statement's own snapshot.
-      return db.transaction(async (tx) => {
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`ai_usage:${familyId}`}))`);
-        const total = sql`(select coalesce(sum(requests), 0) from ai.ai_usage where family_id = ${familyId} and month = ${month})`;
-        const rows = await tx.execute(sql`
-          insert into ai.ai_usage (family_id, month, feature, requests)
-          select ${familyId}, ${month}, ${feature}, 1 where ${total} < ${limit}
-          on conflict (family_id, month, feature) do update set requests = ai_usage.requests + 1
-          where ${total} < ${limit}
-          returning requests`);
-        return rows.length > 0;
+      return db
+        .transaction(async (tx): Promise<ReserveResult> => {
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`ai_usage:${familyId}`}))`);
+          const total = sql`(select coalesce(sum(requests), 0) from ai.ai_usage where family_id = ${familyId} and month = ${month})`;
+          const today = sql`(select coalesce(sum(requests), 0) from ai.ai_usage_daily where family_id = ${familyId} and day = ${daily.day}::date)`;
+          const monthly = await tx.execute(sql`
+            insert into ai.ai_usage (family_id, month, feature, requests)
+            select ${familyId}, ${month}, ${feature}, 1 where ${total} < ${limit}
+            on conflict (family_id, month, feature) do update set requests = ai_usage.requests + 1
+            where ${total} < ${limit}
+            returning requests`);
+          if (monthly.length === 0) return "monthly";
+          const dayRows = await tx.execute(sql`
+            insert into ai.ai_usage_daily (family_id, day, requests)
+            select ${familyId}, ${daily.day}::date, 1 where ${today} < ${daily.limit}
+            on conflict (family_id, day) do update set requests = ai_usage_daily.requests + 1
+            where ${today} < ${daily.limit}
+            returning requests`);
+          // Throwing aborts the transaction, which takes back the monthly increment above.
+          if (dayRows.length === 0) throw new DailyDenied();
+          return "ok";
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DailyDenied) return "daily";
+          throw err;
+        });
+    },
+    async release(familyId, month, feature, day) {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(aiUsage)
+          .set({ requests: sql`greatest(${aiUsage.requests} - 1, 0)` })
+          .where(and(eq(aiUsage.familyId, familyId), eq(aiUsage.month, month), eq(aiUsage.feature, feature)));
+        await tx
+          .update(aiUsageDaily)
+          .set({ requests: sql`greatest(${aiUsageDaily.requests} - 1, 0)` })
+          .where(and(eq(aiUsageDaily.familyId, familyId), eq(aiUsageDaily.day, day)));
       });
     },
-    async release(familyId, month, feature) {
-      await db
-        .update(aiUsage)
-        .set({ requests: sql`greatest(${aiUsage.requests} - 1, 0)` })
-        .where(and(eq(aiUsage.familyId, familyId), eq(aiUsage.month, month), eq(aiUsage.feature, feature)));
+    async purgeDaily(beforeDay) {
+      const rows = await db
+        .delete(aiUsageDaily)
+        .where(lt(aiUsageDaily.day, beforeDay))
+        .returning({ f: aiUsageDaily.familyId });
+      return rows.length;
     },
     async recordMetering(familyId, month, feature, d) {
       await db

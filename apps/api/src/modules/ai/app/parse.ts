@@ -21,7 +21,7 @@ export async function parse(deps: AiDeps, familyId: string, text: string, now?: 
       );
       return { value, usedAi: value.usedAi };
     });
-    if (reserved) return reserved.value;
+    if (reserved.ok) return reserved.value;
     // Quota used up: keep the amount-only draft so the user can still pick a category by hand.
     return { ...(await parseInput(text, base)), quotaExhausted: true };
   } catch (err) {
