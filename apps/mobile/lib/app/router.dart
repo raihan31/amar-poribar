@@ -9,6 +9,7 @@ import '../features/budgets/ui/budgets_screen.dart';
 import '../features/buzz/ui/buzz_screen.dart';
 import '../features/buzz/ui/incoming_buzz_screen.dart';
 import '../features/call/ui/call_screen.dart';
+import '../features/categories/ui/categories_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_list_screen.dart';
 import '../features/chat/ui/video_message_screen.dart';
@@ -202,7 +203,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.profile, (_) => const ProfileScreen()),
       simple(Routes.consentPolicy, (_) => const PolicyScreen()),
       simple(Routes.accounts, (_) => const AccountsScreen()),
-      stub(Routes.categories),
+      simple(Routes.categories, (_) => const CategoriesScreen()),
       stub(Routes.recurring),
       stub(Routes.festivalNew),
       simple(Routes.reports, (_) => const ReportsScreen()),
