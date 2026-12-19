@@ -3,6 +3,17 @@ import type { AiDeps, AiStore } from "./app/deps.js";
 import { createEntitlementsPort } from "./app/entitlements-port.js";
 import { dhakaDay } from "./app/daily-ceiling.js";
 import { getUsage } from "./app/quota.js";
+import {
+  countAiErrorsAndFallbacks,
+  getCostPerActiveFamily,
+  getFamilyAiUsage,
+  listFamiliesNearQuota,
+  type AiErrorCounts,
+  type CostPerActiveFamily,
+  type FamilyAiUsage,
+  type NearQuotaFamily,
+} from "./app/usage.js";
+import { usageRoutes } from "./http/usage-routes.js";
 import { purgeDailyJob } from "./jobs.js";
 import { askRoutes } from "./http/ask-routes.js";
 import { parseRoutes } from "./http/parse-routes.js";
@@ -12,13 +23,15 @@ import { claudeClientOf, createClaudeClient, type AiClient, type ClaudeClient } 
 import { createAiStore } from "./infra/store.js";
 export * from "./events.js";
 
-export type { AiClient, AiStore, ClaudeClient };
+export type { AiClient, AiErrorCounts, AiStore, ClaudeClient, CostPerActiveFamily, FamilyAiUsage, NearQuotaFamily };
 export { createClaudeClient };
 
 /** What the composition root puts in `ModuleContext.config.ai`. */
 export interface AiConfig {
   client?: AiClient | undefined;
   model?: string | undefined;
+  priceInPerMtokBdt?: number | undefined;
+  priceOutPerMtokBdt?: number | undefined;
 }
 
 /** Public surface of the ai module. Other modules may import only this file (SRS R1). */
@@ -28,6 +41,18 @@ export interface AiFacade {
   getUsage(familyId: string, month: string): Promise<{ month: string; requests: number; quota: number }>;
   /** Requests denied by the daily cost ceiling since the start of today (Dhaka), this process (FR-ADM-10). */
   countCeilingHitsToday(): number;
+  /** @staff-safe Counts for one family and month: no prompts, answers or user text. */
+  getFamilyAiUsage(familyId: string, month: string): Promise<FamilyAiUsage>;
+  /** @staff-safe Families at or above `threshold` of their monthly quota this month, ascending family id. */
+  listFamiliesNearQuota(opts: {
+    threshold?: number;
+    limit: number;
+    cursor?: string | null;
+  }): Promise<{ items: NearQuotaFamily[]; nextCursor: string | null }>;
+  /** @staff-safe Token cost for `month` divided by families with at least one transaction that month. */
+  getCostPerActiveFamily(month: string): Promise<CostPerActiveFamily>;
+  /** @staff-safe Model errors and the deterministic fallbacks they caused, months inclusive (YYYY-MM). */
+  countAiErrorsAndFallbacks(range: { fromMonth: string; toMonth: string }): Promise<AiErrorCounts>;
 }
 
 declare module "../../platform/module.js" {
@@ -61,6 +86,7 @@ export function createAiModule(overrides: AiModuleOverrides = {}): ModuleDefinit
           "model" in overrides ? overrides.model : cfg.model,
         ),
         clock: ctx.clock,
+        prices: { inPerMtokBdt: cfg.priceInPerMtokBdt ?? 0, outPerMtokBdt: cfg.priceOutPerMtokBdt ?? 0 },
         onCeilingHit: (day) => {
           if (hits.day !== day) hits = { day, count: 0 };
           hits.count++;
@@ -72,9 +98,14 @@ export function createAiModule(overrides: AiModuleOverrides = {}): ModuleDefinit
       summaryRoutes(app, deps);
       askRoutes(app, deps);
       receiptRoutes(app, deps);
+      usageRoutes(app, deps);
       return {
         name: "ai",
         getUsage: (familyId, month) => getUsage(deps, familyId, month),
+        getFamilyAiUsage: (familyId, month) => getFamilyAiUsage(deps, familyId, month),
+        listFamiliesNearQuota: (opts) => listFamiliesNearQuota(deps, opts),
+        getCostPerActiveFamily: (month) => getCostPerActiveFamily(deps, month),
+        countAiErrorsAndFallbacks: (range) => countAiErrorsAndFallbacks(deps, range),
         countCeilingHitsToday: () => (hits.day === dhakaDay(ctx.clock()) ? hits.count : 0),
       };
     },

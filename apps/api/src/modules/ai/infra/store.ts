@@ -1,4 +1,4 @@
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, eq, gt, gte, lt, lte, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { AiStore, ReserveResult } from "../app/deps.js";
 import { aiSummaries, aiUsage, aiUsageDaily } from "../schema.js";
@@ -86,6 +86,48 @@ export function createAiStore(db: Db): AiStore {
             errors: sql`${aiUsage.errors} + ${d.errors}`,
           },
         });
+    },
+    async requestsByFeature(familyId, month) {
+      const rows = await db
+        .select({ feature: aiUsage.feature, requests: aiUsage.requests })
+        .from(aiUsage)
+        .where(and(eq(aiUsage.familyId, familyId), eq(aiUsage.month, month)));
+      return Object.fromEntries(rows.map((r) => [r.feature, r.requests]));
+    },
+    async dailyUsed(familyId, day) {
+      const [row] = await db
+        .select({ requests: aiUsageDaily.requests })
+        .from(aiUsageDaily)
+        .where(and(eq(aiUsageDaily.familyId, familyId), eq(aiUsageDaily.day, day)));
+      return row?.requests ?? 0;
+    },
+    async tokenSums(month) {
+      const [row] = await db
+        .select({
+          i: sql<string>`coalesce(sum(${aiUsage.inputTokens}), 0)`,
+          o: sql<string>`coalesce(sum(${aiUsage.outputTokens}), 0)`,
+        })
+        .from(aiUsage)
+        .where(eq(aiUsage.month, month));
+      return { inputTokens: Number(row?.i ?? 0), outputTokens: Number(row?.o ?? 0) };
+    },
+    async listUsage(month, afterFamilyId, take) {
+      const rows = await db
+        .select({ familyId: aiUsage.familyId, used: sql<number>`sum(${aiUsage.requests})::int` })
+        .from(aiUsage)
+        .where(and(eq(aiUsage.month, month), afterFamilyId ? gt(aiUsage.familyId, afterFamilyId) : undefined))
+        .groupBy(aiUsage.familyId)
+        .orderBy(aiUsage.familyId)
+        .limit(take);
+      return rows;
+    },
+    async errorsByFeature(fromMonth, toMonth) {
+      const rows = await db
+        .select({ feature: aiUsage.feature, n: sql<string>`sum(${aiUsage.errors})` })
+        .from(aiUsage)
+        .where(and(gte(aiUsage.month, fromMonth), lte(aiUsage.month, toMonth)))
+        .groupBy(aiUsage.feature);
+      return Object.fromEntries(rows.map((r) => [r.feature, Number(r.n)]));
     },
     async findSummary(key) {
       const [row] = await db

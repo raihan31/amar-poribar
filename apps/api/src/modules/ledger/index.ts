@@ -14,6 +14,7 @@ import {
   listAccounts,
   listCategories,
   listVisibleTransactions,
+  countActiveFamilies,
 } from "./app/queries.js";
 import { onFamilyDeleted } from "./app/on-family-deleted.js";
 import type { Viewer } from "./domain/viewer.js";
@@ -83,6 +84,8 @@ export interface LedgerFacade {
   /** `max(updated_at)` over the family's transactions, or null when it has none. */
   getLastActivity(familyId: string): Promise<Date | null>;
   countTransactions(familyId: string): Promise<number>;
+  /** @staff-safe Families with at least one transaction in `month` (YYYY-MM, Dhaka); a count only. */
+  countActiveFamilies(month: string): Promise<number>;
   /** Read public expense fields while locking concurrent transaction edits until the card commits. */
   lockPublicExpenseForChat(
     tx: Tx,
@@ -174,6 +177,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       getCategoriesByKeys: (familyId, keys) => getCategoriesByKeys(deps, familyId, keys),
       getLastActivity: (familyId) => getLastActivity(deps, familyId),
       countTransactions: (familyId) => countTransactions(deps, familyId),
+      countActiveFamilies: (month) => countActiveFamilies(deps, month),
       lockPublicExpenseForChat: async (tx, familyId, transactionId) => {
         const row = await transactionsRepo.lockById(tx, transactionId);
         if (!row || row.familyId !== familyId || row.type !== "expense" || row.isPrivate || row.deletedAt) return null;

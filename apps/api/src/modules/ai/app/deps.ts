@@ -50,6 +50,16 @@ export interface AiStore {
   purgeDaily(beforeDay: string): Promise<number>;
   /** Adds one metering delta to the family's row for `month` and `feature` in a single statement. */
   recordMetering(familyId: string, month: string, feature: AiFeature, delta: MeteringDelta): Promise<void>;
+  /** Requests per feature for the family's month (rows that exist only). */
+  requestsByFeature(familyId: string, month: string): Promise<Partial<Record<AiFeature, number>>>;
+  /** Requests counted today (Dhaka day, YYYY-MM-DD). */
+  dailyUsed(familyId: string, day: string): Promise<number>;
+  /** Token sums for the month over all families. */
+  tokenSums(month: string): Promise<{ inputTokens: number; outputTokens: number }>;
+  /** Families with usage in `month` after `afterFamilyId` (ascending id), at most `take`. */
+  listUsage(month: string, afterFamilyId: string | null, take: number): Promise<{ familyId: string; used: number }[]>;
+  /** Error counts per feature for months `fromMonth..toMonth` inclusive (YYYY-MM). */
+  errorsByFeature(fromMonth: string, toMonth: string): Promise<Partial<Record<AiFeature, number>>>;
   findSummary(key: SummaryKey): Promise<CachedSummary | null>;
   saveSummary(key: SummaryKey, value: CachedSummary): Promise<void>;
 }
@@ -58,10 +68,12 @@ export interface AiDeps {
   store: AiStore;
   families: Pick<FamiliesFacade, "requireRole">;
   entitlements: EntitlementsPort;
-  ledger: Pick<LedgerFacade, "listCategories" | "getMonthTotals" | "askQueries">;
+  ledger: Pick<LedgerFacade, "listCategories" | "getMonthTotals" | "askQueries" | "countActiveFamilies">;
   /** Not enabled when no API key is configured; only deterministic paths run then. */
   claude: ClaudeClient;
   clock: () => Date;
+  /** BDT per million tokens (integer paisa maths downstream); 0 when unset. */
+  prices?: { inPerMtokBdt: number; outPerMtokBdt: number } | undefined;
   /** Called once for every request denied by the daily ceiling (metric and system-health counter). */
   onCeilingHit?: ((day: string) => void) | undefined;
 }

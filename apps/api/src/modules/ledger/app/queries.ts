@@ -1,5 +1,5 @@
 import { HttpError } from "../../../platform/errors.js";
-import { dayRange } from "../../../platform/time/month.js";
+import { dayRange, monthRange } from "../../../platform/time/month.js";
 import type { Viewer } from "../domain/viewer.js";
 import { catalogRepo, type Account, type Category, type Executor } from "../infra/catalog.repo.js";
 import { queryRepo, type VisibleFilter } from "../infra/query-repo.js";
@@ -42,6 +42,12 @@ export function getLastActivity(deps: LedgerDeps, familyId: string): Promise<Dat
 
 export function countTransactions(deps: LedgerDeps, familyId: string): Promise<number> {
   return queryRepo.countTransactions(deps.db, familyId);
+}
+
+/** @staff-safe Families with at least one transaction in the Dhaka month (YYYY-MM); a count only. */
+export function countActiveFamilies(deps: Pick<LedgerDeps, "db">, month: string): Promise<number> {
+  const { start, end } = monthRange(month);
+  return queryRepo.countActiveFamilies(deps.db, start, end);
 }
 
 /** FR-NOT-02: whether the user logged anything on this Asia/Dhaka date (YYYY-MM-DD), in any family. */
