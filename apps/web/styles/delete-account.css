@@ -1,0 +1,43 @@
+.del {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 20px 24px;
+}
+.del-card ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+.del-card__title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 8px 0 4px;
+}
+.del-card__title--gone {
+  color: var(--danger);
+}
+.del-card__title--keep {
+  color: var(--green-900, #14451a);
+}
+.del-label {
+  margin: 12px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.del .ui-otp {
+  justify-content: flex-start;
+}
+.del .ui-btn--danger {
+  margin-top: 8px;
+}
+.del-note {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.del-export {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
