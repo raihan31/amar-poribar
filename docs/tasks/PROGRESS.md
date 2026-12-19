@@ -116,7 +116,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-14 | M3 | done | f531cb5 | 2026-12-07 | M3 signed playback scope; 156 integrated PostgreSQL and MinIO checks passed |
 | T-COMM-15 | M3 | done | d87bd39 | 2026-12-19 |  |
 | T-COMM-16 | M6 | done | 1344a78 | 2026-12-19 | merged M6; verify --full ok |
-| T-COMM-17 | M6 | todo |  |  |  |
+| T-COMM-17 | M6 | done | 286a61243 | 2026-12-19 | merged into m6; verify --full OK |
 | T-COMM-18 | M6 | todo |  |  |  |
 | T-COMM-19 | M6 | todo |  |  |  |
 | T-COMM-20 | M3 | done | e8d6216 | 2026-12-07 | 152 integrated suspension, communications privacy and isolation checks passed |
