@@ -174,7 +174,7 @@ final homeRefreshProvider = Provider<Future<void> Function()>((ref) {
     final family = ref.read(activeFamilyProvider);
     if (family == null) return;
     try {
-      await ref.read(syncServiceProvider).sync(family.id);
+      await ref.read(syncServiceProvider).run(family.id);
     } catch (_) {
       // Offline or server trouble: the screen keeps showing local data.
     }

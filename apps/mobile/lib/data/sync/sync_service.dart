@@ -9,20 +9,92 @@ class SyncSummary {
 
   /// Reference data parts (budgets, members, ...) that could not be refreshed; their old cache stays.
   final List<String> referenceErrors;
+  final SyncOutcome outcome;
+  final String? error;
   const SyncSummary(
     this.pushed,
     this.pulled,
     this.rejectedReasons, [
     this.referenceErrors = const [],
+    this.outcome = SyncOutcome.ok,
+    this.error,
   ]);
+
+  const SyncSummary.failed(this.outcome, [this.error])
+      : pushed = 0,
+        pulled = 0,
+        rejectedReasons = const [],
+        referenceErrors = const [];
+
+  bool get ok => outcome == SyncOutcome.ok;
 }
+
+/// How a [SyncService.run] ended. `busy` means another sync (maybe in the background isolate) holds the lock.
+enum SyncOutcome { ok, offline, unauthorized, error, busy }
 
 /// Syncs the local database with apps/api (SRS FR-SYNC-05). The server is one more replica: it gets our
 /// new changes, we get what we have not downloaded yet, and per record the greater HLC wins on both sides.
 class SyncService {
   final LocalStore store;
   final ApiClient api;
-  SyncService(this.store, this.api);
+  SyncService(
+    this.store,
+    this.api, {
+    DateTime Function()? now,
+    this.lockTimeout = const Duration(minutes: 2),
+  }) : _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
+  final Duration lockTimeout;
+  static const lockKey = 'sync_lock';
+
+  /// Takes the cross-isolate lock kept in `Meta('sync_lock')` (epoch ms of the start). A lock older than
+  /// [lockTimeout] is treated as left behind by a dead worker.
+  Future<bool> _acquire() async {
+    final held = int.tryParse(await store.getMeta(lockKey) ?? '');
+    final nowMs = _now().millisecondsSinceEpoch;
+    if (held != null && nowMs - held < lockTimeout.inMilliseconds) {
+      return false;
+    }
+    await store.setMeta(lockKey, '$nowMs');
+    return true;
+  }
+
+  Future<void> _release() => store.setMeta(lockKey, '0');
+
+  /// Local changes the server has not got yet plus texts waiting for the AI (shown as "জমা আছে").
+  Future<int> pendingCount() async {
+    final pushedSeq = int.parse(await store.getMeta(_pushedKey) ?? '0');
+    final batch = await store.changesAfter(
+      pushedSeq,
+      includePrivate: true,
+      limit: 1000,
+    );
+    final queued =
+        (await store.pending()).where((p) => p.status == 'queued').length;
+    return batch.rows.length + queued;
+  }
+
+  /// Like [sync] but never throws: returns a [SyncSummary] whose `outcome` tells what happened.
+  /// UI-triggered and worker-triggered runs never overlap.
+  Future<SyncSummary> run(String familyId) async {
+    if (!await _acquire()) return const SyncSummary.failed(SyncOutcome.busy);
+    try {
+      return await sync(familyId);
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) {
+        return SyncSummary.failed(SyncOutcome.unauthorized, e.message);
+      }
+      return SyncSummary.failed(
+        e.status == 0 ? SyncOutcome.offline : SyncOutcome.error,
+        e.message,
+      );
+    } catch (e) {
+      return SyncSummary.failed(SyncOutcome.error, '$e');
+    } finally {
+      await _release();
+    }
+  }
 
   static const _pushedKey = 'server_pushed_seq';
   String _cursorKey(String familyId) => 'server_cursor:$familyId';

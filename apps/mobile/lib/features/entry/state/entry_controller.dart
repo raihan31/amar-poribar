@@ -48,7 +48,7 @@ final entryAfterSaveProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     try {
       final family = await ref.read(currentFamilyProvider.future);
-      await ref.read(syncServiceProvider).sync(family.id);
+      await ref.read(syncServiceProvider).run(family.id);
       await _speakBudgetAlerts(ref);
     } catch (_) {
       // Offline is fine: the next sync catches up.
