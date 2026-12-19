@@ -213,4 +213,106 @@ describe("sync routes (db)", () => {
     });
     // 1200 rows are applied one by one, so on a busy machine this needs more than the 30s default.
   }, 180_000);
+
+  const events = (sql: (s: TemplateStringsArray) => Promise<{ name: string }[]>) =>
+    sql`select name from platform.outbox where name like 'ledger.Transaction%' order by id`;
+
+  it("applied change publishes the matching event", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const id = randomUUID();
+      await sync(t, owner, familyId, [row({ id, hlc: hlc(-5000) })]);
+      await sync(t, owner, familyId, [row({ id, amountPaisa: 70_000, hlc: hlc(-4000) })]);
+      await sync(t, owner, familyId, [row({ id, hlc: hlc(-3000), deletedAt: new Date().toISOString() })]);
+      expect((await events(sql as never)).map((e) => e.name)).toEqual([
+        "ledger.TransactionCreated.v1",
+        "ledger.TransactionUpdated.v1",
+        "ledger.TransactionDeleted.v1",
+      ]);
+    });
+  });
+
+  it("stale change publishes nothing", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const id = randomUUID();
+      await sync(t, owner, familyId, [row({ id, hlc: hlc(-1000) })]);
+      await sync(t, owner, familyId, [row({ id, amountPaisa: 1, hlc: hlc(-9000) })]);
+      expect(await events(sql as never)).toHaveLength(1);
+    });
+  });
+
+  it("rejected change publishes nothing", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const res = (await sync(t, owner, familyId, [row({ categoryId: randomUUID() })])).json<SyncBody>();
+      expect(res.rejected[0]?.reason).toBe("unknown_reference");
+      expect(await events(sql as never)).toHaveLength(0);
+    });
+  });
+
+  it("viewer is 403", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const viewer = await t.login("01744444444");
+      await join(t, owner, familyId, viewer, "viewer");
+      await sync(t, viewer, familyId, [row()], null, 403);
+      expect(await events(sql as never)).toHaveLength(0);
+    });
+  });
+
+  it("private row of another user never appears in changes", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const member = await t.login("01755555555");
+      await join(t, owner, familyId, member);
+      const secret = row({ isPrivate: true });
+      await sync(t, owner, familyId, [secret]);
+      const view = (await sync(t, member, familyId)).json<SyncBody>();
+      expect(view.changes.transactions).toEqual([]);
+      expect(JSON.stringify(view)).not.toContain(secret.id as string);
+    });
+  });
+
+  it("clock drift returns 400 clock_drift", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const res = await sync(t, owner, familyId, [row({ hlc: hlc(30 * 3600 * 1000) })], null, 400);
+      expect(res.json<{ error: { code: string } }>().error.code).toBe("clock_drift");
+      expect(await events(sql as never)).toHaveLength(0);
+    });
+  });
+
+  it("same push twice leaves one row and one event", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const r = row();
+      await sync(t, owner, familyId, [r]);
+      await sync(t, owner, familyId, [r]);
+      const rows = await sql`select id from ledger.transactions`;
+      expect(rows).toHaveLength(1);
+      expect(await events(sql as never)).toHaveLength(1);
+    });
+  });
+
+  it("savepoint isolation: one duplicate trx_id does not reject the rest", async () => {
+    await withTestDb(async ({ db, sql }) => {
+      const t = await buildTestApp({ db, sql });
+      const { owner, familyId } = await setup(t);
+      const a = row({ trxId: "ZZ99YY88" });
+      const dup = row({ trxId: "ZZ99YY88" });
+      const c = row();
+      const res = (await sync(t, owner, familyId, [a, dup, c])).json<SyncBody>();
+      expect(res.rejected).toEqual([{ id: dup.id, reason: "duplicate_trx_id" }]);
+      expect(res.applied).toBe(2);
+      expect(await events(sql as never)).toHaveLength(2);
+    });
+  });
 });

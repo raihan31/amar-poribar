@@ -1,6 +1,6 @@
 import { SyncTransactionSchema, type SyncRequest, type SyncTransaction } from "@amar-poribar/shared";
 import { HttpError } from "../../../platform/errors.js";
-import { ClockDriftError, formatHlc, parseHlc, receiveHlc } from "../../../platform/hlc.js";
+import { ClockDriftError } from "../../../platform/hlc.js";
 import type { FamiliesFacade } from "../../families/index.js";
 import type { LedgerFacade } from "../../ledger/index.js";
 import { formatCursor, parseCursor } from "../domain/cursor.js";
@@ -21,11 +21,9 @@ export interface SyncResponse {
   changes: { transactions: SyncTransaction[] };
 }
 
-/** One device with a wrong clock must not overwrite everyone's data (24h limit, SRS §4.3.1). */
-export function assertNoClockDrift(hlcs: readonly string[], nowMs: number = Date.now()): void {
-  let probe = parseHlc(formatHlc({ time: nowMs, counter: 0, node: "server" }));
+function assertNoClockDrift(ledger: LedgerFacade, hlcs: string[]): void {
   try {
-    for (const h of hlcs) probe = receiveHlc(probe, parseHlc(h), nowMs);
+    ledger.checkClockDrift(hlcs, Date.now());
   } catch (e) {
     if (e instanceof ClockDriftError) {
       throw new HttpError(
@@ -42,7 +40,7 @@ export function assertNoClockDrift(hlcs: readonly string[], nowMs: number = Date
  * Exchange HLC changesets with a device (SRS §4.3.1, FR-SYNC-05). Per record, the greater HLC wins,
  * so pushing the same changes twice is harmless and the result matches device-to-device merging.
  */
-export async function syncExchange(
+export async function syncRequest(
   deps: SyncDeps,
   familyId: string,
   userId: string,
@@ -68,21 +66,24 @@ export async function syncExchange(
     } else incoming.push(parsed.data);
   }
 
-  assertNoClockDrift(incoming.map((r) => r.hlc));
+  assertNoClockDrift(
+    deps.ledger,
+    incoming.map((r) => r.hlc),
+  );
 
   let applied = 0;
   for (const r of incoming) {
-    const result = await deps.ledger.applyChange(familyId, userId, role, r);
+    const result = await deps.ledger.applyRemoteChange(familyId, { userId, role }, r);
     if (result.status === "applied") applied++;
     else if (result.status === "rejected") rejected.push({ id: r.id, reason: result.reason });
   }
 
-  const page = await deps.ledger.listChangesAfter(familyId, userId, role, cursor, PAGE);
+  const page = await deps.ledger.listChangesSince(familyId, userId, cursor, PAGE);
   return {
-    cursor: formatCursor(page.cursor),
+    cursor: formatCursor(page.lastSeq),
     more: page.more,
     applied,
     rejected,
-    changes: { transactions: page.changes },
+    changes: { transactions: page.rows },
   };
 }

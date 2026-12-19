@@ -3,7 +3,8 @@ import type { Tx } from "../../platform/events/bus.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createTransaction } from "./app/create-transaction.js";
 import type { LedgerDeps } from "./app/deps.js";
-import { applyChange, type ApplyResult } from "./app/apply-sync-change.js";
+import { applyRemoteChange, type ApplyResult } from "./app/apply-remote-change.js";
+import { checkClockDrift } from "./app/check-clock-drift.js";
 import {
   assertRefs,
   countTransactions,
@@ -17,7 +18,7 @@ import {
 import { onFamilyDeleted } from "./app/on-family-deleted.js";
 import type { Viewer } from "./domain/viewer.js";
 import type { VisibleFilter } from "./infra/query-repo.js";
-import { listChangesAfter, type ChangesPage } from "./app/list-for-sync.js";
+import { listChangesSince, type ChangesPage } from "./app/list-changes.js";
 import { askQueries, type AskQueries } from "./app/ask-queries.js";
 import { getMonthTotals, getRangeTotals, type MonthTotals, type RangeTotals } from "./app/month-totals.js";
 import { remittanceByMonth, type RemittanceByMonth } from "./app/remittance.js";
@@ -98,8 +99,16 @@ export interface LedgerFacade {
   listForExport(familyId: string, userId: string, range: { start: Date; end: Date }): AsyncIterable<ExportRow>;
   /** Remittance received vs. spending for each month from `from` to `to` (YYYY-MM, inclusive). */
   remittanceByMonth(familyId: string, userId: string, from: string, to: string): Promise<RemittanceByMonth>;
-  listChangesAfter(familyId: string, userId: string, role: Role, seq: number, limit?: number): Promise<ChangesPage>;
-  applyChange(familyId: string, userId: string, role: Role, row: SyncTransaction): Promise<ApplyResult>;
+  /** Sync download: tombstones included, other members' private rows excluded; `lastSeq` is the next cursor. */
+  listChangesSince(familyId: string, viewerUserId: string, cursorSeq: number, limit?: number): Promise<ChangesPage>;
+  /** Merge one device row (greater HLC wins). Publishes the matching ledger event only when `applied`. */
+  applyRemoteChange(
+    familyId: string,
+    actor: { userId: string; role: Role },
+    change: SyncTransaction,
+  ): Promise<ApplyResult>;
+  /** Throws `ClockDriftError` when any HLC is more than 24h ahead of `nowMs`. */
+  checkClockDrift(hlcs: string[], nowMs: number): void;
   /** Runs inside the caller's transaction; also registered for `families.FamilyCreated.v1`. */
   seedDefaults(tx: Tx, familyId: string, ownerUserId?: string | null): Promise<void>;
 }
@@ -172,9 +181,10 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       assertRefs: (familyId, refs) => assertRefs(ctx.db, familyId, refs),
       listForExport: (familyId, userId, range) => totalsRepo.exportRows(ctx.db, familyId, { userId }, range),
       remittanceByMonth: (familyId, userId, from, to) => remittanceByMonth(deps, familyId, userId, from, to),
-      listChangesAfter: (familyId, userId, role, seq, limit) =>
-        listChangesAfter(deps, familyId, userId, role, seq, limit),
-      applyChange: (familyId, userId, role, row) => applyChange(deps, familyId, userId, role, row),
+      listChangesSince: (familyId, viewerUserId, cursorSeq, limit) =>
+        listChangesSince(deps, familyId, viewerUserId, cursorSeq, limit),
+      applyRemoteChange: (familyId, actor, change) => applyRemoteChange(deps, familyId, actor, change),
+      checkClockDrift,
       seedDefaults: (tx, familyId, ownerUserId = null) => seedDefaults(tx, familyId, ownerUserId),
     };
   },
