@@ -66,14 +66,14 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-LED-06 | M2 | done | 24fb13441 | 2026-11-13 |  |
 | T-LED-07 | M2 | done | 6498258fe | 2026-11-13 |  |
 | T-LED-08 | M2 | done | 90a1a1cf1 | 2026-11-13 |  |
-| T-LED-09 | M7 | todo |  |  |  |
+| T-LED-09 | M7 | done | 931993f | 2026-12-19 | merged into m7; verify --full OK |
 | T-LED-10 | M7 | todo |  |  |  |
 | T-LED-11 | M7 | todo |  |  |  |
 | T-BUD-01 | M2 | done | 714fcb0 | 2026-11-11 |  |
 | T-BUD-02 | M2 | done | e3d9a3034 | 2026-11-13 |  |
 | T-BUD-03 | M2 | done | c5237e6e8 | 2026-11-13 |  |
 | T-BUD-04 | M7 | todo |  |  |  |
-| T-REC-01 | M7 | todo |  |  |  |
+| T-REC-01 | M7 | done | be49231 | 2026-12-19 | merged into m7; verify --full OK |
 | T-REC-02 | M7 | todo |  |  |  |
 | T-REC-03 | M7 | todo |  |  |  |
 | T-AI-01 | M2 | done | 00a3169 | 2026-11-11 |  |
@@ -120,7 +120,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-18 | M6 | done | 55b748c52 | 2026-12-19 | merged into m6, verify --full ok |
 | T-COMM-19 | M6 | done | 968db847d | 2026-12-19 | merged into m6, verify --full ok |
 | T-COMM-20 | M3 | done | e8d6216 | 2026-12-07 | 152 integrated suspension, communications privacy and isolation checks passed |
-| T-SHOP-01 | M7 | todo |  |  |  |
+| T-SHOP-01 | M7 | done | 0f5f928 | 2026-12-19 | merged into m7; verify --full OK |
 | T-SHOP-02 | M7 | todo |  |  |  |
 | T-SHOP-03 | M7 | todo |  |  |  |
 | T-LEND-01 | M8 | todo |  |  |  |
@@ -207,11 +207,11 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-51 | M0 | done | 9d236d5 | 2026-11-10 |  |
 | T-MOB-52 | M0 | done | 3ebde75 | 2026-11-10 |  |
 | T-MOB-53 | M4 | done | 2ebf433 | 2026-12-19 | merged into m4; verify --full ok |
-| T-MOB-54 | M7 | todo |  |  |  |
-| T-MOB-55 | M7 | todo |  |  |  |
+| T-MOB-54 | M7 | done | 1c4ce60 | 2026-12-19 | merged into m7; verify --full OK |
+| T-MOB-55 | M7 | done | 67b15b6 | 2026-12-19 | merged into m7; verify --full OK |
 | T-MOB-56 | M7 | todo |  |  |  |
 | T-MOB-57 | M7 | todo |  |  |  |
-| T-MOB-58 | M7 | todo |  |  |  |
+| T-MOB-58 | M7 | done | e968046 | 2026-12-19 | merged into m7; verify --full OK |
 | T-MOB-59 | M7 | todo |  |  |  |
 | T-MOB-60 | M7 | todo |  |  |  |
 | T-MOB-61 | M7 | todo |  |  |  |
