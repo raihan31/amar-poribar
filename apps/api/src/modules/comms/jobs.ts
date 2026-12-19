@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { defineJob, type JobDefinition } from "../../platform/jobs/define.js";
+import type { Db } from "../../platform/db.js";
 import type { ModuleContext } from "../../platform/module.js";
 import { BACKFILL_JOB, runBackfillOnce, type BackfillDeps } from "./app/backfill.js";
 
+import { CALL_RETENTION_JOB, runCallRetention } from "./app/call-retention.js";
 import { DELETE_MEDIA_JOB, deleteMessageMedia } from "./app/delete-message.js";
 import {
   MEDIA_ORPHANS_JOB,
@@ -69,6 +71,19 @@ export function mediaOrphansJob(deps: MediaRetentionDeps): JobDefinition {
     cronData: {},
     handler: async () => {
       await runMediaOrphans(deps);
+    },
+  });
+}
+
+/** `comms.call-retention` daily 02:45 Asia/Dhaka (T-COMM-18): call records ended over 90 days ago are deleted. */
+export function callRetentionJob(deps: { db: Db; clock: () => Date }): JobDefinition {
+  return defineJob({
+    name: CALL_RETENTION_JOB,
+    schema: z.object({}).passthrough(),
+    cron: "45 2 * * *",
+    cronData: {},
+    handler: async () => {
+      await runCallRetention(deps.db, deps.clock());
     },
   });
 }
