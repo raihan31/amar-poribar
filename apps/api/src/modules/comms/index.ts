@@ -26,6 +26,8 @@ import { getCommsCounts, type CommsCounts } from "./app/staff-counts.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { eraseUser, exportUserData, registerCommsPrivacyHooks } from "./app/privacy-hooks.js";
 import { bindCallFrames } from "./app/calls.js";
+import { createCallRing } from "./app/call-ring.js";
+import { callRoutes } from "./http/call-routes.js";
 import { callsRepo } from "./infra/calls.repo.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { mediaRoutes } from "./http/media-routes.js";
@@ -38,7 +40,13 @@ import { rtcRoutes } from "./http/rtc-routes.js";
 import { receiptRoutes } from "./http/receipt-routes.js";
 import { commsRoutes } from "./http/routes.js";
 import { voiceNoteRoutes } from "./http/voice-note-routes.js";
-import { backfillConversationsJob, mediaOrphansJob, mediaRetentionJob, registerMessageMediaCleanup } from "./jobs.js";
+import {
+  backfillConversationsJob,
+  callRetentionJob,
+  mediaOrphansJob,
+  mediaRetentionJob,
+  registerMessageMediaCleanup,
+} from "./jobs.js";
 export * from "./events.js";
 
 export type { Phrase, SystemCard };
@@ -149,6 +157,20 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     const retention = { db: ctx.db, storage: ctx.storage, clock: ctx.clock };
     ctx.jobs.register(mediaRetentionJob(retention));
     ctx.jobs.register(mediaOrphansJob(retention));
+    ctx.jobs.register(callRetentionJob({ db: ctx.db, clock: ctx.clock }));
+    // Ring timeout, missed calls and the incoming-call push (T-COMM-18).
+    const ring = createCallRing({
+      db: ctx.db,
+      bus: ctx.bus,
+      clock: ctx.clock,
+      hub: ctx.realtime,
+      jobs: ctx.jobs,
+      notify: (input) => notify(ctx, input),
+      getUserName: async (userId) => (await families.getUserLabels([userId])).get(userId) ?? "",
+      onError: (err, what) => ctx.logger.warn({ err: String(err) }, `comms: ${what} failed`),
+    });
+    ctx.jobs.register(ring.job);
+    callRoutes(app, { ring });
     registerCommsPrivacyHooks(ctx, ctx.privacyHooks);
     // Presence and typing (T-COMM-12).
     const presence = createPresenceFor(ctx);
@@ -177,6 +199,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
         hub: ctx.realtime,
         authz,
         groupCallsEnabled: () => ctx.flags.isOn("comms_group_calls"),
+        onRinging: (info) => ring.onRinging(info),
         logger: ctx.logger,
         onError: (err, what) => ctx.logger.warn({ err: String(err) }, `comms: ${what} failed`),
       });

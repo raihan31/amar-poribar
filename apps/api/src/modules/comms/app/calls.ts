@@ -30,6 +30,15 @@ export interface CallLogger {
   debug(fields: Record<string, unknown>, msg: string): void;
 }
 
+export interface RingingInfo {
+  callId: string;
+  familyId: string;
+  initiatorId: string;
+  mode: string;
+  startedAt: Date;
+  recipientIds: string[];
+}
+
 export interface CallsDeps {
   db: Db;
   bus: EventBus;
@@ -38,6 +47,8 @@ export interface CallsDeps {
   authz: Pick<CommsAuthz, "assertFamilyMember">;
   /** Flag `comms.group_calls` (T-COMM-19); off allows a single recipient. */
   groupCallsEnabled?: () => Promise<boolean>;
+  /** Called after `call.invite` frames went out, with the recipients that are ringing (T-COMM-18: push and ring timeout). */
+  onRinging?: (info: RingingInfo) => Promise<void>;
   disconnectGraceMs?: number;
   logger?: CallLogger;
   onError?: (err: unknown, what: string) => void;
@@ -67,6 +78,8 @@ function parse<S extends z.ZodType>(schema: S, frame: unknown): z.infer<S> {
   return r.data;
 }
 
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
 interface Notice {
   userId: string;
   frame: FrameInput;
@@ -74,6 +87,37 @@ interface Notice {
 
 interface Ended {
   outcome: CallOutcome;
+}
+
+/** Ends the session inside the transaction: settles participants, writes the outcome, publishes the event. */
+export async function finishCallSession(
+  deps: { bus: EventBus; logger?: CallLogger },
+  tx: Tx,
+  call: CallRow,
+  participants: ParticipantRow[],
+  reason: EndReason,
+  endedBy: string | null,
+  at: Date,
+): Promise<Ended> {
+  const answered = call.answeredAt !== null;
+  const outcome = decideOutcome({
+    answered,
+    reason,
+    endedByInitiator: endedBy === call.initiatorId,
+    invitees: participants.filter((p) => p.userId !== call.initiatorId).map((p) => p.state),
+  });
+  await callsRepo.settleParticipants(tx, call.id, ["invited", "ringing"], "missed", at);
+  await callsRepo.settleParticipants(tx, call.id, ["joined"], "left", at);
+  await callsRepo.finish(tx, call.id, outcome, at);
+  const durationSec = answered ? Math.max(0, Math.floor((at.getTime() - call.answeredAt!.getTime()) / 1000)) : 0;
+  await deps.bus.publish(
+    tx,
+    "comms.CallEnded.v1",
+    { callId: call.id, familyId: call.familyId, outcome, durationSec },
+    { familyId: call.familyId, occurredAt: at },
+  );
+  deps.logger?.debug({ callId: call.id, outcome, durationSec }, "comms: call ended");
+  return { outcome };
 }
 
 /** Binds the `call.*` client frames to the call state machine (SRS §5.4, FR-VIDEO-01, -03, -05). */
@@ -94,35 +138,23 @@ export function bindCallFrames(router: CommsWsRouter, deps: CallsDeps): CallsSer
     );
   }
 
-  /** Ends the session inside the transaction: settles participants, writes the outcome, publishes the event. */
-  async function finishSession(
-    tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+  const finishSession = (
+    tx: Tx,
     call: CallRow,
     participants: ParticipantRow[],
     reason: EndReason,
     endedBy: string | null,
     at: Date,
-  ): Promise<Ended> {
-    const answered = call.answeredAt !== null;
-    const outcome = decideOutcome({
-      answered,
-      reason,
-      endedByInitiator: endedBy === call.initiatorId,
-      invitees: participants.filter((p) => p.userId !== call.initiatorId).map((p) => p.state),
-    });
-    await callsRepo.settleParticipants(tx, call.id, ["invited", "ringing"], "missed", at);
-    await callsRepo.settleParticipants(tx, call.id, ["joined"], "left", at);
-    await callsRepo.finish(tx, call.id, outcome, at);
-    const durationSec = answered ? Math.max(0, Math.floor((at.getTime() - call.answeredAt!.getTime()) / 1000)) : 0;
-    await bus.publish(
+  ): Promise<Ended> =>
+    finishCallSession(
+      { bus, ...(deps.logger ? { logger: deps.logger } : {}) },
       tx,
-      "comms.CallEnded.v1",
-      { callId: call.id, familyId: call.familyId, outcome, durationSec },
-      { familyId: call.familyId, occurredAt: at },
+      call,
+      participants,
+      reason,
+      endedBy,
+      at,
     );
-    deps.logger?.debug({ callId: call.id, outcome, durationSec }, "comms: call ended");
-    return { outcome };
-  }
 
   /** Frames for everybody still in the call when it ends: ringers are cancelled, joined people are told. */
   function endNotices(call: CallRow, before: ParticipantRow[], by: string, reason: string): Notice[] {
@@ -201,6 +233,20 @@ export function bindCallFrames(router: CommsWsRouter, deps: CallsDeps): CallsSer
         frame: { t: "call.rejected", callId, to: userId, reason: "busy" },
       })),
     ]);
+    if (result.free.length > 0 && deps.onRinging) {
+      try {
+        await deps.onRinging({
+          callId,
+          familyId: body.familyId,
+          initiatorId: session.userId,
+          mode: body.mode,
+          startedAt: at,
+          recipientIds: result.free,
+        });
+      } catch (err) {
+        deps.onError?.(err, "call ring");
+      }
+    }
   });
 
   // ---- call.accept / call.reject ----
@@ -359,8 +405,6 @@ export function bindCallFrames(router: CommsWsRouter, deps: CallsDeps): CallsSer
     },
   };
 }
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 function shouldFinishNow(call: CallRow, participants: ParticipantRow[]): boolean {
   return shouldFinish({
