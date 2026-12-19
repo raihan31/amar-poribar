@@ -79,7 +79,8 @@ void main() {
   final files = _fixtureDir()
       .listSync()
       .whereType<File>()
-      .where((f) => f.path.endsWith('.json'))
+      // sync.json is a list of request/response cases, checked by its own test below.
+      .where((f) => f.path.endsWith('.json') && !f.path.endsWith('/sync.json'))
       .toList()
     ..sort((a, b) => a.path.compareTo(b.path));
 
@@ -135,6 +136,26 @@ void main() {
       }
     });
   }
+
+  test('sync.json cases decode with the sync models', () {
+    final doc = _readJson(File('${_fixtureDir().path}/sync.json'));
+    final cases = (doc['cases'] as List).cast<Map<String, dynamic>>();
+    expect(cases.length, greaterThanOrEqualTo(12));
+    for (final c in cases) {
+      final name = c['name'] as String;
+      final req = c['request'] as Map<String, dynamic>;
+      final reqOut = jsonDecode(jsonEncode(SyncRequest.fromJson(req).toJson()));
+      expect(reqOut, equals(req), reason: name);
+      final res = c['response'] as Map<String, dynamic>;
+      if (c['status'] == 200) {
+        final out = jsonDecode(jsonEncode(SyncResponse.fromJson(res).toJson()));
+        expect(out, equals(res), reason: name);
+      } else {
+        final error = res['error'] as Map<String, dynamic>;
+        expect(error['code'], isA<String>(), reason: name);
+      }
+    }
+  });
 }
 
 Set<String> _schemaProps(Map<String, dynamic> s, String prefix) {

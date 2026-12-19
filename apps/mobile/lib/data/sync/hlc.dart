@@ -21,12 +21,18 @@ class Hlc implements Comparable<Hlc> {
   /// Remote clocks further ahead than this are rejected, so one wrong phone clock cannot win every merge.
   static const Duration maxDrift = Duration(hours: 24);
 
+  static final RegExp _format = RegExp(
+    r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z-[0-9A-F]{4}-.+$',
+  );
+
   factory Hlc.parse(String s) {
-    // 24 chars of ISO time, '-', 4 hex digits, '-', node id.
-    if (s.length < 30 || s[24] != '-' || s[29] != '-') {
+    // 24 chars of ISO time, '-', 4 hex digits, '-', node id (same rule as apps/api platform/hlc.ts).
+    if (!_format.hasMatch(s)) throw FormatException('Not an HLC: $s');
+    final time = DateTime.parse(s.substring(0, 24));
+    // DateTime.parse rolls impossible dates over (month 13); the text must round-trip.
+    if (time.toIso8601String() != s.substring(0, 24)) {
       throw FormatException('Not an HLC: $s');
     }
-    final time = DateTime.parse(s.substring(0, 24));
     final counter = int.parse(s.substring(25, 29), radix: 16);
     return Hlc(time, counter, s.substring(30));
   }
