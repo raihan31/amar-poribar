@@ -50,6 +50,11 @@ export function countActiveFamilies(deps: Pick<LedgerDeps, "db">, month: string)
   return queryRepo.countActiveFamilies(deps.db, start, end);
 }
 
+/** @staff-safe Families with at least one transaction in `[from, to)`; a count only (FR-ADM-02). */
+export function countActiveFamiliesBetween(deps: Pick<LedgerDeps, "db">, from: Date, to: Date): Promise<number> {
+  return queryRepo.countActiveFamiliesBetween(deps.db, from, to);
+}
+
 /** FR-NOT-02: whether the user logged anything on this Asia/Dhaka date (YYYY-MM-DD), in any family. */
 export function hasLoggedToday(deps: Pick<LedgerDeps, "db">, userId: string, dhakaDate: string): Promise<boolean> {
   const { start, end } = dayRange(dhakaDate, dhakaDate);

@@ -1078,6 +1078,145 @@
         ]
       }
     },
+    "/admin/v1/overview": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "activeFamilies": {
+                      "type": "number"
+                    },
+                    "activeFamiliesChange": {
+                      "type": "number"
+                    },
+                    "aiCostGoalPaisa": {
+                      "type": "number"
+                    },
+                    "aiCostPerActiveFamilyPaisa": {
+                      "type": "number"
+                    },
+                    "asOf": {
+                      "type": "string"
+                    },
+                    "attention": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "type": "number"
+                          },
+                          "kind": {
+                            "enum": [
+                              "quota_90",
+                              "otp_failures",
+                              "no_owner"
+                            ],
+                            "type": "string"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "normalMax": {
+                            "type": "number"
+                          },
+                          "rate": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "avgMembersGoal": {
+                      "type": "number"
+                    },
+                    "avgMembersPerFamily": {
+                      "type": "number"
+                    },
+                    "newFamiliesPerWeek": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "type": "number"
+                          },
+                          "weekStart": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "weekStart",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "oldestOpenPrivacyDays": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "openPrivacyRequests": {
+                      "type": "number"
+                    },
+                    "windowDays": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "asOf",
+                    "windowDays",
+                    "activeFamilies",
+                    "activeFamiliesChange",
+                    "avgMembersPerFamily",
+                    "avgMembersGoal",
+                    "aiCostPerActiveFamilyPaisa",
+                    "aiCostGoalPaisa",
+                    "openPrivacyRequests",
+                    "oldestOpenPrivacyDays",
+                    "attention",
+                    "newFamiliesPerWeek"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Overview (FR-ADM-02)",
+        "tags": [
+          "admin-overview"
+        ]
+      }
+    },
     "/admin/v1/plans": {
       "get": {
         "responses": {

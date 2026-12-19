@@ -610,6 +610,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview (FR-ADM-02) */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            activeFamilies: number;
+                            activeFamiliesChange: number;
+                            aiCostGoalPaisa: number;
+                            aiCostPerActiveFamilyPaisa: number;
+                            asOf: string;
+                            attention: {
+                                count?: number;
+                                /** @enum {string} */
+                                kind: "quota_90" | "otp_failures" | "no_owner";
+                                link?: string;
+                                normalMax?: number;
+                                rate?: number;
+                            }[];
+                            avgMembersGoal: number;
+                            avgMembersPerFamily: number;
+                            newFamiliesPerWeek: {
+                                count: number;
+                                weekStart: string;
+                            }[];
+                            oldestOpenPrivacyDays: number | null;
+                            openPrivacyRequests: number;
+                            windowDays: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/plans": {
         parameters: {
             query?: never;

@@ -17,6 +17,13 @@ export interface FamilySummaryRow {
   noOwner: boolean;
 }
 
+/** @staff-safe Counts only. */
+export interface FamilyOverviewStats {
+  totalFamilies: number;
+  totalMembers: number;
+  newPerWeek: { weekStart: string; count: number }[];
+}
+
 export interface FamilyAggregate {
   familyId: string;
   name: string;
@@ -139,6 +146,21 @@ export function createAggregates(deps: AggregatesDeps) {
     },
 
     countFamilies: () => familiesRepo.countFamilies(db),
+
+    async getOverviewStats(opts: { now: Date; weeks: number }): Promise<FamilyOverviewStats> {
+      const DAY = 86_400_000;
+      const dhaka = new Date(opts.now.getTime() + 6 * 3_600_000);
+      const mondayOffset = (dhaka.getUTCDay() + 6) % 7;
+      const thisMonday = Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth(), dhaka.getUTCDate()) - mondayOffset * DAY;
+      const first = thisMonday - (opts.weeks - 1) * 7 * DAY;
+      const stats = await familiesRepo.overviewStats(db, new Date(first - 6 * 3_600_000));
+      const byWeek = new Map(stats.weekly.map((w) => [w.weekStart, w.count]));
+      const newPerWeek = Array.from({ length: opts.weeks }, (_, i) => {
+        const weekStart = new Date(first + i * 7 * DAY).toISOString().slice(0, 10);
+        return { weekStart, count: byWeek.get(weekStart) ?? 0 };
+      });
+      return { totalFamilies: stats.families, totalMembers: stats.members, newPerWeek };
+    },
 
     async listFamiliesWithoutOwner(): Promise<FamilySummaryRow[]> {
       return summarise(await familiesRepo.withoutOwner(db));
