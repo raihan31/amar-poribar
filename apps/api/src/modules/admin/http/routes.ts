@@ -7,6 +7,8 @@ import type { Health } from "../app/health.js";
 import type { PlansAdmin } from "../app/plans.js";
 import { authRoutes } from "./auth-routes.js";
 import { createGuards } from "./guards.js";
+import { familyActionRoutes } from "./family-action-routes.js";
+import type { FamilyActions } from "../app/family-actions.js";
 import { familiesRoutes } from "./families-routes.js";
 import { privacyRoutes, type PrivacyRoutesDeps } from "./privacy-routes.js";
 import { healthRoutes } from "./health-routes.js";
@@ -28,6 +30,7 @@ export function adminRoutes(
   plans: PlansAdmin,
   overview: OverviewService,
   privacy?: Omit<PrivacyRoutesDeps, "auth">,
+  actions?: FamilyActions,
 ): void {
   const guards = createGuards({ auth, db, clock });
   void app.register(
@@ -35,6 +38,7 @@ export function adminRoutes(
       authRoutes(scope, auth, guards);
       auditRoutes(scope, auth, db);
       familiesRoutes(scope, auth, families);
+      if (actions) familyActionRoutes(scope, { auth, actions, db, clock });
       if (privacy) privacyRoutes(scope, { auth, ...privacy });
       healthRoutes(scope, auth, health);
       plansRoutes(scope, auth, plans);

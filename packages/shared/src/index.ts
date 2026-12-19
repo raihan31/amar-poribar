@@ -4,6 +4,7 @@ export * from "./icons.js";
 export * from "./schemas.js";
 export * from "./schemas/comms.js";
 export * from "./schemas/notifications.js";
+export * from "./schemas/admin.js";
 export * from "./schemas/comms-presence.js";
 export * from "./ws.js";
 export * from "./i18n/index.js";
