@@ -4,11 +4,13 @@ import type { StaffAuth } from "../app/staff-auth.js";
 import { auditRoutes } from "./audit-routes.js";
 import type { FamiliesAdmin } from "../app/families.js";
 import type { Health } from "../app/health.js";
+import type { PlansAdmin } from "../app/plans.js";
 import { authRoutes } from "./auth-routes.js";
 import { createGuards } from "./guards.js";
 import { familiesRoutes } from "./families-routes.js";
 import { privacyRoutes, type PrivacyRoutesDeps } from "./privacy-routes.js";
 import { healthRoutes } from "./health-routes.js";
+import { plansRoutes } from "./plans-routes.js";
 
 /** Staff API prefix (T-ADM-01). T-ADM-02 adds auth; later tasks add guards and the staff-facing routes to this plugin. */
 export const ADMIN_PREFIX = "/admin/v1";
@@ -21,6 +23,7 @@ export function adminRoutes(
   clock: () => Date,
   families: FamiliesAdmin,
   health: Health,
+  plans: PlansAdmin,
   privacy?: Omit<PrivacyRoutesDeps, "auth">,
 ): void {
   const guards = createGuards({ auth, db, clock });
@@ -31,6 +34,7 @@ export function adminRoutes(
       familiesRoutes(scope, auth, families);
       if (privacy) privacyRoutes(scope, { auth, ...privacy });
       healthRoutes(scope, auth, health);
+      plansRoutes(scope, auth, plans);
       done();
     },
     { prefix: ADMIN_PREFIX },

@@ -3,7 +3,7 @@
 // `amar/staff-safe-facade` and `amar/admin-imports-only-staff-safe` keep private fields out of them.
 // The admin HTTP layer builds its OpenAPI schemas from these types.
 import type { UsageSummary } from "../../ai/index.js";
-import type { AdminOk, FamilyBillingSummary, PlanStats } from "../../billing/index.js";
+import type { AdminOk, AdminPlanView, FamilyBillingSummary, PlanStats, PlanUpdateInput } from "../../billing/index.js";
 import type { CommsCounts } from "../../comms/index.js";
 import type {
   AdminFamilyDetail,
@@ -27,6 +27,7 @@ export type {
   AdminFamilyStatus,
   AdminOk,
   AdminPrivacyCounts,
+  AdminPlanView,
   AdminPrivacyRequest,
   AdminPrivacyRequestDetail,
   CommsCounts,
@@ -36,6 +37,7 @@ export type {
   LendingCounts,
   OtpHealth,
   PlanStats,
+  PlanUpdateInput,
   ShoppingCounts,
   SystemHealth,
   UsageSummary,

@@ -6,6 +6,7 @@ import { createPrivacyQueue } from "./app/privacy-queue.js";
 import { z } from "zod";
 import { defineJob } from "../../platform/jobs/define.js";
 import { createHealth } from "./app/health.js";
+import { createPlansAdmin } from "./app/plans.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -91,6 +92,13 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
         },
       }),
     );
+    const { billing: bl, ai: aiF } = f;
+    if (!bl || !aiF || !f.families) throw new Error("admin: billing, ai and families must be registered first");
+    const plans = createPlansAdmin({
+      db: ctx.db,
+      clock: ctx.clock,
+      ports: { billing: bl, ai: aiF, families: f.families },
+    });
     adminRoutes(
       app,
       createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }),
@@ -98,6 +106,7 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
       ctx.clock,
       families,
       health,
+      plans,
       f.privacy
         ? {
             db: ctx.db,
