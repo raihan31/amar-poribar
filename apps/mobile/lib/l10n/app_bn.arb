@@ -1564,5 +1564,33 @@
         "type": "String"
       }
     }
-  }
+  },
+  "fest_title": "উৎসবের বাজেট",
+  "fest_back": "পেছনে",
+  "fest_which": "কোন উৎসব?",
+  "fest_defaultName": "ঈদুল আযহা",
+  "fest_start": "শুরু",
+  "fest_end": "শেষ",
+  "fest_total": "মোট কত টাকা?",
+  "fest_where": "কোথায় কত?",
+  "fest_whereHint": "(আমরা একটা ভাগ ঠিক করে দিয়েছি)",
+  "fest_catAnimal": "পশু",
+  "fest_catMarket": "বাজার",
+  "fest_catClothes": "কাপড়",
+  "fest_catCharity": "দান",
+  "fest_matched": "মোট মিলেছে · বাকি {rest}",
+  "@fest_matched": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_remaining": "আরও {rest} ভাগ করতে হবে",
+  "@fest_remaining": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_over": "{rest} বেশি হয়ে গেছে",
+  "@fest_over": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_more": "{name} বাড়ান",
+  "@fest_more": {"placeholders": {"name": {"type": "String"}}},
+  "fest_less": "{name} কমান",
+  "@fest_less": {"placeholders": {"name": {"type": "String"}}},
+  "fest_endBeforeStart": "শেষের দিন শুরুর আগে হতে পারে না",
+  "fest_nameRequired": "উৎসবের নাম লিখুন",
+  "fest_amountDone": "ঠিক আছে",
+  "fest_save": "বাজেট রাখুন",
+  "fest_saveFailed": "বাজেট রাখা গেল না। আবার চেষ্টা করুন।"
 }
