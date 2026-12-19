@@ -32,8 +32,6 @@ export async function getTransaction(
     ...item!,
     trxId: row.trxId,
     aiConfidence: row.aiConfidence,
-    // Split groups, transfers and attachments arrive with T-LED-08/09 and later; the columns do not exist yet.
-    splitGroupId: null,
     toAccountId: row.toAccountId,
     attachmentUrl: await attachmentUrl(deps, row.attachmentKey),
     canEdit,

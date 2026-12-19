@@ -91,6 +91,7 @@ export function listItems(n: number, from = 0): TransactionListItem[] {
       isPrivate: false,
       isMine: true,
       hasAttachment: false,
+      splitGroupId: null,
     } satisfies TransactionListItem;
   });
 }

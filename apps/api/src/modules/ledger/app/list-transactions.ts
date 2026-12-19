@@ -57,6 +57,7 @@ export async function toListItems(
       isMine: r.createdBy === userId,
       // Attachments arrive with receipts (M7); no row has one yet.
       hasAttachment: false,
+      splitGroupId: r.splitGroupId,
     };
   });
 }

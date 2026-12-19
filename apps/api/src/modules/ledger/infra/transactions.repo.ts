@@ -49,6 +49,15 @@ export const transactionsRepo = {
     return row!;
   },
 
+  /** Live children of a split group, in creation order, as visible to the user (T-LED-10). */
+  findGroup(x: Executor, familyId: string, userId: string, groupId: string): Promise<Transaction[]> {
+    return x
+      .select()
+      .from(transactions)
+      .where(and(eq(transactions.splitGroupId, groupId), visibleTo(familyId, { userId })))
+      .orderBy(asc(transactions.syncSeq));
+  },
+
   /** Receipt photos are not synced: no HLC or sync sequence change (T-LED-09). */
   async setAttachmentKey(x: Executor, txnId: string, key: string | null): Promise<void> {
     await x.update(transactions).set({ attachmentKey: key }).where(eq(transactions.id, txnId));

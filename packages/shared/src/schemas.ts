@@ -94,6 +94,27 @@ export const CreateTransactionSchema = z
   .refine(transferShapeOk, { message: TRANSFER_SHAPE_MESSAGE, path: ["toAccountId"] });
 export type CreateTransactionInput = z.infer<typeof CreateTransactionSchema>;
 
+/** Split receipt (FR-TXN-08): 2 to 10 expense lines, total at most ৳1 crore, created as sibling rows. */
+export const SplitLineSchema = z.object({
+  categoryId: z.uuid(),
+  amountPaisa: AmountPaisaSchema,
+  note: z.string().max(500).optional(),
+});
+export const CreateSplitSchema = z
+  .object({
+    occurredAt: z.iso.datetime({ offset: true }),
+    accountId: z.uuid(),
+    note: z.string().max(500).optional(),
+    source: TransactionSourceSchema.default("manual"),
+    attachmentKey: z.string().min(1).max(300).optional(),
+    lines: z.array(SplitLineSchema).min(2).max(10),
+  })
+  .refine((v) => v.lines.reduce((sum, l) => sum + l.amountPaisa, 0) <= MAX_AMOUNT_PAISA, {
+    message: "Total is more than ৳1 crore",
+    path: ["lines"],
+  });
+export type CreateSplitInput = z.infer<typeof CreateSplitSchema>;
+
 /** Editable fields only; TrxID and source are fixed once recorded (FR-TXN-03, FR-TXN-04). */
 export const UpdateTransactionSchema = z
   .object({
@@ -170,6 +191,8 @@ export const TransactionListItemSchema = z.object({
   isPrivate: z.boolean(),
   isMine: z.boolean(),
   hasAttachment: z.boolean(),
+  /** Children of one split receipt share this id; null for ordinary entries (T-LED-10). */
+  splitGroupId: z.uuid().nullable(),
 });
 export type TransactionListItem = z.infer<typeof TransactionListItemSchema>;
 
@@ -177,7 +200,6 @@ export type TransactionListItem = z.infer<typeof TransactionListItemSchema>;
 export const TransactionDetailSchema = TransactionListItemSchema.extend({
   trxId: z.string().nullable(),
   aiConfidence: z.number().nullable(),
-  splitGroupId: z.uuid().nullable(),
   toAccountId: z.uuid().nullable(),
   attachmentUrl: z.string().nullable(),
   canEdit: z.boolean(),
@@ -392,6 +414,8 @@ export const SyncTransactionSchema = z.object({
   accountId: z.uuid().nullable().optional(),
   /** Optional so existing mobile builds keep working (T-LED-08). */
   toAccountId: z.uuid().nullable().optional(),
+  /** Optional so existing mobile builds keep working (T-LED-10). */
+  splitGroupId: z.uuid().nullable().optional(),
   note: z.string().max(500).nullable().optional(),
   counterparty: z.string().max(120).nullable().optional(),
   trxId: z.string().max(40).nullable().optional(),

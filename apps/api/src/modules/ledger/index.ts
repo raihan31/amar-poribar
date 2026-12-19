@@ -37,6 +37,7 @@ import { accountsRoutes } from "./http/accounts.routes.js";
 import { categoriesRoutes } from "./http/categories.routes.js";
 import { attachmentRoutes } from "./http/attachment-routes.js";
 import { transactionsRoutes } from "./http/transactions.routes.js";
+import { splitRoutes } from "./http/split-routes.js";
 import type { Account, Category } from "./infra/catalog.repo.js";
 import { totalsRepo, type ExportRow } from "./infra/totals.repo.js";
 import { transactionsRepo, type Transaction } from "./infra/transactions.repo.js";
@@ -167,6 +168,8 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     families.bindActivityPort({ getLastActivity: (familyId) => getLastActivity(deps, familyId) });
     accountsRoutes(app, deps);
     categoriesRoutes(app, deps);
+    // Registered first: `/transactions/split` must not be read as a transaction id.
+    splitRoutes(app, deps);
     transactionsRoutes(app, deps);
     attachmentRoutes(app, deps);
     // Invariant, not a notification: a family without categories must not exist (SRS §3.5).

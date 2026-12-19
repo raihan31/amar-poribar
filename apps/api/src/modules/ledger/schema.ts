@@ -73,6 +73,8 @@ export const transactions = ledgerSchema.table(
     aiConfidence: real("ai_confidence"),
     /** Object key of the receipt photo (T-LED-09); not synced, so changing it never stamps a change. */
     attachmentKey: text("attachment_key"),
+    /** Children of one split receipt share this id; there is no parent row (T-LED-10). */
+    splitGroupId: uuid("split_group_id"),
     isPrivate: boolean("is_private").notNull().default(false),
     // identity.users.id
     createdBy: uuid("created_by").notNull(),
@@ -87,6 +89,7 @@ export const transactions = ledgerSchema.table(
   },
   (t) => [
     check("transfer_needs_destination", sql`(${t.type} = 'transfer') = (${t.toAccountId} is not null)`),
+    index("txn_family_split_idx").on(t.familyId, t.splitGroupId),
     index("txn_family_seq_idx").on(t.familyId, t.syncSeq),
     index("txn_family_time_idx")
       .on(t.familyId, t.occurredAt.desc(), t.id.desc())
