@@ -1,4 +1,5 @@
 import type { Config } from "../config.js";
+import { MemoryMailer, SmtpMailer, type Mailer } from "../mailer.js";
 import { MemoryPayments } from "./fakes/memory-payments.js";
 import { MemoryPush } from "./fakes/memory-push.js";
 import { MemorySms } from "./fakes/memory-sms.js";
@@ -10,6 +11,7 @@ export interface Ports {
   sms: SmsGateway;
   push: PushSender;
   payments: PaymentGateway;
+  mailer: Mailer;
 }
 
 /** A configured provider whose adapter is not part of this build: it fails loudly on use and never pretends to send. */
@@ -31,7 +33,8 @@ export const isUnavailablePort = (port: object): boolean => unavailablePorts.has
  * fakes otherwise. `overrides` lets tests inject their own instances.
  */
 export function createPorts(
-  config: Pick<Config, "smsGateway" | "pushProvider" | "paymentProvider">,
+  config: Pick<Config, "smsGateway" | "pushProvider" | "paymentProvider"> &
+    Partial<Pick<Config, "smtpUrl" | "mailFrom">>,
   overrides: Partial<Ports> = {},
 ): Ports {
   return {
@@ -40,5 +43,10 @@ export function createPorts(
     payments:
       overrides.payments ??
       (config.paymentProvider === "fake" ? new MemoryPayments() : unavailable<PaymentGateway>("Payment gateway")),
+    mailer:
+      overrides.mailer ??
+      (config.smtpUrl
+        ? new SmtpMailer({ url: config.smtpUrl, from: config.mailFrom ?? "noreply@amar-poribar.test" })
+        : new MemoryMailer()),
   };
 }

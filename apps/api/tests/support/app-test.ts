@@ -8,6 +8,7 @@ import type { PrivacyHooks } from "../../src/platform/privacy-hooks.js";
 import type { ObjectStorage } from "../../src/platform/storage/storage.js";
 import { LocalFanout } from "../../src/platform/realtime/fanout.js";
 import { testConfig } from "./config.js";
+import { MemoryMailer } from "../../src/platform/mailer.js";
 import { MemoryPush } from "../../src/platform/ports/fakes/memory-push.js";
 import { MemorySms } from "../../src/platform/ports/fakes/memory-sms.js";
 import {
@@ -66,6 +67,7 @@ export async function buildTestApp(opts: BuildTestAppOptions) {
   const fakes = {
     sms: new MemorySms(),
     push: new MemoryPush(),
+    mailer: new MemoryMailer(),
     limiter: (opts.dbLimiter
       ? new DbLimiter(opts.sql)
       : opts.realOtpLimits
@@ -80,7 +82,7 @@ export async function buildTestApp(opts: BuildTestAppOptions) {
     db: opts.db,
     deps: {
       sql: opts.sql,
-      ports: { sms: fakes.sms, push: fakes.push },
+      ports: { sms: fakes.sms, push: fakes.push, mailer: fakes.mailer },
       limiter: fakes.limiter,
       jobs,
       fanout: new LocalFanout(),

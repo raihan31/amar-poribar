@@ -60,7 +60,10 @@ describe("staff auth routes", () => {
     expect((await t.app.inject({ method: "GET", url: "/admin/v1/me", headers: t.as(family) })).statusCode).toBe(401);
 
     const staffId = me.json().id as string;
-    expect((await post(`/admin/v1/staff/${staffId}/reset-totp`, {}, h)).statusCode).toBe(204);
+    expect(
+      (await post(`/admin/v1/staff/${staffId}/reset-totp`, { reason: "Lost the phone with the authenticator" }, h))
+        .statusCode,
+    ).toBe(204);
     expect((await t.app.inject({ method: "GET", url: "/admin/v1/me", headers: h })).statusCode).toBe(401);
   });
 });
