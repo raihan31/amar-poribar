@@ -1,4 +1,5 @@
 import { registerNotificationsEraseHook } from "./privacy-hooks.js";
+import { registerProcessing, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import type { InboxKind } from "@amar-poribar/shared";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { deliverInvite, registerNotificationHandlers, type HandlerDeps } from "./app/handlers.js";
@@ -183,3 +184,13 @@ function notifierIdentity(ctx: ModuleContext): NotifierIdentity {
     removeDeviceToken: (token) => identity.removeToken(token),
   };
 }
+
+registerProcessing({
+  module: "notifications",
+  dataTypes: ["push tokens", "notification inbox"],
+  purpose: "Push and in-app notifications",
+  legalBasis: "Contract; consent for push",
+  retention: `${RETENTION_TEXT.inbox} for inbox items`,
+  processors: ["fcm", "hosting"],
+  crossBorder: true,
+});

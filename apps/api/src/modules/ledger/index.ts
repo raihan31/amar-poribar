@@ -1,4 +1,5 @@
 import type { CreateTransactionInput, Role, SyncTransaction } from "@amar-poribar/shared";
+import { registerProcessing, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import type { Tx } from "../../platform/events/bus.js";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { createTransaction } from "./app/create-transaction.js";
@@ -220,3 +221,13 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "ledger",
+  dataTypes: ["transactions", "amounts", "categories", "notes", "receipt photos"],
+  purpose: "Family income and expense records",
+  legalBasis: "Contract",
+  retention: `${RETENTION_TEXT.softDeletedTransactions} after soft delete, receipts ${RETENTION_TEXT.media}`,
+  processors: ["storage", "hosting"],
+  crossBorder: false,
+});

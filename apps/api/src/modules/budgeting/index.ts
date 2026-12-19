@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 import type { Viewer } from "../ledger/index.js";
 import type { AlertDeps, BudgetingDeps } from "./app/deps.js";
 import { onTransactionChanged } from "./app/on-transaction-changed.js";
@@ -57,3 +58,13 @@ export const budgetingModule: ModuleDefinition<BudgetingFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "budgeting",
+  dataTypes: ["budgets", "savings goals"],
+  purpose: "Budget tracking",
+  legalBasis: "Contract",
+  retention: RETENTION_LIFE_OF_ACCOUNT,
+  processors: ["hosting"],
+  crossBorder: false,
+});

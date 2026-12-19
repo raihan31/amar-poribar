@@ -34,6 +34,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "admin:cli": "pnpm --filter @amar-poribar/api admin:cli",
+    "privacy:ropa": "pnpm --filter @amar-poribar/api exec tsx scripts/generate-ropa.ts",
     "arch": "depcruise apps/api/src --config .dependency-cruiser.cjs && pnpm --filter @amar-poribar/api exec vitest run src/architecture.test.ts",
     "openapi:check": "turbo run build --filter=@amar-poribar/api^... && pnpm --filter @amar-poribar/api openapi:build -- --check",
     "test:db": "turbo run test:db --filter=@amar-poribar/api --concurrency=1",

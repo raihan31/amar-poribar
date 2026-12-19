@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 import { referenceRoute } from "./http/reference-route.js";
 import { syncRoutes } from "./http/sync-route.js";
 export * from "./events.js";
@@ -32,3 +33,13 @@ export const syncModule: ModuleDefinition<SyncFacade> = {
     return { name: "sync" };
   },
 };
+
+registerProcessing({
+  module: "sync",
+  dataTypes: ["change log of entries", "device identifiers"],
+  purpose: "Offline sync between devices",
+  legalBasis: "Contract",
+  retention: RETENTION_LIFE_OF_ACCOUNT,
+  processors: ["hosting"],
+  crossBorder: false,
+});

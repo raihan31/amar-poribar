@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 export * from "./events.js";
 
 /** Public surface of the shopping module. Other modules may import only this file (SRS R1). */
@@ -30,3 +31,13 @@ export const shoppingModule: ModuleDefinition<ShoppingFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "shopping",
+  dataTypes: ["shopping lists and items"],
+  purpose: "Shared shopping lists",
+  legalBasis: "Contract",
+  retention: RETENTION_LIFE_OF_ACCOUNT,
+  processors: ["hosting"],
+  crossBorder: false,
+});

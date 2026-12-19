@@ -1,4 +1,5 @@
 import { isUnavailablePort } from "../../platform/ports/index.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import type { SmsGateway as SmsPort } from "../../platform/ports/sms-gateway.js";
 import type { SmsGateway as ProviderGateway } from "./infra/sms/sms-gateway.js";
 import { randomUUID } from "node:crypto";
@@ -243,3 +244,13 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "identity",
+  dataTypes: ["phone number", "name", "password hash", "session and device data", "consent records", "OTP challenges"],
+  purpose: "Account sign-in and identity",
+  legalBasis: "Contract (providing the service); consent for the privacy policy",
+  retention: `${RETENTION_TEXT.otp} for OTP challenges; otherwise ${RETENTION_LIFE_OF_ACCOUNT}`,
+  processors: ["sms", "hosting"],
+  crossBorder: false,
+});
