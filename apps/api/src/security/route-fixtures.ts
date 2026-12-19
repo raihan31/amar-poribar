@@ -62,6 +62,7 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     body: { mediaType: "image/png", imageBase64: "A".repeat(200) },
   }),
   "GET /v1/families/{familyId}/ai/summary": (c) => ({ params: fam(c), query: { month: MONTH } }),
+  "GET /v1/families/{familyId}/ai/usage": (c) => ({ params: fam(c), query: { month: MONTH } }),
   "GET /v1/families/{familyId}/budgets": (c) => ({ params: fam(c), query: { month: MONTH } }),
   "PUT /v1/families/{familyId}/budgets": (c) => ({
     params: fam(c),
