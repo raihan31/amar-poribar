@@ -18,10 +18,11 @@ class MemoryStore implements AiStore {
   };
   reserve = async (familyId: string, month: string, _feature: string, limit: number) => {
     const used = await this.requestsUsed(familyId, month);
-    if (used >= limit) return false;
+    if (used >= limit) return "monthly" as const;
     this.used.set(`${familyId}:${month}`, used + 1);
-    return true;
+    return "ok" as const;
   };
+  purgeDaily = async () => 0;
   release = async (familyId: string, month: string) => {
     this.used.set(`${familyId}:${month}`, Math.max(0, (await this.requestsUsed(familyId, month)) - 1));
   };
@@ -63,6 +64,7 @@ async function build(opts: { client?: AiClient; quota?: number; store?: MemorySt
     db: {},
     config: undefined,
     clock: () => NOW,
+    jobs: { register() {} },
     facades: {
       families: {
         requireRole: async () => ({ role: "owner", family: { id: "f", name: "f", role: "owner" } }),
@@ -156,6 +158,7 @@ describe("ai routes (fake model)", () => {
       db: {},
       config: undefined,
       clock: () => NOW,
+      jobs: { register() {} },
       facades: {
         families: {
           requireRole: async () => ({ role: "owner", family: { id: "f", name: "f", role: "owner" } }),

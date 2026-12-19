@@ -246,6 +246,13 @@
       "when": 1797703058305,
       "tag": "0034_privacy_erase_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797703095595,
+      "tag": "0035_ai_usage_daily",
+      "breakpoints": true
     }
   ]
 }

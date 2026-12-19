@@ -74,6 +74,7 @@ async function harness(
     db,
     config: undefined,
     clock: () => clock.now,
+    jobs: { register() {} },
     flags: { isOn: async (n: string) => n === "billing" && !!opts.flagsOn },
     facades: {
       families: {
@@ -201,6 +202,7 @@ describe("ai quota usage (db)", () => {
         db,
         config: undefined,
         clock: () => NOW,
+        jobs: { register() {} },
         facades: {
           families: {
             requireRole: async () => ({ role: "owner", family: { id: "f", name: "f", role: "owner" } }),
