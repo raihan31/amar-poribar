@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { defineJob } from "../../platform/jobs/define.js";
+import {
+  ERASURE_RETRY_JOB,
+  ERASURE_SWEEP_JOB,
+  runEraseRetry,
+  runErasureSweep,
+  type ErasureDeps,
+} from "./app/erasure.js";
 import { cleanupExpiredExports, EXPORT_JOB, runExport, type ExportDeps } from "./app/export-job.js";
 
 export const jobs: readonly never[] = [];
@@ -23,6 +30,32 @@ export function exportCleanupJob(deps: ExportDeps) {
     handler: async () => {
       const removed = await cleanupExpiredExports(deps);
       deps.logger?.info({ removed }, "privacy.export-cleanup");
+    },
+  });
+}
+
+/** `privacy.erasure-sweep`, hourly: starts erasures whose 30-day grace has passed (FR-PRIV-04). */
+export function erasureSweepJob(deps: ErasureDeps) {
+  return defineJob({
+    name: ERASURE_SWEEP_JOB,
+    schema: z.object({}).passthrough(),
+    cron: "0 * * * *",
+    handler: async () => {
+      const started = await runErasureSweep(deps);
+      deps.logger?.info({ started }, ERASURE_SWEEP_JOB);
+    },
+  });
+}
+
+/** `privacy.erase-retry`, every 30 minutes: retries modules that did not finish (up to 24 hours). */
+export function eraseRetryJob(deps: ErasureDeps) {
+  return defineJob({
+    name: ERASURE_RETRY_JOB,
+    schema: z.object({}).passthrough(),
+    cron: "*/30 * * * *",
+    handler: async () => {
+      const retried = await runEraseRetry(deps);
+      deps.logger?.info({ retried }, ERASURE_RETRY_JOB);
     },
   });
 }

@@ -56,6 +56,14 @@ export interface FamiliesFacade {
   canEditAll(role: Role): boolean;
   canAssignRole(actor: Role, target: Role): boolean;
   canManageMember(actor: Role, current: Role): boolean;
+  /**
+   * FR-PRIV-04 precondition: owned families split into `blocking` (other members, no other owner) and `solo`
+   * (no other member; scheduled for deletion with the user).
+   */
+  ownedFamiliesForErasure(userId: string): Promise<{
+    blocking: { id: string; name: string }[];
+    solo: { id: string; name: string }[];
+  }>;
   /** FR-FAM-07. Users must be the owner and pick an admin; staff may pick any member (`by: "staff"`). */
   transferOwnership(
     familyId: string,
@@ -159,6 +167,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
         if (!q) throw new HttpError(404, "not_found", "Family not found");
         return q;
       },
+      ownedFamiliesForErasure: (userId) => memberRepo.ownedForErasure(ctx.db, userId),
       transferOwnership: (familyId, toUserId, actor) => transferOwnership(deps, { familyId, toUserId, actor }),
       suspendFamily: (familyId, reason, actor) => suspendFamily(deps, familyId, reason, actor),
       unsuspendFamily: (familyId, actor) => unsuspendFamily(deps, familyId, actor),

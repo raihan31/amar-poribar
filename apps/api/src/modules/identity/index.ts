@@ -62,6 +62,13 @@ export interface IdentityFacade {
   removeToken(token: string): Promise<void>;
   /** Marks a device as seen now (used by the WebSocket hub). */
   touchDevice(userId: string, deviceId: string): Promise<void>;
+  /**
+   * Erasure grace start (FR-PRIV-04): marks the user as pending erasure and revokes every session. Sign-in still
+   * works but yields tokens limited to the cancel path.
+   */
+  disableUser(userId: string): Promise<void>;
+  /** Cancels the erasure mark; the next token refresh or sign-in is a normal one. */
+  enableUser(userId: string): Promise<void>;
   /** Used only inside identity. */
   createUserIfMissing(phone: string): Promise<{ id: string }>;
 }
@@ -122,7 +129,12 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       clock: ctx.clock,
       pepper: config.otpPepper,
     });
-    const sessions = createSessionService({ repo: createSessionRepo(ctx.db), tokens, clock: ctx.clock });
+    const sessions = createSessionService({
+      repo: createSessionRepo(ctx.db),
+      tokens,
+      clock: ctx.clock,
+      erasurePending: (id) => users.isErasurePending(id),
+    });
     registerAuthenticate(app, (sid) => sessions.isSessionRevoked(sid));
     ctx.jobs.register(purgeOtpJob({ db: ctx.db, clock: ctx.clock }));
     ctx.jobs.register(purgeSessionsJob({ db: ctx.db, clock: ctx.clock }));
@@ -183,6 +195,11 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       listDeviceTokens: (ids) => devices.listTokens(ids),
       removeToken: (token) => devices.removeToken(token),
       touchDevice: (userId, deviceId) => devices.touch(userId, deviceId, ctx.clock()),
+      async disableUser(userId) {
+        await users.setErasureRequested(userId, ctx.clock());
+        await sessions.logoutAll(userId);
+      },
+      enableUser: (userId) => users.setErasureRequested(userId, null),
       createUserIfMissing: (phone) => users.upsertByPhone(phone),
     };
   },

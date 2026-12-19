@@ -239,6 +239,13 @@
       "when": 1797701780791,
       "tag": "0033_admin_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797703058305,
+      "tag": "0034_privacy_erase_progress",
+      "breakpoints": true
     }
   ]
 }
