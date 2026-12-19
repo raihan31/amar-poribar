@@ -34,6 +34,7 @@ jobs:
       - run: node tools/design/extract-strings.mjs --check
       - run: node --test tools/eslint-rules/*.test.mjs
       - run: node --test tools/verify.test.mjs
+      - run: pnpm check:runbooks
       # Migrations are generated SQL files; schema push is never allowed (T-PLAT-31).
       - run: pnpm no-drizzle-push
 
