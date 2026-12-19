@@ -67,7 +67,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-LED-07 | M2 | done | 6498258fe | 2026-11-13 |  |
 | T-LED-08 | M2 | done | 90a1a1cf1 | 2026-11-13 |  |
 | T-LED-09 | M7 | done | 931993f | 2026-12-19 | merged into m7; verify --full OK |
-| T-LED-10 | M7 | todo |  |  |  |
+| T-LED-10 | M7 | done | b1f798d | 2026-12-19 | merged into m7; verify --full ok |
 | T-LED-11 | M7 | todo |  |  |  |
 | T-BUD-01 | M2 | done | 714fcb0 | 2026-11-11 |  |
 | T-BUD-02 | M2 | done | e3d9a3034 | 2026-11-13 |  |
@@ -209,12 +209,12 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-53 | M4 | done | 2ebf433 | 2026-12-19 | merged into m4; verify --full ok |
 | T-MOB-54 | M7 | done | 1c4ce60 | 2026-12-19 | merged into m7; verify --full OK |
 | T-MOB-55 | M7 | done | 67b15b6 | 2026-12-19 | merged into m7; verify --full OK |
-| T-MOB-56 | M7 | todo |  |  |  |
-| T-MOB-57 | M7 | todo |  |  |  |
+| T-MOB-56 | M7 | done | 3f14e7a | 2026-12-19 | merged into m7; verify --full ok |
+| T-MOB-57 | M7 | done | 84d3fcb | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-58 | M7 | done | e968046 | 2026-12-19 | merged into m7; verify --full OK |
-| T-MOB-59 | M7 | todo |  |  |  |
-| T-MOB-60 | M7 | todo |  |  |  |
-| T-MOB-61 | M7 | todo |  |  |  |
+| T-MOB-59 | M7 | done | 8102704 | 2026-12-19 | merged into m7; verify --full ok |
+| T-MOB-60 | M7 | done | fbfbf53 | 2026-12-19 | merged into m7; verify --full ok |
+| T-MOB-61 | M7 | done | bb7c3b1 | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-62 | M7 | todo |  |  |  |
 | T-MOB-63 | M7 | todo |  |  |  |
 | T-MOB-64 | M5 | done | 15ad283 | 2026-12-19 | merged into m5; verify --full OK |
