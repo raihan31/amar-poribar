@@ -26,6 +26,9 @@ import { createSessionService } from "./app/session-service.js";
 import { createSessionRepo } from "./infra/session-repo.js";
 import { registerAuthenticate } from "./http/authenticate.js";
 import { registerJwt } from "./infra/jwt.js";
+import { eraseUser } from "./app/erase-user.js";
+import { cancelErasure, markErasureRequested } from "./app/erasure-state.js";
+import { createErasureRepo } from "./infra/erasure-repo.js";
 import { createUserRepo } from "./infra/user-repo.js";
 export * from "./events.js";
 
@@ -69,6 +72,12 @@ export interface IdentityFacade {
   disableUser(userId: string): Promise<void>;
   /** Cancels the erasure mark; the next token refresh or sign-in is a normal one. */
   enableUser(userId: string): Promise<void>;
+  /** Records that the user asked for erasure (FR-PRIV-04). No-op once erased. */
+  markErasureRequested(userId: string, at: Date): Promise<void>;
+  /** Clears the erasure request. No-op once erased. */
+  cancelErasure(userId: string): Promise<void>;
+  /** Anonymises the user and publishes `identity.UserErased.v1`; idempotent. */
+  eraseUser(userId: string): Promise<void>;
   /** Used only inside identity. */
   createUserIfMissing(phone: string): Promise<{ id: string }>;
 }
@@ -138,6 +147,7 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
     registerAuthenticate(app, (sid) => sessions.isSessionRevoked(sid));
     ctx.jobs.register(purgeOtpJob({ db: ctx.db, clock: ctx.clock }));
     ctx.jobs.register(purgeSessionsJob({ db: ctx.db, clock: ctx.clock }));
+    const erasure = createErasureRepo(ctx.db);
     const devices = createDeviceRepo(ctx.db);
     ctx.jobs.register(purgeDevicesJob({ db: ctx.db, clock: ctx.clock }));
     deviceRoutes(app, { devices, clock: ctx.clock });
@@ -200,6 +210,15 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
         await sessions.logoutAll(userId);
       },
       enableUser: (userId) => users.setErasureRequested(userId, null),
+      async markErasureRequested(userId, at) {
+        await markErasureRequested(erasure, userId, at);
+      },
+      async cancelErasure(userId) {
+        await cancelErasure(erasure, userId);
+      },
+      async eraseUser(userId) {
+        await eraseUser({ repo: erasure, bus: ctx.bus, clock: ctx.clock }, userId);
+      },
       createUserIfMissing: (phone) => users.upsertByPhone(phone),
     };
   },
