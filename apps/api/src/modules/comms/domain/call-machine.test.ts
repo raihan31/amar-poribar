@@ -24,6 +24,10 @@ describe("participant transitions", () => {
     ["left", "accept", null],
     ["left", "leave", null],
     ["ringing", "leave", null],
+    ["ringing", "join", "joined"],
+    ["missed", "join", "joined"],
+    ["declined", "join", null],
+    ["left", "join", null],
   ];
   it.each(table)("%s + %s -> %s", (from, event, to) => {
     expect(nextParticipantState(from, event)).toBe(to);

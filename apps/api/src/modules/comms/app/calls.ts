@@ -49,10 +49,13 @@ export interface CallsService {
   stop(): void;
 }
 
+/** Group calls: up to four people in total, so at most three invitees (T-COMM-19). */
+export const MAX_INVITEES = 3;
+
 const Uuid = z.uuid();
 const InviteSchema = z.object({
   familyId: Uuid,
-  to: z.array(Uuid).min(1).max(8),
+  to: z.array(Uuid).min(1).max(MAX_INVITEES),
   mode: z.enum(["video", "audio"]).default("video"),
 });
 const EndSchema = z.object({ reason: z.enum(["hangup", "failed"]).default("hangup") });
@@ -203,21 +206,37 @@ export function bindCallFrames(router: CommsWsRouter, deps: CallsDeps): CallsSer
     ]);
   });
 
-  // ---- call.accept / call.reject ----
-  router.handle("call.accept", async ({ session, frame }) => {
-    const callId = frame.callId;
-    const at = clock();
-    const notices = await db.transaction(async (tx): Promise<Notice[]> => {
-      const { call, me } = await load(tx, callId, session.userId);
-      if (me.state === "joined") return [];
-      const next = nextParticipantState(me.state, "accept");
-      if (!next) throw new FrameError("invalid");
-      await callsRepo.setParticipant(tx, callId, session.userId, next, at);
-      await callsRepo.markAnswered(tx, callId, at);
-      return [{ userId: call.initiatorId, frame: { t: "call.accepted", callId, by: session.userId } }];
+  // ---- call.accept / call.join: a participant enters the call; everybody already joined is told ----
+  for (const type of ["call.accept", "call.join"] as const) {
+    router.handle(type, async ({ session, frame }) => {
+      const callId = frame.callId;
+      const at = clock();
+      const notices = await db.transaction(async (tx): Promise<Notice[]> => {
+        await callsRepo.lockUsers(tx, [session.userId]);
+        const { call, participants, me } = await load(tx, callId, session.userId);
+        if (me.state === "joined") return [];
+        const next = nextParticipantState(me.state, type === "call.join" ? "join" : "accept");
+        if (!next) throw new FrameError("invalid");
+        const other = await callsRepo.findLiveCallId(tx, session.userId);
+        if (other && other !== callId) throw new FrameError("busy");
+        await callsRepo.setParticipant(tx, callId, session.userId, next, at);
+        await callsRepo.markAnswered(tx, callId, at);
+        const out: Notice[] = [];
+        if (type === "call.accept") {
+          out.push({ userId: call.initiatorId, frame: { t: "call.accepted", callId, by: session.userId } });
+        }
+        for (const p of participants) {
+          if (p.state !== "joined" || p.userId === session.userId) continue;
+          out.push({
+            userId: p.userId,
+            frame: { t: "call.participant", callId, userId: session.userId, state: "joined" },
+          });
+        }
+        return out;
+      });
+      await deliver(notices);
     });
-    await deliver(notices);
-  });
+  }
 
   router.handle("call.reject", async ({ session, frame }) => {
     const callId = frame.callId;
