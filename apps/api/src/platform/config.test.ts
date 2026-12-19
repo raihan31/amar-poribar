@@ -5,6 +5,8 @@ const prod = {
   NODE_ENV: "production",
   JWT_SECRET: "a".repeat(40),
   OTP_PEPPER: "b".repeat(40),
+  STAFF_JWT_SECRET: "c".repeat(40),
+  STAFF_TOTP_ENC_KEY: Buffer.alloc(32, 2).toString("base64"),
   SMS_GATEWAY: "sslwireless",
 };
 
@@ -20,6 +22,14 @@ describe("config", () => {
     expect(c.turnTtlSeconds).toBe(3600);
     expect(c.role).toBe("all");
     expect(Object.isFrozen(c)).toBe(true);
+  });
+
+  it("staff secrets: production requires them, they differ from JWT_SECRET, key is 32 bytes", () => {
+    expect(() => loadConfig({ ...prod, STAFF_JWT_SECRET: undefined })).toThrow(/STAFF_JWT_SECRET/);
+    expect(() => loadConfig({ ...prod, STAFF_JWT_SECRET: prod.JWT_SECRET })).toThrow(/differ from JWT_SECRET/);
+    expect(() => loadConfig({ ...prod, STAFF_TOTP_ENC_KEY: undefined })).toThrow(/STAFF_TOTP_ENC_KEY/);
+    expect(() => loadConfig({ ...prod, STAFF_TOTP_ENC_KEY: "c2hvcnQ=" })).toThrow(/32 bytes/);
+    expect(loadConfig({}).staffTotpEncKey).toBeTruthy();
   });
 
   it("production requires OTP_PEPPER of at least 32 characters", () => {

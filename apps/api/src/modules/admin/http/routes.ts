@@ -1,14 +1,15 @@
 import type { FastifyInstance } from "fastify";
+import type { StaffAuth } from "../app/staff-auth.js";
+import { authRoutes } from "./auth-routes.js";
 
-/** Staff API prefix (T-ADM-01). Later tasks add auth, guards and the staff-facing routes to this plugin. */
+/** Staff API prefix (T-ADM-01). T-ADM-02 adds auth; later tasks add guards and the staff-facing routes to this plugin. */
 export const ADMIN_PREFIX = "/admin/v1";
 
 /** @staff-safe registers routes only and returns nothing (tag needed for the admin import lint rule). */
-export function adminRoutes(app: FastifyInstance): void {
+export function adminRoutes(app: FastifyInstance, auth: StaffAuth): void {
   void app.register(
     (scope, _opts, done) => {
-      // Routes are added by T-ADM-02 onwards.
-      void scope;
+      authRoutes(scope, auth);
       done();
     },
     { prefix: ADMIN_PREFIX },

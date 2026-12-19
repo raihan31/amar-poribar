@@ -27,6 +27,7 @@ import { createSessionRepo } from "./infra/session-repo.js";
 import { registerAuthenticate } from "./http/authenticate.js";
 import { registerJwt } from "./infra/jwt.js";
 import { eraseUser } from "./app/erase-user.js";
+import { revokeAllSessions } from "./infra/revoke-all-sessions.js";
 import { cancelErasure, markErasureRequested } from "./app/erasure-state.js";
 import { getOtpHealth, type OtpHealth } from "./infra/otp-health.js";
 import { createErasureRepo } from "./infra/erasure-repo.js";
@@ -36,7 +37,7 @@ export * from "./events.js";
 export type { UserBasics, OtpHealth };
 export type { UserId, UserSummary, UserWithPhone } from "./app/get-user.js";
 export type { DeviceToken };
-export { maskPhone, POLICY_VERSION };
+export { maskPhone, POLICY_VERSION, revokeAllSessions };
 
 /** Public surface of the identity module. Other modules may import only this file (SRS R1). */
 export interface IdentityFacade {
@@ -83,6 +84,8 @@ export interface IdentityFacade {
   purgeOtpChallenges(before: Date): Promise<number>;
   /** Sign-in codes issued and verified in `[from, to)`; counts only (FR-ADM-10). @staff-safe */
   getOtpHealth(range: { from: Date; to: Date }): Promise<OtpHealth>;
+  /** Revokes every active family session (breach response, `admin:cli revoke-all-sessions`); returns the count. */
+  revokeAllSessions(): Promise<number>;
   /** Used only inside identity. */
   createUserIfMissing(phone: string): Promise<{ id: string }>;
 }
@@ -226,6 +229,7 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       async eraseUser(userId) {
         await eraseUser({ repo: erasure, bus: ctx.bus, clock: ctx.clock }, userId);
       },
+      revokeAllSessions: () => revokeAllSessions(ctx.db, ctx.clock()),
       createUserIfMissing: (phone) => users.upsertByPhone(phone),
     };
   },
