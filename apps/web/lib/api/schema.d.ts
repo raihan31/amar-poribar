@@ -2136,6 +2136,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/families/{familyId}/sync/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            accounts: ({
+                                id: string;
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                            budgets: {
+                                items: ({
+                                    categoryId: string | null;
+                                } & {
+                                    [key: string]: unknown;
+                                })[];
+                                month: string;
+                            };
+                            categories: ({
+                                id: string;
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                            entitlements: {
+                                aiQuotaMonth: number;
+                                features: {
+                                    [key: string]: boolean;
+                                };
+                                memberLimit: number;
+                            };
+                            etag: string;
+                            members: {
+                                displayName: string;
+                                /** @enum {string} */
+                                role: "owner" | "admin" | "member" | "viewer";
+                                userId: string;
+                            }[];
+                            policy: {
+                                version: string;
+                            };
+                            serverTime: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/families/{familyId}/transactions": {
         parameters: {
             query?: never;
