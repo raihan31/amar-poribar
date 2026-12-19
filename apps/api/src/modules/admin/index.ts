@@ -1,6 +1,7 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
 import { auditVerifyJob } from "./jobs.js";
+import { createFamiliesAdmin } from "./app/families.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -50,11 +51,27 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     "shopping",
   ],
   register(app, ctx) {
+    const f = ctx.facades;
+    if (!f.families || !f.identity || !f.ai || !f.billing || !f.ledger || !f.comms || !f.lending || !f.shopping)
+      throw new Error("admin: dependent modules must be registered first");
+    const families = createFamiliesAdmin({
+      db: ctx.db,
+      clock: ctx.clock,
+      families: f.families,
+      identity: f.identity,
+      ai: f.ai,
+      billing: f.billing,
+      ledger: f.ledger,
+      comms: f.comms,
+      lending: f.lending,
+      shopping: f.shopping,
+    });
     adminRoutes(
       app,
       createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }),
       ctx.db,
       ctx.clock,
+      families,
     );
     ctx.jobs.register(auditVerifyJob({ db: ctx.db, logger: ctx.logger }));
     return { name: "admin" };
