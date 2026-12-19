@@ -234,12 +234,12 @@
   opacity: 0.9;
 }
 .chat-meta .ui-iconbtn {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 48px;
+  min-height: 48px;
   color: inherit;
 }
 .chat-retry {
-  min-height: 40px;
+  min-height: 48px;
   border: 0;
   background: transparent;
   color: inherit;

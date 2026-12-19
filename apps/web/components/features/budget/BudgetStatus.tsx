@@ -20,7 +20,7 @@ export function BudgetStatus({ row }: { row: Pick<BudgetRow, "level" | "limitPai
         ? t("bud.warn", { pct: num(WARN_PERCENT) })
         : t("bud.ok");
   return (
-    <span className={`bud-status bud-status--${level}`}>
+    <span className={`bud-status bud-status--${level}`} data-status={level}>
       <Icon name={level === "exceeded" ? "alert" : level === "warning" ? "warning" : "check"} size={22} />
       <span>{text}</span>
     </span>

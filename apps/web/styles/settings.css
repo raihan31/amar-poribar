@@ -68,16 +68,24 @@
   position: relative;
   flex: none;
   width: 56px;
-  height: 32px;
+  height: 48px;
   margin: 0;
-  border-radius: 16px;
-  background: var(--border);
+  border: 0;
+  background: transparent;
   cursor: pointer;
+  --track: var(--border);
+}
+.set-switch::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 16px;
+  background: var(--track);
 }
 .set-switch::after {
   content: "";
   position: absolute;
-  top: 4px;
+  top: 12px;
   left: 4px;
   width: 24px;
   height: 24px;
@@ -85,7 +93,7 @@
   background: var(--card);
 }
 .set-switch:checked {
-  background: var(--green-700);
+  --track: var(--green-700);
 }
 .set-switch:checked::after {
   left: 28px;
@@ -96,7 +104,7 @@
   outline-offset: 2px;
 }
 .set-time {
-  min-height: 44px;
+  min-height: 48px;
   padding: 4px 10px;
   font: inherit;
   color: var(--ink);
