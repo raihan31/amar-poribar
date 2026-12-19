@@ -4,7 +4,7 @@ import { VOICE_MAX_BYTES, VOICE_MAX_MS, type Config } from "../../platform/confi
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { MAX_GET_EXPIRES_SECONDS, MAX_PUT_EXPIRES_SECONDS } from "../../platform/storage/storage.js";
 import type { FamiliesFacade } from "../families/index.js";
-import { NotImplemented, notify } from "../notifications/index.js";
+import { notify } from "../notifications/index.js";
 import { createAuthz } from "./app/authz.js";
 import { BACKFILL_JOB, backfillPending } from "./app/backfill.js";
 import { registerBudgetCardHandler } from "./app/budget-nudge.js";
@@ -25,6 +25,8 @@ import {
 import { getCommsCounts, type CommsCounts } from "./app/staff-counts.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { eraseUser, exportUserData, registerCommsPrivacyHooks } from "./app/privacy-hooks.js";
+import { bindCallFrames } from "./app/calls.js";
+import { callsRepo } from "./infra/calls.repo.js";
 import { registerWsHandlers } from "./app/ws-handlers.js";
 import { mediaRoutes } from "./http/media-routes.js";
 import { messageRoutes } from "./http/message-routes.js";
@@ -53,7 +55,7 @@ export interface CommsFacade {
   /** Posts a system card into the family group, or an explicitly supplied direct conversation. */
   publishSystemMessage(familyId: string, card: SystemCard): Promise<void>;
   publishSystemMessage(familyId: string, conversationKind: "group" | "direct", card: SystemCard): Promise<void>;
-  /** True while the user rings or is joined in an unfinished call (busy detection). Stub until T-COMM-16. */
+  /** True while the user rings or is joined in an unfinished call (busy detection).  */
   hasLiveCall(userId: string): Promise<boolean>;
   /** The user's own messages and nudges for a data export. */
   exportUserData(userId: string): ReturnType<typeof exportUserData>;
@@ -125,8 +127,6 @@ function registerNudgeRoutes(
   });
 }
 
-const notYet = (what: string) => () => Promise.reject(new NotImplemented(`comms.${what}`));
-
 export const commsModule: ModuleDefinition<CommsFacade> = {
   name: "comms",
   dependsOn: ["families", "identity", "notifications"],
@@ -154,6 +154,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     const presence = createPresenceFor(ctx);
     app.addHook("onClose", async () => presence.stop());
     // No hub without a database connection (unit tests, OpenAPI build) or on a worker.
+    let hasLiveCall = (userId: string) => callsRepo.findLiveCallId(ctx.db, userId).then((id) => id !== null);
     if (ctx.realtime) {
       ctx.bus.onInProcess("notifications.PresencePreferenceChanged.v1", (_, payload) => {
         const { userId } = payload as { userId: string };
@@ -168,6 +169,19 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       });
       bindPresenceFrames(router, presence);
       bindReceiptFrames(router, receipts);
+      // Call signalling and state machine (T-COMM-17).
+      const calls = bindCallFrames(router, {
+        db: ctx.db,
+        bus: ctx.bus,
+        clock: ctx.clock,
+        hub: ctx.realtime,
+        authz,
+        groupCallsEnabled: () => ctx.flags.isOn("comms_group_calls"),
+        logger: ctx.logger,
+        onError: (err, what) => ctx.logger.warn({ err: String(err) }, `comms: ${what} failed`),
+      });
+      hasLiveCall = (userId) => calls.hasLiveCall(userId);
+      app.addHook("onClose", async () => calls.stop());
       ctx.realtime.onDelivery("msg", (session, frame) => recordMessageDelivery(receipts, session, frame));
     }
     presenceRoutes(app, { authz, presence });
@@ -255,7 +269,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
         if (!card) throw new Error("A system card is required");
         return publishSystemMessage(cards, familyId, cardOrKind, card);
       },
-      hasLiveCall: notYet("hasLiveCall"),
+      hasLiveCall: (userId) => hasLiveCall(userId),
       exportUserData: (userId) => exportUserData(ctx.db, userId),
       eraseUser: async (userId) => {
         await eraseUser(ctx, userId);
