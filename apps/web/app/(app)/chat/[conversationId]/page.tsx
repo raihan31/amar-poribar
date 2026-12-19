@@ -196,8 +196,8 @@ export default function ChatThreadPage() {
             return (
               <Fragment key={m.clientId ?? m.id}>
                 {divider && (
-                  <li className="chat-divider" role="separator">
-                    {divider}
+                  <li className="chat-divider">
+                    <span role="separator">{divider}</span>
                   </li>
                 )}
                 <li className={m.kind === "system" ? "chat-card-item" : "chat-item"}>
