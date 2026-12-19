@@ -6,6 +6,7 @@ import '../features/accounts/ui/accounts_screen.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/session_expired_screen.dart';
 import '../features/budgets/ui/budgets_screen.dart';
+import '../features/budgets/ui/festival_new_screen.dart';
 import '../features/buzz/ui/buzz_screen.dart';
 import '../features/buzz/ui/incoming_buzz_screen.dart';
 import '../features/call/ui/call_screen.dart';
@@ -205,7 +206,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.accounts, (_) => const AccountsScreen()),
       simple(Routes.categories, (_) => const CategoriesScreen()),
       stub(Routes.recurring),
-      stub(Routes.festivalNew),
+      simple(Routes.festivalNew, (_) => const FestivalNewScreen()),
       simple(Routes.reports, (_) => const ReportsScreen()),
       stub(Routes.remit),
       stub(Routes.plans),
