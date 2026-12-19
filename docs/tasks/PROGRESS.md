@@ -153,7 +153,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-ADM-10 | M8 | done | b4e07a4 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-11 | M5 | done | 1adaa93 | 2026-12-19 | merged into m5, verify --full ok |
 | T-ADM-12 | M5 | done | 9b6a1e9 | 2026-12-19 | merged into m5; verify --full OK |
-| T-ADM-13 | M5 | todo |  |  |  |
+| T-ADM-13 | M5 | done | 11e2e5662 | 2026-12-19 | merged in m5; verify --full OK |
 | T-MOB-01 | M0 | done | c72d016d1 | 2026-11-10 |  |
 | T-MOB-02 | M0 | done | 241957e | 2026-11-10 |  |
 | T-MOB-03 | M0 | done | ebca920bf | 2026-11-10 |  |
