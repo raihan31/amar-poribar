@@ -3,6 +3,7 @@
 /// `lib/l10n/app_bn.arb`. When all 43 non-admin screens are listed the design string test turns
 /// strict.
 const Map<String, String> implementedScreens = {
+  'Bazaar': 'lib/features/shopping/ui/bazaar_screen.dart',
   'Chat': 'lib/features/chat/ui/chat_screen.dart',
   'ChatList': 'lib/features/chat/ui/conversation_list_screen.dart',
   'Buzz': 'lib/features/buzz/ui/buzz_screen.dart',
