@@ -6779,6 +6779,63 @@
         ]
       }
     },
+    "/v1/rtc/ice": {
+      "get": {
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "iceServers": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "credential": {
+                            "type": "string"
+                          },
+                          "urls": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "username": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "urls"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "ttlSeconds": {
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "ttlSeconds",
+                    "iceServers"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/v1/voice-notes/{mediaId}/confirm": {
       "post": {
         "parameters": [
