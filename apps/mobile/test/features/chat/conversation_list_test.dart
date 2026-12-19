@@ -44,13 +44,13 @@ class _Tabbed extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    body: const ConversationListScreen(),
-    bottomNavigationBar: AppBottomTabs(
-      index: 1,
-      onSelect: (_) {},
-      chatBadge: ref.watch(totalUnreadProvider),
-    ),
-  );
+        body: const ConversationListScreen(),
+        bottomNavigationBar: AppBottomTabs(
+          index: 1,
+          onSelect: (_) {},
+          chatBadge: ref.watch(totalUnreadProvider),
+        ),
+      );
 }
 
 Future<void> _pump(

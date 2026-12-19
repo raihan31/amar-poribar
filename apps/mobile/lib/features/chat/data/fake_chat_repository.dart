@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'chat_repository.dart';
 
@@ -235,6 +236,29 @@ class FakeChatRepository implements ChatRepository {
         senderId: myUserId,
         kind: 'text',
         body: body.trim(),
+        createdAt: _clock().toUtc().toIso8601String(),
+        receipt: ChatReceipt.sending,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<String> sendVoice(
+    String conversationId,
+    File file,
+    int durationMs,
+  ) async {
+    calls.add('sendVoice $conversationId');
+    final id = 'local-${++_seq}';
+    receive(
+      ChatMessage(
+        id: id,
+        conversationId: conversationId,
+        clientId: id,
+        senderId: myUserId,
+        kind: 'voice',
+        durationMs: durationMs,
         createdAt: _clock().toUtc().toIso8601String(),
         receipt: ChatReceipt.sending,
       ),

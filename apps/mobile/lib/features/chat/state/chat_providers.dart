@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../data/api/api_providers.dart';
 import '../../../data/realtime/realtime_providers.dart';
@@ -9,8 +10,16 @@ import '../../family/state/active_family.dart';
 import '../../family/state/family_providers.dart';
 import '../data/chat_repository.dart';
 import '../data/local_chat_repository.dart';
+import '../data/media_uploader.dart';
 
 export '../data/chat_repository.dart';
+
+/// Uploads voice notes: presign, `PUT`, confirm (T-MOB-45).
+final mediaUploaderProvider = Provider<MediaUploader>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return HttpMediaUploader(ref.watch(commsApiProvider), client);
+});
 
 /// Chat of the active family (T-MOB-37), rebuilt when the family changes. Registered in
 /// `realtimeCatchUpsProvider` so it fetches what was missed after every reconnect.
@@ -24,6 +33,7 @@ final Provider<ChatRepository> chatRepositoryProvider =
     events: ref.watch(realtimeClientProvider).events,
     myUserId: () => ref.read(myUserIdProvider.future),
     familyId: ref.watch(activeFamilyProvider.select((f) => f?.id)),
+    uploader: ref.watch(mediaUploaderProvider),
   );
   ref.onDispose(repo.dispose);
   // Outbox (T-MOB-40): send what was queued on app start and whenever the network comes back

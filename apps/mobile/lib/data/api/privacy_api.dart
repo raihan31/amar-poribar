@@ -17,6 +17,15 @@ class PrivacyApi {
     );
   }
 
+  /// Records the first-use voice note notice (FR-VNOTE-04).
+  Future<void> acceptVoiceConsent(String locale) async {
+    await _t.send(
+      'POST',
+      '/v1/me/consents',
+      body: {'kind': 'voice_notes', 'locale': locale},
+    );
+  }
+
   Future<PrivacyRequest> requestExport() async => PrivacyRequest.fromJson(
         await _t.send('POST', '/v1/me/export') as Map<String, dynamic>,
       );

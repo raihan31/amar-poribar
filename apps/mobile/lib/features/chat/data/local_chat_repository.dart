@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../data/api/api_exception.dart';
 import '../../../data/api/comms_api.dart';
 import '../../../data/database/database.dart';
 import '../../../data/realtime/frames.dart';
 import '../../../domain/models/api/comms.dart';
 import 'chat_repository.dart';
+import 'media_uploader.dart';
 import 'outbox_worker.dart';
 
 /// Chat cached in Drift (`conversations`, `messages`, `outbox_messages`), written through REST and
@@ -35,7 +38,9 @@ class LocalChatRepository implements ChatRepository {
     DateTime Function()? clock,
     String Function()? newId,
     OutboxTimer? retryTimer,
-  })  : _myUserId = myUserId,
+    MediaUploader? uploader,
+  })  : _uploader = uploader,
+        _myUserId = myUserId,
         _familyId = familyId,
         _clock = clock ?? DateTime.now,
         _newId = newId ?? const Uuid().v4 {
@@ -45,10 +50,7 @@ class LocalChatRepository implements ChatRepository {
     );
     _worker = OutboxWorker(
       _db,
-      send: (r) => _api.sendMessage(
-        r.conversationId,
-        {'id': r.clientId, 'body': r.body},
-      ),
+      send: _sendRow,
       onSent: _onSent,
       onRejected: _onRejected,
       timer: retryTimer,
@@ -57,6 +59,7 @@ class LocalChatRepository implements ChatRepository {
 
   final AppDatabase _db;
   final CommsApi _api;
+  final MediaUploader? _uploader;
   final Future<String?> Function() _myUserId;
   final String? _familyId;
   final DateTime Function() _clock;
@@ -560,12 +563,98 @@ class LocalChatRepository implements ChatRepository {
     return clientId;
   }
 
+  /// Text goes straight to `POST …/messages`; a voice note is uploaded first (presign, `PUT`,
+  /// confirm: the confirm call creates the message). A recording that is gone (the system
+  /// cleared its cache) is refused for good.
+  Future<Message> _sendRow(OutboxMessageRow r) async {
+    if (r.kind != 'voice') {
+      return _api.sendMessage(
+        r.conversationId,
+        {'id': r.clientId, 'body': r.body},
+      );
+    }
+    final path = r.localMediaPath;
+    final uploader = _uploader;
+    if (path == null || !File(path).existsSync() || uploader == null) {
+      throw ApiException(400, 'recording missing', code: 'media_missing');
+    }
+    final ref = await uploader.upload(
+      MediaKind.voice,
+      File(path),
+      r.durationMs ?? 0,
+      conversationId: r.conversationId,
+      clientId: r.clientId,
+    );
+    return ref.message;
+  }
+
+  @override
+  Future<String> sendVoice(
+    String conversationId,
+    File file,
+    int durationMs,
+  ) async {
+    final me = await _meId() ?? '';
+    final clientId = _newId();
+    final now = _iso(_clock());
+    await _db.transaction(() async {
+      await _db.into(_db.outboxMessages).insert(
+            OutboxMessagesCompanion.insert(
+              clientId: clientId,
+              conversationId: conversationId,
+              kind: 'voice',
+              localMediaPath: Value(file.path),
+              durationMs: Value(durationMs),
+              createdAt: now,
+            ),
+          );
+      await _db.into(_db.messages).insert(
+            MessagesCompanion.insert(
+              id: clientId,
+              conversationId: conversationId,
+              clientId: Value(clientId),
+              senderId: me,
+              kind: 'voice',
+              durationMs: Value(durationMs),
+              createdAt: now,
+              receipt: Value(ChatReceipt.sending.name),
+            ),
+          );
+      await (_db.update(_db.conversations)
+            ..where((t) => t.id.equals(conversationId)))
+          .write(
+        ConversationsCompanion(
+          lastMessageId: Value(clientId),
+          lastPreview: const Value(''),
+          lastKind: const Value('voice'),
+          lastAt: Value(now),
+        ),
+      );
+    });
+    unawaited(flushOutbox());
+    return clientId;
+  }
+
   @override
   Future<void> flushOutbox() => _worker.wake();
 
+  void _deleteRecording(OutboxMessageRow r) {
+    final path = r.localMediaPath;
+    if (path == null) return;
+    try {
+      final f = File(path);
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {}
+  }
+
   /// The server took [r] ([server] is its copy; null after a `409`, when it already had the
   /// client id: the socket or catch-up brings the copy).
-  Future<void> _onSent(OutboxMessageRow r, Message? server) =>
+  Future<void> _onSent(OutboxMessageRow r, Message? server) async {
+    await _commitSent(r, server);
+    _deleteRecording(r); // after the confirm the file is no longer needed
+  }
+
+  Future<void> _commitSent(OutboxMessageRow r, Message? server) =>
       _db.transaction(() async {
         await (_db.delete(_db.outboxMessages)
               ..where((t) => t.clientId.equals(r.clientId)))
@@ -584,7 +673,12 @@ class LocalChatRepository implements ChatRepository {
       });
 
   /// The server refused [r] for good: it leaves the queue and its bubble shows "আবার পাঠান".
-  Future<void> _onRejected(OutboxMessageRow r) => _db.transaction(() async {
+  Future<void> _onRejected(OutboxMessageRow r) async {
+    await _commitRejected(r);
+    _deleteRecording(r);
+  }
+
+  Future<void> _commitRejected(OutboxMessageRow r) => _db.transaction(() async {
         await (_db.delete(_db.outboxMessages)
               ..where((t) => t.clientId.equals(r.clientId)))
             .go();

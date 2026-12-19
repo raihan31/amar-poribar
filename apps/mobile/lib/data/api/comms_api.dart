@@ -81,6 +81,30 @@ class CommsApi {
     await _t.send('DELETE', '/v1/messages/$messageId');
   }
 
+  /// `POST /v1/conversations/:id/voice-notes {clientId, durationMs, bytes, mime}` (SRS §8.3):
+  /// a presigned `PUT` valid 10 minutes. Every attempt asks for a fresh one.
+  Future<VoiceNoteUpload> presignVoiceNote(
+    String conversationId,
+    Map<String, dynamic> body,
+  ) async =>
+      VoiceNoteUpload.fromJson(
+        await _t.send(
+          'POST',
+          '/v1/conversations/${Uri.encodeComponent(conversationId)}/voice-notes',
+          body: body,
+        ) as Map<String, dynamic>,
+      );
+
+  /// `POST /v1/voice-notes/:id/confirm {clientId}`: the message appears now.
+  Future<Message> confirmVoiceNote(String mediaId, String clientId) async =>
+      Message.fromJson(
+        await _t.send(
+          'POST',
+          '/v1/voice-notes/${Uri.encodeComponent(mediaId)}/confirm',
+          body: {'clientId': clientId},
+        ) as Map<String, dynamic>,
+      );
+
   Future<MediaDownload> mediaDownload(String mediaId) async =>
       MediaDownload.fromJson(
         await _t.send('GET', '/v1/media/${Uri.encodeComponent(mediaId)}')

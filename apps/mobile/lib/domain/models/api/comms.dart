@@ -127,6 +127,35 @@ class MediaDownload {
       );
 }
 
+/// Presigned upload of a voice note: `{mediaId, upload: {url, method: PUT, headers, expiresAt}}`.
+class VoiceNoteUpload {
+  const VoiceNoteUpload({
+    required this.mediaId,
+    required this.url,
+    this.headers = const {},
+    this.expiresAt,
+  });
+
+  final String mediaId;
+  final Uri url;
+  final Map<String, String> headers;
+  final DateTime? expiresAt;
+
+  factory VoiceNoteUpload.fromJson(Map<String, dynamic> json) {
+    final upload = json['upload'] as Map<String, dynamic>;
+    final expires = upload['expiresAt'] as String?;
+    return VoiceNoteUpload(
+      mediaId: json['mediaId'] as String,
+      url: Uri.parse(upload['url'] as String),
+      headers: {
+        for (final e in (upload['headers'] as Map? ?? const {}).entries)
+          e.key as String: e.value as String,
+      },
+      expiresAt: expires == null ? null : DateTime.parse(expires),
+    );
+  }
+}
+
 @JsonSerializable(explicitToJson: true)
 class Nudge {
   final String id;
