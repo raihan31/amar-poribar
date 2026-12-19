@@ -1420,5 +1420,43 @@
   },
   "remit_privateNote": "Private spending is not shown here.",
   "remit_buzz": "Buzz the family",
-  "remit_videoCall": "Video call"
+  "remit_videoCall": "Video call",
+  "receipt_title": "From a memo photo",
+  "receipt_intro": "Photograph the bazaar memo and I will write the lines for you.",
+  "receipt_camera": "Take a photo",
+  "receipt_gallery": "Choose from gallery",
+  "receipt_reading": "Reading the photo…",
+  "receipt_shrunk": "The photo was shrunk before sending (about 300 KB).",
+  "receipt_groups": "Split into {n} categories",
+  "@receipt_groups": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_oneGroup": "Will be saved in one category",
+  "receipt_total": "Total",
+  "receipt_listen": "Listen: \"{text}\"",
+  "@receipt_listen": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_keepPhoto": "Keep the photo",
+  "receipt_keepPhotoHint": "(deleted if you do not keep it)",
+  "receipt_no": "No",
+  "receipt_saveAll": "Keep all",
+  "receipt_save": "Keep",
+  "receipt_mismatch": "The lines do not add up to the total. Fix an amount.",
+  "receipt_offline": "No internet. The photo is saved and will be read later.",
+  "receipt_quota": "Today's AI limit is used up. Enter it by hand.",
+  "receipt_unavailable": "Cannot read photos right now. Try again soon.",
+  "receipt_tooLarge": "The photo is too big. Take another one.",
+  "receipt_problem": "Could not read anything from the photo. Take it again.",
+  "receipt_saveFailed": "Could not save. Try again.",
+  "receipt_editAmount": "Fix the amount",
+  "receipt_ok": "OK"
 }

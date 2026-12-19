@@ -1623,5 +1623,43 @@
   },
   "remit_privateNote": "ব্যক্তিগত খরচ এখানে দেখানো হয় না।",
   "remit_buzz": "পরিবারকে কম্পন দিন",
-  "remit_videoCall": "ভিডিও কল"
+  "remit_videoCall": "ভিডিও কল",
+  "receipt_title": "মেমোর ছবি থেকে",
+  "receipt_intro": "বাজারের মেমোর ছবি তুলুন, লাইনগুলো আমি লিখে দেব।",
+  "receipt_camera": "ছবি তুলুন",
+  "receipt_gallery": "গ্যালারি থেকে নিন",
+  "receipt_reading": "ছবি পড়া হচ্ছে…",
+  "receipt_shrunk": "ছবি ছোট করে পাঠানো হয়েছে (প্রায় ৩০০ কিলোবাইট)।",
+  "receipt_groups": "{n}টি খাতে ভাগ হয়েছে",
+  "@receipt_groups": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_oneGroup": "একটি খাতে রাখা হবে",
+  "receipt_total": "মোট",
+  "receipt_listen": "শুনুন: \"{text}\"",
+  "@receipt_listen": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_keepPhoto": "ছবি রাখুন",
+  "receipt_keepPhotoHint": "(না রাখলে মুছে যাবে)",
+  "receipt_no": "না",
+  "receipt_saveAll": "সব রাখুন",
+  "receipt_save": "রাখুন",
+  "receipt_mismatch": "যোগফল মেলেনি। অঙ্ক ঠিক করুন।",
+  "receipt_offline": "ইন্টারনেট নেই। ছবি রেখে দিয়েছি, পরে পড়ে দেখাব।",
+  "receipt_quota": "আজকের এআই সীমা শেষ। হাতে লিখে রাখুন।",
+  "receipt_unavailable": "এখন ছবি পড়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+  "receipt_tooLarge": "ছবিটি অনেক বড়। আরেকটি ছবি তুলুন।",
+  "receipt_problem": "ছবি থেকে কিছু বোঝা যায়নি। আবার তুলুন।",
+  "receipt_saveFailed": "রাখা যায়নি। আবার চেষ্টা করুন।",
+  "receipt_editAmount": "অঙ্ক ঠিক করুন",
+  "receipt_ok": "ঠিক আছে"
 }

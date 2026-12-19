@@ -18,7 +18,8 @@ class PendingQueue {
   Future<int> process(String familyId) async {
     var handled = 0;
     for (final item in await store.pending()) {
-      if (item.status != 'queued') continue;
+      // Receipt photos are read by the receipt repository, not as text (T-MOB-60).
+      if (item.status != 'queued' || item.source == 'receipt') continue;
       try {
         final drafts = await api.parse(familyId, item.rawText);
         await store.markParsed(item.id, [
@@ -39,7 +40,9 @@ class PendingQueue {
   /// Ready drafts waiting for confirmation, each tied to its queue row.
   Future<List<TransactionDraft>> readyDrafts() async => [
         for (final p in await store.pending())
-          if (p.status == 'ready' && p.draftJson != null)
+          if (p.status == 'ready' &&
+              p.draftJson != null &&
+              p.source != 'receipt')
             TransactionDraft.fromJson(
               jsonDecode(p.draftJson!) as Map<String, dynamic>,
             ).withPendingId(p.id),

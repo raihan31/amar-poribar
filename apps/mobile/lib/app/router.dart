@@ -28,6 +28,7 @@ import '../features/onboarding/ui/policy_screen.dart';
 import '../features/onboarding/ui/tutorial_screen.dart';
 import '../features/onboarding/ui/welcome_screen.dart';
 import '../features/privacy/ui/delete_account_screen.dart';
+import '../features/receipt/ui/receipt_screen.dart';
 import '../features/recurring/ui/recurring_screen.dart';
 import '../features/reports/ui/remit_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
@@ -192,7 +193,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         Routes.txnEdit,
         (s) => AddExpenseScreen(editId: s.pathParameters['id']!),
       ),
-      stub(Routes.receipt),
+      simple(
+        Routes.receipt,
+        (s) => ReceiptScreen(pendingId: s.uri.queryParameters['pending']),
+      ),
       stub(Routes.ruleLearn),
       simple(Routes.voiceFallback, (_) => const VoiceFallbackScreen()),
       simple(Routes.summary, (_) => const SummaryScreen()),

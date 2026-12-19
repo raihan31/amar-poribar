@@ -49,6 +49,8 @@ dependencies:
   flutter_webrtc: ^0.12.5 # WebRTC calls (T-MOB-68)
   record: ^5.1.2 # Voice note recording (T-MOB-45)
   camera: ^0.11.0 # Video message recording (T-MOB-67)
+  image_picker: ^1.1.2 # Receipt photo from camera or gallery (T-MOB-60)
+  flutter_image_compress: ^2.3.0 # Receipt photo to <= 300 KB JPEG (T-MOB-60)
   video_compress: ^3.1.3 # Video message compression and thumbnail (T-MOB-67)
   just_audio: 0.10.6
   video_player: 2.14.1
