@@ -15,6 +15,7 @@ import '../features/entry/ui/category_picker_screen.dart';
 import '../features/entry/ui/sms_paste_screen.dart';
 import '../features/entry/ui/voice_entry_screen.dart';
 import '../features/family/ui/family_screen.dart';
+import '../features/family/ui/family_switch_screen.dart';
 import '../features/family/ui/join_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/notifications/ui/notifications_screen.dart';
@@ -86,7 +87,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           from: s.uri.queryParameters['from'],
         ),
       ),
-      simple(Routes.consent, (_) => const ConsentScreen()),
+      simple(
+        Routes.consent,
+        (s) => ConsentScreen(
+          createOnly: s.uri.queryParameters['mode'] == 'create',
+        ),
+      ),
       simple(
         Routes.join,
         (s) => JoinScreen(token: s.pathParameters['token']!),
@@ -187,7 +193,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       stub(Routes.remit),
       stub(Routes.plans),
       stub(Routes.dhar),
-      stub(Routes.families),
+      simple(Routes.families, (_) => const FamilySwitchScreen()),
       simple(Routes.notifications, (_) => const NotificationsScreen()),
       stub(Routes.sync),
       stub(Routes.bazaar),
