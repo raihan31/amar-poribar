@@ -1,9 +1,11 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { getPlanCatalogue, type PlanLimits, type PlanView } from "./app/catalogue.js";
 import { createEntitlements, type Entitlements, type FeatureKey, type OverrideInput } from "./app/entitlements.js";
+import { createBillingAdmin, type AdminOk, type FamilyBillingSummary, type PlanStats } from "./app/admin-facade.js";
 import { entitlementsRoutes } from "./http/entitlements-routes.js";
 import { planRoutes } from "./http/plan-routes.js";
 export * from "./events.js";
+export type { AdminOk, FamilyBillingSummary, PlanStats };
 export type { PlanLimits, PlanView, Entitlements, FeatureKey, OverrideInput };
 
 /** Public surface of the billing module. Other modules may import only this file (SRS R1). */
@@ -18,6 +20,14 @@ export interface BillingFacade {
   assertMemberCapacity(familyId: string, currentCount: number): Promise<void>;
   /** Staff quota override; busts the cache. */
   setOverride(familyId: string, input: OverrideInput): Promise<void>;
+  /** @staff-safe */
+  getFamilyBilling(familyId: string): Promise<FamilyBillingSummary>;
+  /** @staff-safe */
+  adminChangePlan(familyId: string, planId: string, interval?: "month" | "year"): Promise<AdminOk>;
+  /** Adds `extraEntries` to the family's monthly AI entries. @staff-safe */
+  adminSetQuotaOverride(familyId: string, extraEntries: number, reason: string, staffId?: string): Promise<AdminOk>;
+  /** @staff-safe */
+  getPlanStats(): Promise<PlanStats>;
 }
 
 declare module "../../platform/module.js" {
@@ -36,6 +46,13 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
     ctx.bus.on("billing.SubscriptionChanged.v1", "billing.bust-entitlements", (e) => {
       service.invalidate(e.payload.familyId);
     });
+    const admin = createBillingAdmin({
+      db: ctx.db,
+      bus: ctx.bus,
+      entitlements: (f) => service.entitlements(f),
+      invalidate: (f) => service.invalidate(f),
+      setOverride: (f, input) => service.setOverride(f, input),
+    });
     planRoutes(app, { db: ctx.db });
     entitlementsRoutes(app, { service, requireRole: (f, u, r) => families.requireRole(f, u, r) });
     return {
@@ -45,6 +62,7 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
       assertFeature: (familyId, feature) => service.assertFeature(familyId, feature),
       assertMemberCapacity: (familyId, count) => service.assertMemberCapacity(familyId, count),
       setOverride: (familyId, input) => service.setOverride(familyId, input),
+      ...admin,
     };
   },
 };

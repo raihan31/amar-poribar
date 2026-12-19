@@ -23,6 +23,14 @@ const adminFile = `${root}/modules/admin/file.ts`;
 tester.run("staff-safe-facade", plugin.rules["staff-safe-facade"], {
   valid: [
     {
+      name: "masked phone string ok",
+      filename: facade,
+      code: `
+        export interface Row { ownerPhoneMasked: string | null; initials: string }
+        /** @staff-safe */
+        export function row(): Row { return { ownerPhoneMasked: "01*****789", initials: "AR" }; }`,
+    },
+    {
       name: "passes aggregate dto",
       filename: facade,
       code: `
@@ -37,6 +45,13 @@ tester.run("staff-safe-facade", plugin.rules["staff-safe-facade"], {
     },
   ],
   invalid: [
+    {
+      name: "return type with amountPaisa fails (alias)",
+      filename: facade,
+      code: `/** @staff-safe */
+        export function total(): Promise<{ amountPaisa: number }> { return Promise.resolve({ amountPaisa: 1 }); }`,
+      errors: [{ messageId: "privateField", data: { fn: "total", name: "amountPaisa" } }],
+    },
     {
       name: "fails when return type exposes amountPaisa",
       filename: facade,
@@ -80,6 +95,11 @@ tester.run("staff-safe-facade", plugin.rules["staff-safe-facade"], {
 tester.run("admin-imports-only-staff-safe", plugin.rules["admin-imports-only-staff-safe"], {
   valid: [
     {
+      name: "tagged symbol passes",
+      filename: adminFile,
+      code: `import { tagged } from "../families/index.ts"; void tagged;`,
+    },
+    {
       name: "admin importing a tagged function and a type passes",
       filename: adminFile,
       code: `import { tagged, type T } from "../families/index.ts"; void tagged; export type U = T;`,
@@ -87,10 +107,16 @@ tester.run("admin-imports-only-staff-safe", plugin.rules["admin-imports-only-sta
   ],
   invalid: [
     {
-      name: "admin importing an untagged function is reported",
+      name: "import of non tagged symbol fails",
       filename: adminFile,
       code: `import { untagged } from "../families/index.ts"; void untagged;`,
       errors: [{ messageId: "untagged", data: { name: "untagged" } }],
+    },
+    {
+      name: "admin importing an untagged function is reported",
+      filename: adminFile,
+      code: `import { untagged as renamed } from "../families/index.ts"; void renamed;`,
+      errors: [{ messageId: "untagged", data: { name: "renamed" } }],
     },
   ],
 });

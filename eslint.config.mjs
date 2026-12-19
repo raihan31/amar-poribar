@@ -54,7 +54,7 @@ export default tseslint.config(
   },
   {
     // Staff data boundary (SRS 11.3, DEC-18): facades tagged @staff-safe return aggregates only.
-    files: ["apps/api/src/modules/*/index.ts"],
+    files: ["apps/api/src/modules/*/index.ts", "apps/api/src/platform/health/system-health.ts"],
     plugins: { amar },
     rules: { "amar/staff-safe-facade": "error" },
   },

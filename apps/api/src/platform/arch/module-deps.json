@@ -13,5 +13,16 @@
   "shopping": ["families", "ledger"],
   "lending": ["families"],
   "privacy": ["identity", "families", "ledger", "comms"],
-  "admin": ["families", "billing", "privacy"]
+  "admin": [
+    "ai",
+    "billing",
+    "comms",
+    "families",
+    "identity",
+    "ledger",
+    "lending",
+    "notifications",
+    "privacy",
+    "shopping"
+  ]
 }

@@ -15,6 +15,7 @@ import {
   listCategories,
   listVisibleTransactions,
 } from "./app/queries.js";
+import { getLedgerCounts, type LedgerCounts } from "./infra/staff-counts.js";
 import { onFamilyDeleted } from "./app/on-family-deleted.js";
 import type { Viewer } from "./domain/viewer.js";
 import type { VisibleFilter } from "./infra/query-repo.js";
@@ -37,6 +38,7 @@ import { transactionsRepo, type Transaction } from "./infra/transactions.repo.js
 import { queryRepo } from "./infra/query-repo.js";
 export * from "./events.js";
 
+export type { LedgerCounts };
 export type {
   Account,
   Account as AccountDto,
@@ -83,6 +85,8 @@ export interface LedgerFacade {
   /** `max(updated_at)` over the family's transactions, or null when it has none. */
   getLastActivity(familyId: string): Promise<Date | null>;
   countTransactions(familyId: string): Promise<number>;
+  /** Transaction count of the last 30 days and nothing else (FR-ADM-04). @staff-safe */
+  getLedgerCounts(familyId: string): Promise<LedgerCounts>;
   /** Read public expense fields while locking concurrent transaction edits until the card commits. */
   lockPublicExpenseForChat(
     tx: Tx,
@@ -174,6 +178,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
       getCategoriesByKeys: (familyId, keys) => getCategoriesByKeys(deps, familyId, keys),
       getLastActivity: (familyId) => getLastActivity(deps, familyId),
       countTransactions: (familyId) => countTransactions(deps, familyId),
+      getLedgerCounts: (familyId) => getLedgerCounts(ctx.db, familyId, ctx.clock()),
       lockPublicExpenseForChat: async (tx, familyId, transactionId) => {
         const row = await transactionsRepo.lockById(tx, transactionId);
         if (!row || row.familyId !== familyId || row.type !== "expense" || row.isPrivate || row.deletedAt) return null;
