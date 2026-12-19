@@ -48,7 +48,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-ID-07 | M1 | done | 33cdf07f8 | 2026-11-11 |  |
 | T-ID-08 | M1 | done | 37c00b484 | 2026-11-11 |  |
 | T-ID-09 | M1 | done | 146a0cc1b | 2026-11-11 |  |
-| T-ID-10 | M5 | todo |  |  |  |
+| T-ID-10 | M5 | done | 58bb2e5 | 2026-12-19 | merged into m5; verify --full OK |
 | T-FAM-01 | M1 | done | f253746b0 | 2026-11-11 |  |
 | T-FAM-02 | M1 | done | c5c3bb1d1 | 2026-11-11 |  |
 | T-FAM-03 | M1 | done | 23a0d58f7 | 2026-11-11 |  |
@@ -79,7 +79,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-AI-01 | M2 | done | 00a3169 | 2026-11-11 |  |
 | T-AI-02 | M2 | done | 64aa31f | 2026-11-13 |  |
 | T-AI-03 | M2 | done | 3670bca64 | 2026-11-13 |  |
-| T-AI-04 | M7 | todo |  |  |  |
+| T-AI-04 | M7 | done | f1e44b6 | 2026-12-19 | merged into m5; verify --full OK |
 | T-AI-05 | M7 | todo |  |  |  |
 | T-AI-06 | M7 | todo |  |  |  |
 | T-AI-07 | M5 | todo |  |  |  |
@@ -136,12 +136,12 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-BILL-08 | M8 | todo |  |  |  |
 | T-PRIV-01 | M1 | done | 60cca5053 | 2026-11-11 |  |
 | T-PRIV-02 | M5 | done | f0c5434 | 2026-12-04 | registry in platform layer (ctx.privacyHooks); URL 300s cap |
-| T-PRIV-03 | M5 | todo |  |  |  |
+| T-PRIV-03 | M5 | done | eccf995 | 2026-12-19 | merged into m5; verify --full OK |
 | T-PRIV-04 | M5 | todo |  |  |  |
-| T-PRIV-05 | M5 | todo |  |  |  |
+| T-PRIV-05 | M5 | done | 0067088 | 2026-12-19 | merged into m5; verify --full OK |
 | T-PRIV-06 | M5 | todo |  |  |  |
 | T-PRIV-07 | M5 | todo |  |  |  |
-| T-ADM-01 | M5 | todo |  |  |  |
+| T-ADM-01 | M5 | done | b911628 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-02 | M5 | todo |  |  |  |
 | T-ADM-03 | M5 | todo |  |  |  |
 | T-ADM-04 | M5 | todo |  |  |  |
@@ -217,7 +217,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-61 | M7 | todo |  |  |  |
 | T-MOB-62 | M7 | todo |  |  |  |
 | T-MOB-63 | M7 | todo |  |  |  |
-| T-MOB-64 | M5 | todo |  |  |  |
+| T-MOB-64 | M5 | done | 15ad283 | 2026-12-19 | merged into m5; verify --full OK |
 | T-MOB-65 | M8 | todo |  |  |  |
 | T-MOB-66 | M8 | todo |  |  |  |
 | T-MOB-67 | M6 | todo |  |  |  |
