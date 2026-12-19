@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { media, messages } from "../schema.js";
 import type { Executor } from "./conversations.repo.js";
 
@@ -53,5 +53,38 @@ export const mediaRepo = {
       )
       .limit(1);
     return message ? { ...attachment, conversationId: message.conversationId } : null;
+  },
+
+  /** Oldest rows first, at most `limit`, of a status older than the cutoff (`expires_at` for ready, `created_at` for pending). */
+  async listExpiredReady(x: Executor, now: Date, limit: number) {
+    return x
+      .select({ id: media.id, storageKey: media.storageKey })
+      .from(media)
+      .where(and(eq(media.status, "ready"), lt(media.expiresAt, now)))
+      .orderBy(asc(media.expiresAt))
+      .limit(limit);
+  },
+
+  async listStalePending(x: Executor, cutoff: Date, limit: number) {
+    return x
+      .select({ id: media.id, storageKey: media.storageKey })
+      .from(media)
+      .where(and(eq(media.status, "pending"), lt(media.createdAt, cutoff)))
+      .orderBy(asc(media.createdAt))
+      .limit(limit);
+  },
+
+  /** Flips to deleted; with `tombstone` the referencing messages become tombstones too. */
+  async markRemoved(x: Executor, id: string, tombstoneAt: Date | null): Promise<void> {
+    await x
+      .update(media)
+      .set({ status: "deleted" })
+      .where(and(eq(media.id, id), sql`${media.status} <> 'deleted'`));
+    if (tombstoneAt) {
+      await x
+        .update(messages)
+        .set({ deletedAt: tombstoneAt, body: null })
+        .where(and(eq(messages.mediaId, id), isNull(messages.deletedAt)));
+    }
   },
 };

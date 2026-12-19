@@ -14,6 +14,7 @@ import type { MessageDeps } from "./app/messages.js";
 import type { NudgeStateDeps } from "./app/nudge-states.js";
 import { getPhrase, type Phrase } from "./app/phrases.js";
 import { bindReceiptFrames, recordMessageDelivery, type ReceiptDeps } from "./app/receipts.js";
+import { DEFAULT_MEDIA_FAMILY_BYTES_ALARM, listMediaAlarms, type FamilyMediaAlarm } from "./app/media-retention.js";
 import { getCommsCounts, type CommsCounts } from "./app/staff-counts.js";
 import { bindPresenceFrames, createPresence, type PresenceService } from "./app/presence.js";
 import { eraseUser, exportUserData, registerCommsPrivacyHooks } from "./app/privacy-hooks.js";
@@ -27,12 +28,12 @@ import { presenceRoutes } from "./http/presence-routes.js";
 import { receiptRoutes } from "./http/receipt-routes.js";
 import { commsRoutes } from "./http/routes.js";
 import { voiceNoteRoutes } from "./http/voice-note-routes.js";
-import { backfillConversationsJob, registerMessageMediaCleanup } from "./jobs.js";
+import { backfillConversationsJob, mediaOrphansJob, mediaRetentionJob, registerMessageMediaCleanup } from "./jobs.js";
 export * from "./events.js";
 
 export type { Phrase, SystemCard };
 
-export type { CommsCounts };
+export type { CommsCounts, FamilyMediaAlarm };
 
 /** Public surface of the comms module. Other modules may import only this file (SRS R1). */
 export interface CommsFacade {
@@ -50,6 +51,8 @@ export interface CommsFacade {
   eraseUser(userId: string): Promise<void>;
   /** @staff-safe Counts only, never message content. */
   getCommsCounts(familyId: string): Promise<CommsCounts>;
+  /** @staff-safe Families whose ready media bytes exceed MEDIA_FAMILY_BYTES_ALARM (system health, NFR-13). */
+  getMediaAlarms(): Promise<FamilyMediaAlarm[]>;
 }
 
 declare module "../../platform/module.js" {
@@ -133,6 +136,9 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     };
     receiptRoutes(app, { ...receipts, bus: ctx.bus, assertFamilyWritable });
     registerMessageMediaCleanup(ctx);
+    const retention = { db: ctx.db, storage: ctx.storage, clock: ctx.clock };
+    ctx.jobs.register(mediaRetentionJob(retention));
+    ctx.jobs.register(mediaOrphansJob(retention));
     registerCommsPrivacyHooks(ctx, ctx.privacyHooks);
     // Presence and typing (T-COMM-12).
     const presence = createPresenceFor(ctx);
@@ -234,6 +240,7 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
         await eraseUser(ctx, userId);
       },
       getCommsCounts: (familyId) => getCommsCounts(ctx.db, familyId, ctx.clock()),
+      getMediaAlarms: () => listMediaAlarms(ctx.db, config?.mediaFamilyBytesAlarm ?? DEFAULT_MEDIA_FAMILY_BYTES_ALARM),
     };
   },
 };

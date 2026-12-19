@@ -5,8 +5,7 @@ import type { Executor } from "./conversations.repo.js";
 
 export type MessageRow = typeof messages.$inferSelect & { mediaDurationMs?: number | null };
 export type MessageContent =
-  | { kind: "text"; body: string }
-  | { kind: "voice" | "video"; mediaId: string; meta: Record<string, unknown> };
+  { kind: "text"; body: string } | { kind: "voice" | "video"; mediaId: string; meta: Record<string, unknown> };
 
 export const messagesRepo = {
   async findReference(db: Executor, messageId: string) {
