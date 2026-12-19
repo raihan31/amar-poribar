@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing } from "../../platform/processing-registry.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
 import { auditVerifyJob } from "./jobs.js";
 import { createFamiliesAdmin } from "./app/families.js";
@@ -146,3 +147,13 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     return { name: "admin" };
   },
 };
+
+registerProcessing({
+  module: "admin",
+  dataTypes: ["staff accounts", "staff sessions", "audit log"],
+  purpose: "Support operations and accountability",
+  legalBasis: "Legitimate interest (security and audit)",
+  retention: "Audit log is append-only and kept for accountability",
+  processors: ["hosting"],
+  crossBorder: false,
+});

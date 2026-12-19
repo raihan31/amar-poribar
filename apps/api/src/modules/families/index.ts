@@ -1,4 +1,5 @@
 import type { Role } from "@amar-poribar/shared";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import { HttpError } from "../../platform/errors.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createAggregates } from "./app/aggregates.js";
@@ -224,3 +225,13 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "families",
+  dataTypes: ["family name", "member names and roles", "invite codes"],
+  purpose: "Family membership and invitations",
+  legalBasis: "Contract",
+  retention: `${RETENTION_TEXT.invite} for expired invites; otherwise ${RETENTION_LIFE_OF_ACCOUNT}`,
+  processors: ["hosting"],
+  crossBorder: false,
+});

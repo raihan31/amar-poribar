@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { registerProcessing, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import { VOICE_MAX_BYTES, VOICE_MAX_MS, type Config } from "../../platform/config.js";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { MAX_GET_EXPIRES_SECONDS, MAX_PUT_EXPIRES_SECONDS } from "../../platform/storage/storage.js";
@@ -256,3 +257,13 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "comms",
+  dataTypes: ["chat messages", "call logs", "voice notes"],
+  purpose: "Family chat and calls",
+  legalBasis: "Contract",
+  retention: `${RETENTION_TEXT.callLog} for call logs, ${RETENTION_TEXT.media} for media`,
+  processors: ["storage", "hosting"],
+  crossBorder: false,
+});

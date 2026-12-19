@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import type { ExportDeps } from "./app/export-job.js";
 import type { EraseReport } from "./app/export-registry.js";
 import { registerPrivacyHooks } from "./app/privacy-hooks.js";
@@ -167,3 +168,13 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "privacy",
+  dataTypes: ["export and erasure requests", "export files", "retention run counts"],
+  purpose: "Data subject requests under PDPO",
+  legalBasis: "Legal obligation",
+  retention: `${RETENTION_TEXT.exportFile} for export files`,
+  processors: ["storage", "hosting"],
+  crossBorder: false,
+});

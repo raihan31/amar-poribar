@@ -35,6 +35,7 @@ jobs:
       - run: node --test tools/eslint-rules/*.test.mjs
       - run: node --test tools/verify.test.mjs
       - run: pnpm check:runbooks
+      - run: pnpm privacy:ropa && git diff --exit-code docs/privacy
       # Migrations are generated SQL files; schema push is never allowed (T-PLAT-31).
       - run: pnpm no-drizzle-push
 

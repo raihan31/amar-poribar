@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import type { AiDeps, AiStore } from "./app/deps.js";
 import { createEntitlementsPort } from "./app/entitlements-port.js";
 import { dhakaDay } from "./app/daily-ceiling.js";
@@ -121,3 +122,13 @@ export function createAiModule(overrides: AiModuleOverrides = {}): ModuleDefinit
 }
 
 export const aiModule = createAiModule();
+
+registerProcessing({
+  module: "ai",
+  dataTypes: ["entry text (without names or full phone numbers)", "voice transcripts", "usage counters"],
+  purpose: "AI parsing of free-text and voice entries",
+  legalBasis: "Consent (AI features are opt-in)",
+  retention: `${RETENTION_TEXT.aiLog} for AI logs`,
+  processors: ["anthropic", "hosting"],
+  crossBorder: true,
+});

@@ -1,4 +1,5 @@
 import type { MonthSummary } from "@amar-poribar/shared";
+import { registerProcessing } from "../../platform/processing-registry.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import type { ReportingDeps } from "./app/deps.js";
 import { monthSummary } from "./app/month-summary.js";
@@ -32,3 +33,13 @@ export const reportingModule: ModuleDefinition<ReportingFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "reporting",
+  dataTypes: ["aggregated summaries derived from transactions"],
+  purpose: "Monthly summaries and reports",
+  legalBasis: "Contract",
+  retention: "Derived on demand; not stored beyond source records",
+  processors: ["hosting"],
+  crossBorder: false,
+});

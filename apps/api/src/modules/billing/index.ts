@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing } from "../../platform/processing-registry.js";
 import { getPlanCatalogue, type PlanLimits, type PlanView } from "./app/catalogue.js";
 import { createEntitlements, type Entitlements, type FeatureKey, type OverrideInput } from "./app/entitlements.js";
 import {
@@ -80,3 +81,13 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "billing",
+  dataTypes: ["plan and subscription state", "payment references"],
+  purpose: "Subscriptions and plan limits",
+  legalBasis: "Contract; legal obligation (tax records)",
+  retention: "Subscription records are kept while the account exists",
+  processors: ["payments", "hosting"],
+  crossBorder: false,
+});

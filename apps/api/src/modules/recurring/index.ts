@@ -1,4 +1,5 @@
 import { registerRecurringEraseHook } from "./privacy-hooks.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import type { RecurringDeps } from "./app/deps.js";
 import { listDueReminders, type DueReminder } from "./app/reminders.js";
@@ -32,3 +33,13 @@ export const recurringModule: ModuleDefinition<RecurringFacade> = {
     return { name: "recurring", listDueReminders: (today) => listDueReminders(deps, today) };
   },
 };
+
+registerProcessing({
+  module: "recurring",
+  dataTypes: ["reminders", "recurring entry schedules"],
+  purpose: "Recurring entries and bill reminders",
+  legalBasis: "Contract",
+  retention: RETENTION_LIFE_OF_ACCOUNT,
+  processors: ["hosting"],
+  crossBorder: false,
+});
