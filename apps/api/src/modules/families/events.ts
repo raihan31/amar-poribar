@@ -50,6 +50,12 @@ export interface FamilyUnsuspendedPayload {
   familyId: string;
 }
 
+export interface FamilyScheduledForDeletionPayload {
+  familyId: string;
+  /** ISO-8601 */
+  scheduledDeletionAt: string;
+}
+
 declare module "../../platform/events/types.js" {
   interface EventMap {
     "families.FamilyCreated.v1": FamilyCreatedPayload;
@@ -60,5 +66,6 @@ declare module "../../platform/events/types.js" {
     "families.FamilyDeleted.v1": FamilyDeletedPayload;
     "families.FamilySuspended.v1": FamilySuspendedPayload;
     "families.FamilyUnsuspended.v1": FamilyUnsuspendedPayload;
+    "families.FamilyScheduledForDeletion.v1": FamilyScheduledForDeletionPayload;
   }
 }

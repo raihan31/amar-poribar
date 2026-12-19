@@ -17,6 +17,8 @@ export const families = familiesSchema.table(
     status: text("status").notNull().default("active"),
     suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     suspendedReason: text("suspended_reason"),
+    /** Set when the last member was erased; `families.delete-scheduled` removes the family after this date (FR-FAM-08). */
+    scheduledDeletionAt: timestamp("scheduled_deletion_at", { withTimezone: true }),
     memberLimit: integer("member_limit").notNull().default(3),
     // identity.users.id (no cross-schema foreign key, DEC-02)
     createdBy: uuid("created_by").notNull(),

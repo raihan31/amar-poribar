@@ -26,7 +26,8 @@ import { transferOwnership, type TransferActor } from "./app/transfer-ownership.
 import { canAssignRole, canEditAll, canManageMember } from "./domain/roles.js";
 import { familiesRoutes } from "./http/families.routes.js";
 import { invitesRoutes } from "./http/invite-routes.js";
-import { purgeInvitesJob } from "./jobs.js";
+import { onUserErased } from "./app/on-user-erased.js";
+import { deleteScheduledJob, purgeInvitesJob } from "./jobs.js";
 import { transferRoutes } from "./http/transfer-routes.js";
 import { membersRoutes } from "./http/members.routes.js";
 import { familiesRepo } from "./infra/families.repo.js";
@@ -136,6 +137,9 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
     ctx.bus.on("billing.SubscriptionChanged.v1", "families.apply-plan", (e) =>
       onSubscriptionChanged({ db: ctx.db, clock: ctx.clock }, e.payload),
     );
+    ctx.bus.on("identity.UserErased.v1", "families.on-user-erased", (e) =>
+      onUserErased({ db: ctx.db, bus, clock: ctx.clock }, e.payload.userId),
+    );
     let notify: InvitePorts["notify"] | undefined;
     const invitePorts = (): InvitePorts | undefined =>
       notify
@@ -152,6 +156,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
     registerFamiliesEraseHook({ db: ctx.db, bus, identity }, ctx.privacyHooks);
     ctx.jobs.register(purgeInvitesJob({ db: ctx.db, clock: ctx.clock }));
     const admin = createAdminFacade(deps, aggregates);
+    ctx.jobs.register(deleteScheduledJob({ db: ctx.db, bus, clock: ctx.clock }));
     familiesRoutes(app, deps);
     invitesRoutes(app, deps);
     membersRoutes(app, deps);

@@ -1,0 +1,1 @@
+ALTER TABLE "families"."families" ADD COLUMN "scheduled_deletion_at" timestamp with time zone;
