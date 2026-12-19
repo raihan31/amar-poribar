@@ -24,6 +24,9 @@ export interface TenantCtx {
   voiceUploadId: string;
   /** A call of family A (GET /v1/calls/{callId}). */
   callId: string;
+  /** A shopping list and one of its items, both family A's. */
+  shoppingListId: string;
+  shoppingItemId: string;
   voiceClientId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
@@ -123,6 +126,20 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { conversationId: c.conversationId },
     body: { upTo: c.messageId },
   }),
+  "GET /v1/families/{familyId}/shopping-lists": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/shopping-lists": (c) => ({ params: fam(c), body: { name: "Isolation" } }),
+  "GET /v1/families/{familyId}/shopping-lists/{listId}": (c) => ({ params: { ...fam(c), listId: c.shoppingListId } }),
+  "POST /v1/families/{familyId}/shopping-lists/{listId}/items": (c) => ({
+    params: { ...fam(c), listId: c.shoppingListId },
+    body: { name: "Isolation" },
+  }),
+  "PATCH /v1/families/{familyId}/shopping-lists/{listId}/items/{itemId}": (c) => ({
+    params: { ...fam(c), listId: c.shoppingListId, itemId: c.shoppingItemId },
+    body: { checked: true },
+  }),
+  "DELETE /v1/families/{familyId}/shopping-lists/{listId}/items/{itemId}": (c) => ({
+    params: { ...fam(c), listId: c.shoppingListId, itemId: c.shoppingItemId },
+  }),
   "GET /v1/calls/{callId}": (c) => ({ params: { callId: c.callId } }),
   "DELETE /v1/messages/{messageId}": (c) => ({ params: { messageId: c.messageId } }),
   "POST /v1/conversations/{conversationId}/voice-notes": (c) => ({
@@ -199,7 +216,12 @@ export async function seedFamilyA(
   call: Call,
   ownerToken: string,
   recipientToken: string,
-): Promise<Omit<TenantCtx, "conversationId" | "messageId" | "voiceUploadId" | "voiceClientId" | "callId">> {
+): Promise<
+  Omit<
+    TenantCtx,
+    "conversationId" | "messageId" | "voiceUploadId" | "voiceClientId" | "callId" | "shoppingListId" | "shoppingItemId"
+  >
+> {
   const token = ownerToken;
   const me = must<{ user: { id: string } }>(await call("GET", "/v1/me", { token }), "me");
   const family = must<{ id: string }>(

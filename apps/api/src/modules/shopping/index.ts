@@ -1,4 +1,6 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerShoppingPrivacyHooks } from "./app/privacy-hooks.js";
+import { shoppingRoutes } from "./http/routes.js";
 import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 export * from "./events.js";
 
@@ -24,7 +26,11 @@ declare module "../../platform/module.js" {
 export const shoppingModule: ModuleDefinition<ShoppingFacade> = {
   name: "shopping",
   dependsOn: ["families", "ledger"],
-  register() {
+  register(app, ctx) {
+    const families = ctx.facades.families;
+    if (!families) throw new Error("shopping: families must be registered first");
+    registerShoppingPrivacyHooks({ db: ctx.db }, ctx.privacyHooks);
+    shoppingRoutes(app, { db: ctx.db, families, clock: ctx.clock });
     return {
       name: "shopping",
       getShoppingCounts: () => Promise.resolve({ lists: 0, openItems: 0 }),

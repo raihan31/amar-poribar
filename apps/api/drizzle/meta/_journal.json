@@ -281,6 +281,13 @@
       "when": 1797706359259,
       "tag": "0039_health_incidents",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797718504602,
+      "tag": "0040_shopping_init",
+      "breakpoints": true
     }
   ]
 }
