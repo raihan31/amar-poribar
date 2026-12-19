@@ -1,6 +1,6 @@
 import { HttpError } from "../../../platform/errors.js";
 import type { Transaction } from "../../ledger/index.js";
-import { dueDateIn, isDueIn } from "../domain/schedule.js";
+import { dueDateIn, isDueIn } from "../domain/due.js";
 import { templatesRepo } from "../infra/templates.repo.js";
 import type { RecurringDeps } from "./deps.js";
 
@@ -17,7 +17,8 @@ export async function confirmDraft(
   return deps.db.transaction(async (tx) => {
     const t = await templatesRepo.getForUpdate(tx, familyId, templateId);
     if (!t) throw new HttpError(404, "not_found", "Recurring entry not found");
-    if (!isDueIn(t, month)) throw new HttpError(409, "not_due", "Nothing to confirm for this month");
+    const skips = await templatesRepo.skipsFor(tx, [t.id]);
+    if (!isDueIn(t, month, skips.get(t.id))) throw new HttpError(409, "not_due", "Nothing to confirm for this month");
     const row = await deps.ledger.createTransaction(
       familyId,
       { userId },

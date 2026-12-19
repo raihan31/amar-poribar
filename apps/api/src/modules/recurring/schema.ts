@@ -1,4 +1,4 @@
-import { bigint, boolean, integer, pgSchema, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, integer, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const recurringSchema = pgSchema("recurring");
 
@@ -27,3 +27,18 @@ export const recurringTemplates = recurringSchema.table("recurring_templates", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A month the family chose to skip for a template; skipped months are not due and not reminded (FR-REC-02). */
+export const recurringSkips = recurringSchema.table(
+  "recurring_skips",
+  {
+    templateId: uuid("template_id")
+      .notNull()
+      .references(() => recurringTemplates.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    // identity.users.id
+    skippedBy: uuid("skipped_by").notNull(),
+    skippedAt: timestamp("skipped_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.templateId, t.month] })],
+);

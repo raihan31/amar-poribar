@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueDateIn, isDueIn, reminderState } from "./schedule.js";
+import { dueDateIn, isDueIn, reminderState } from "./due.js";
 
 const base = {
   dayOfMonth: 5,
@@ -32,5 +32,16 @@ describe("recurring schedule", () => {
     expect(reminderState(base, "2026-11-03")).toEqual({ due: "2026-11-05", daysUntil: 2 });
     expect(reminderState(base, "2026-11-09")).toEqual({ due: "2026-11-05", daysUntil: -4 });
     expect(reminderState({ ...base, lastConfirmedMonth: "2026-11" }, "2026-11-09")).toBeNull();
+  });
+
+  it("skipped month is not due", () => {
+    expect(isDueIn(base, "2026-03")).toBe(true);
+    expect(isDueIn(base, "2026-03", new Set(["2026-03"]))).toBe(false);
+    expect(isDueIn(base, "2026-04", new Set(["2026-03"]))).toBe(true);
+  });
+
+  it("skipped month is not reminded", () => {
+    expect(reminderState(base, "2026-03-04")).not.toBeNull();
+    expect(reminderState(base, "2026-03-04", new Set(["2026-03"]))).toBeNull();
   });
 });

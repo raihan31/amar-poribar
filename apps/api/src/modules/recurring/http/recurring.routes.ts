@@ -7,6 +7,7 @@ import { confirmDraft } from "../app/confirm-draft.js";
 import type { RecurringDeps } from "../app/deps.js";
 import { listDrafts } from "../app/list-drafts.js";
 import { listReminders } from "../app/reminders.js";
+import { skipMonth, unskipMonth } from "../app/skip.js";
 import { createTemplate, listTemplates, updateTemplate } from "../app/templates.js";
 import { docs } from "../../../platform/http/responses.js";
 
@@ -62,4 +63,20 @@ export function recurringRoutes(app: FastifyInstance, deps: RecurringDeps) {
       return reply.status(201).send(txn);
     },
   );
+
+  const skipPath = "/v1/families/:familyId/recurring/:recurringId/skip";
+
+  app.post<RecurringParams>(skipPath, { ...opts, schema: docs.object }, async (req) => {
+    const { familyId, recurringId } = req.params;
+    await deps.families.requireRole(familyId, req.user.sub, "member", { write: true });
+    const { month = currentDhakaMonth() } = parseOr400(MonthQuery, req.query);
+    return skipMonth(deps, { familyId, templateId: recurringId, userId: req.user.sub, month });
+  });
+
+  app.delete<RecurringParams>(skipPath, { ...opts, schema: docs.object }, async (req) => {
+    const { familyId, recurringId } = req.params;
+    await deps.families.requireRole(familyId, req.user.sub, "member", { write: true });
+    const { month = currentDhakaMonth() } = parseOr400(MonthQuery, req.query);
+    return unskipMonth(deps, { familyId, templateId: recurringId, month });
+  });
 }
