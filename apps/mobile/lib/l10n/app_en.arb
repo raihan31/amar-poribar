@@ -909,5 +909,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chat_voice_title": "Send a voice note",
+  "chat_voice_subtitle": "Goes to everyone · up to 1 minute",
+  "chat_voice_recording": "Recording",
+  "chat_voice_reviewing": "Listen first",
+  "chat_voice_prompt": "Hold the phone close and speak",
+  "chat_voice_info": "You can listen once before you send it.",
+  "chat_voice_discard": "Discard",
+  "chat_voice_stop": "Stop and listen",
+  "chat_voice_again": "Record again",
+  "chat_voice_send": "Send",
+  "chat_voice_tooBig": "The voice note is too big",
+  "chat_voice_consent": "Voice messages are kept on our server and deleted after 180 days.",
+  "chat_voice_consentOk": "Got it",
+  "chat_voice_startFailed": "Could not start recording"
 }

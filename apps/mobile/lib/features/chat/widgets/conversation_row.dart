@@ -14,13 +14,13 @@ import 'chat_palette.dart';
 
 /// The 20 dp icon before a preview, by the last message's kind (FR-CHAT-04).
 IconData previewIcon(String kind) => switch (kind) {
-  'voice' => Icons.mic_none,
-  'video' => Icons.videocam_outlined,
-  'nudge' => Icons.vibration,
-  'expense' => Icons.receipt_long_outlined,
-  'call' => Icons.call_outlined,
-  _ => Icons.chat_bubble_outline,
-};
+      'voice' => Icons.mic_none,
+      'video' => Icons.videocam_outlined,
+      'nudge' => Icons.vibration,
+      'expense' => Icons.receipt_long_outlined,
+      'call' => Icons.call_outlined,
+      _ => Icons.chat_bubble_outline,
+    };
 
 /// The preview line: the text itself, or the word for a non-text kind ("ভয়েস মেসেজ",
 /// "ভিডিও", "কম্পন: খেতে আসুন", "খরচ: বিদ্যুৎ বিল ৳ ২,৩৪০").
@@ -113,11 +113,11 @@ class ConversationRow extends StatelessWidget {
     final other = c.isGroup
         ? null
         : members.where((m) => m.userId == c.otherUserId).firstOrNull ??
-              Member(
-                userId: c.otherUserId ?? c.id,
-                name: c.title,
-                role: FamilyRole.member,
-              );
+            Member(
+              userId: c.otherUserId ?? c.id,
+              name: c.title,
+              role: FamilyRole.member,
+            );
     final unreadDigits = chatDigits('${c.unread}', style);
 
     return Material(
@@ -154,9 +154,8 @@ class ConversationRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: unread
-                              ? FontWeight.w700
-                              : FontWeight.w600,
+                          fontWeight:
+                              unread ? FontWeight.w700 : FontWeight.w600,
                           color: p.ink,
                         ),
                       ),

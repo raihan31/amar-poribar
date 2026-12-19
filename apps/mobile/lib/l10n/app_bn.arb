@@ -1047,5 +1047,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chat_voice_title": "ভয়েস পাঠান",
+  "chat_voice_subtitle": "সবাইকে পাঠানো হবে · সর্বোচ্চ ১ মিনিট",
+  "chat_voice_recording": "রেকর্ড হচ্ছে",
+  "chat_voice_reviewing": "শুনে নিন",
+  "chat_voice_prompt": "ফোনের কাছে মুখ রেখে বলুন",
+  "chat_voice_info": "পাঠানোর আগে একবার শুনে নিতে পারবেন।",
+  "chat_voice_discard": "বাদ",
+  "chat_voice_stop": "থামুন, শুনুন",
+  "chat_voice_again": "আবার রেকর্ড",
+  "chat_voice_send": "পাঠান",
+  "chat_voice_tooBig": "ভয়েস অনেক বড় হয়ে গেছে",
+  "chat_voice_consent": "ভয়েস মেসেজ আমাদের সার্ভারে থাকবে, ১৮০ দিন পর মুছে যাবে।",
+  "chat_voice_consentOk": "বুঝেছি",
+  "chat_voice_startFailed": "রেকর্ড শুরু করা যায়নি"
 }

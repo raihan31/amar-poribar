@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '../../../data/realtime/catch_up.dart';
 
 /// Family chat (FR-CHAT-01, -02, -04, -06; SRS §8.2). Server-authoritative and append-only
@@ -16,6 +18,10 @@ abstract class ChatRepository implements CatchUp {
   /// Queues a text message (shown as `sending` at once) and sends it when online. Returns the
   /// client id (a UUID, so retries never duplicate, FR-CHAT-02).
   Future<String> sendText(String conversationId, String body);
+
+  /// Queues the voice note recorded in [file] (shown as a `sending` voice bubble at once); the
+  /// outbox uploads it (presign, `PUT`, confirm) and deletes the file afterwards (T-MOB-45).
+  Future<String> sendVoice(String conversationId, File file, int durationMs);
 
   /// Everything in [conversationId] up to [upToMessageId] is read: resets `unread`.
   Future<void> markRead(String conversationId, String upToMessageId);
