@@ -139,19 +139,19 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-PRIV-03 | M5 | done | eccf995 | 2026-12-19 | merged into m5; verify --full OK |
 | T-PRIV-04 | M5 | done | a262bcf | 2026-12-19 | merged into m5; verify --full OK |
 | T-PRIV-05 | M5 | done | 0067088 | 2026-12-19 | merged into m5; verify --full OK |
-| T-PRIV-06 | M5 | todo |  |  |  |
+| T-PRIV-06 | M5 | done | ae659d7 | 2026-12-19 | merged into m5, verify --full ok |
 | T-PRIV-07 | M5 | done | 808c398 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-01 | M5 | done | b911628 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-02 | M5 | done | 0b22622 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-03 | M5 | done | 8ec6976 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-04 | M5 | done | e6869f6 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-05 | M5 | done | 002e477 | 2026-12-19 | merged into m5; verify --full OK |
-| T-ADM-06 | M5 | todo |  |  |  |
+| T-ADM-06 | M5 | done | 4372c5b | 2026-12-19 | merged into m5, verify --full ok |
 | T-ADM-07 | M5 | done | 536cf2c | 2026-12-19 | merged into m5; verify --full OK |
-| T-ADM-08 | M5 | todo |  |  |  |
+| T-ADM-08 | M5 | done | 394e0a2 | 2026-12-19 | merged into m5, verify --full ok |
 | T-ADM-09 | M5 | done | e116b21 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-10 | M8 | done | b4e07a4 | 2026-12-19 | merged into m5; verify --full OK |
-| T-ADM-11 | M5 | todo |  |  |  |
+| T-ADM-11 | M5 | done | 1adaa93 | 2026-12-19 | merged into m5, verify --full ok |
 | T-ADM-12 | M5 | done | 9b6a1e9 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-13 | M5 | todo |  |  |  |
 | T-MOB-01 | M0 | done | c72d016d1 | 2026-11-10 |  |
@@ -260,7 +260,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-27 | M8 | todo |  |  |  |
 | T-WEB-28 | M3 | done | 5d7c140 | 2026-12-04 | mark-read sends {ids}; inbox opens from Settings |
 | T-WEB-29 | M7 | todo |  |  |  |
-| T-WEB-30 | M5 | todo |  |  |  |
+| T-WEB-30 | M5 | done | 893efe0 | 2026-12-19 | merged into m5, verify --full ok |
 | T-WEB-31 | M3 | done | 7b306f3 | 2026-12-04 | frames carry objects under message/item |
 | T-WEB-32 | M3 | done | 3c9568b | 2026-12-04 | nudge frame from accepts {id,name} |
 | T-WEB-33 | M3 | done | 6ac581f | 2026-12-05 | comms API via local types + mocks; separate IndexedDB outbox.messages |
