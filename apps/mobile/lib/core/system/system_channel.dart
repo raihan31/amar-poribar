@@ -31,7 +31,24 @@ class SystemChannel {
       return false;
     }
   }
+
+  /// Opens the phone's date and time settings (`Settings.ACTION_DATE_SETTINGS`), for
+  /// `clock_drift`. False when the page could not be opened.
+  Future<bool> openDateSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openDateSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 /// Tests override it with a [SystemChannel] on a mock channel.
 final systemChannelProvider = Provider<SystemChannel>((ref) => SystemChannel());
+
+/// Name used by the error flows (T-MOB-73).
+class AppSettings {
+  const AppSettings._();
+  static Future<bool> openDateSettings([SystemChannel? c]) =>
+      (c ?? SystemChannel()).openDateSettings();
+}
