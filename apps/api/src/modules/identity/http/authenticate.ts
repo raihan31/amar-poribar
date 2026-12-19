@@ -15,6 +15,9 @@ export function registerAuthenticate(app: FastifyInstance, isSessionRevoked: (si
     } catch {
       throw new HttpError(401, "unauthorized", "Missing or invalid token");
     }
+    // Staff tokens (aud "admin") never work on family routes (T-ADM-03).
+    if ((req.user as { aud?: unknown }).aud === "admin")
+      throw new HttpError(401, "unauthorized", "Access token required");
     if (req.user.typ !== "access") throw new HttpError(401, "unauthorized", "Access token required");
     if (!req.user.sid || (await isSessionRevoked(req.user.sid))) {
       throw new HttpError(401, "unauthorized", "Session is no longer valid");

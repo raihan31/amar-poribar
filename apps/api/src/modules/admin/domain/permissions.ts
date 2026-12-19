@@ -24,3 +24,16 @@ export function permissionsFor(role: string): string[] {
     .filter(([, roles]) => (roles as readonly string[]).includes(role))
     .map(([name]) => name);
 }
+
+export type Permission = keyof typeof PERMISSIONS;
+
+const RANK: Record<StaffRole, number> = { read_only: 0, support: 1, staff_owner: 2 };
+
+/** True when `role` is at least `min` (read_only < support < staff_owner). */
+export function roleAtLeast(role: string, min: StaffRole): boolean {
+  return role in RANK && RANK[role as StaffRole] >= RANK[min];
+}
+
+export function hasPermission(role: string, permission: string): boolean {
+  return (PERMISSIONS[permission] as readonly string[] | undefined)?.includes(role) ?? false;
+}
