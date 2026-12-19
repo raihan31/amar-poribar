@@ -55,7 +55,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-FAM-04 | M1 | done | 627e10552 | 2026-11-11 |  |
 | T-FAM-05 | M1 | done | 9590af9b3 | 2026-11-11 |  |
 | T-FAM-06 | M1 | done | a12bedca5 | 2026-11-11 |  |
-| T-FAM-07 | M5 | todo |  |  |  |
+| T-FAM-07 | M5 | done | cafe81d | 2026-12-19 | merged into m5; verify --full OK |
 | T-FAM-08 | M5 | done | c0d6745 | 2026-11-11 |  |
 | T-FAM-09 | M5 | done | c1d05b32d | 2026-11-13 |  |
 | T-LED-01 | M2 | done | 5eb8b42 | 2026-11-11 |  |
@@ -82,7 +82,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-AI-04 | M7 | done | f1e44b6 | 2026-12-19 | merged into m5; verify --full OK |
 | T-AI-05 | M7 | todo |  |  |  |
 | T-AI-06 | M7 | todo |  |  |  |
-| T-AI-07 | M5 | todo |  |  |  |
+| T-AI-07 | M5 | done | d800a43 | 2026-12-19 | merged into m5; verify --full OK |
 | T-REP-01 | M2 | done | 2c3538f | 2026-11-11 |  |
 | T-REP-02 | M7 | todo |  |  |  |
 | T-REP-03 | M7 | todo |  |  |  |
@@ -137,15 +137,15 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-PRIV-01 | M1 | done | 60cca5053 | 2026-11-11 |  |
 | T-PRIV-02 | M5 | done | f0c5434 | 2026-12-04 | registry in platform layer (ctx.privacyHooks); URL 300s cap |
 | T-PRIV-03 | M5 | done | eccf995 | 2026-12-19 | merged into m5; verify --full OK |
-| T-PRIV-04 | M5 | todo |  |  |  |
+| T-PRIV-04 | M5 | done | a262bcf | 2026-12-19 | merged into m5; verify --full OK |
 | T-PRIV-05 | M5 | done | 0067088 | 2026-12-19 | merged into m5; verify --full OK |
 | T-PRIV-06 | M5 | todo |  |  |  |
-| T-PRIV-07 | M5 | todo |  |  |  |
+| T-PRIV-07 | M5 | done | 808c398 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-01 | M5 | done | b911628 | 2026-12-19 | merged into m5; verify --full OK |
-| T-ADM-02 | M5 | todo |  |  |  |
+| T-ADM-02 | M5 | done | 0b22622 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-03 | M5 | todo |  |  |  |
 | T-ADM-04 | M5 | todo |  |  |  |
-| T-ADM-05 | M5 | todo |  |  |  |
+| T-ADM-05 | M5 | done | 002e477 | 2026-12-19 | merged into m5; verify --full OK |
 | T-ADM-06 | M5 | todo |  |  |  |
 | T-ADM-07 | M5 | todo |  |  |  |
 | T-ADM-08 | M5 | todo |  |  |  |
