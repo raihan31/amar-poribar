@@ -1466,5 +1466,36 @@
   "cat_save": "রাখুন",
   "cat_nameRequired": "নাম লিখুন",
   "cat_saveFailed": "খাত রাখা যায়নি। একটু পরে আবার চেষ্টা করুন",
-  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।"
+  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।",
+  "remit_title": "দেশের হিসাব",
+  "remit_viewerBadge": "দর্শক",
+  "remit_banner": "আপনি শুধু দেখতে পারবেন। খরচ লেখা যাবে না",
+  "remit_sentThisMonth": "এ মাসে পাঠিয়েছেন",
+  "remit_spentOf": "এর মধ্যে খরচ হয়েছে {spent} ({percent}%)",
+  "@remit_spentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_whereSpent": "কোথায় খরচ হলো?",
+  "remit_months": "মাস অনুযায়ী",
+  "remit_monthRow": "পাঠিয়েছেন {sent} · খরচ {spent}",
+  "@remit_monthRow": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_privateNote": "ব্যক্তিগত খরচ এখানে দেখানো হয় না।",
+  "remit_buzz": "পরিবারকে কম্পন দিন",
+  "remit_videoCall": "ভিডিও কল"
 }

@@ -25,6 +25,35 @@ class ReportApi {
         TrendEntry(e['month'] as String, (e['totalPaisa'] as num).toInt()),
     ];
   }
+
+  /// `GET /reports/remittances?from&to`: `{months: [{month, remittancePaisa, expensePaisa}]}`.
+  Future<List<RemittanceEntry>> remittances(
+    String familyId, {
+    required String from,
+    required String to,
+  }) async {
+    final raw = await _t.send(
+      'GET',
+      '/v1/families/$familyId/reports/remittances?from=$from&to=$to',
+    ) as Map<String, dynamic>;
+    return [
+      for (final e in (raw['months'] as List).cast<Map<String, dynamic>>())
+        RemittanceEntry(
+          e['month'] as String,
+          (e['remittancePaisa'] as num).toInt(),
+          (e['expensePaisa'] as num).toInt(),
+        ),
+    ];
+  }
+}
+
+/// One month of `GET /reports/remittances`.
+class RemittanceEntry {
+  const RemittanceEntry(this.month, this.remittancePaisa, this.expensePaisa);
+
+  final String month;
+  final int remittancePaisa;
+  final int expensePaisa;
 }
 
 /// One month of `GET /reports/trend`.

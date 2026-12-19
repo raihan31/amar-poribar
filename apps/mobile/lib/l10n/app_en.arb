@@ -1328,5 +1328,36 @@
   "cat_save": "Save",
   "cat_nameRequired": "Write a name",
   "cat_saveFailed": "Could not save the category. Try again in a moment.",
-  "cat_defaultNote": "This is a standard category. It cannot be deleted, only hidden."
+  "cat_defaultNote": "This is a standard category. It cannot be deleted, only hidden.",
+  "remit_title": "Home accounts",
+  "remit_viewerBadge": "Viewer",
+  "remit_banner": "You can only look. Expenses cannot be written.",
+  "remit_sentThisMonth": "Sent this month",
+  "remit_spentOf": "Of this, {spent} was spent ({percent}%)",
+  "@remit_spentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_whereSpent": "Where was it spent?",
+  "remit_months": "Month by month",
+  "remit_monthRow": "Sent {sent} · spent {spent}",
+  "@remit_monthRow": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_privateNote": "Private spending is not shown here.",
+  "remit_buzz": "Buzz the family",
+  "remit_videoCall": "Video call"
 }
