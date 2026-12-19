@@ -1466,5 +1466,103 @@
   "cat_save": "রাখুন",
   "cat_nameRequired": "নাম লিখুন",
   "cat_saveFailed": "খাত রাখা যায়নি। একটু পরে আবার চেষ্টা করুন",
-  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।"
+  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।",
+  "rec_title": "প্রতি মাসের খরচ",
+  "rec_draftTitle": "এ মাসের খসড়া",
+  "rec_draftQuestion": "{name} {amount} দেওয়া হয়েছে?",
+  "@rec_draftQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_draftWhen": "আজ {day} তারিখ",
+  "@rec_draftWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_draftWhenOther": "{day} তারিখ",
+  "@rec_draftWhenOther": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_fromAccount": "{account} থেকে",
+  "@rec_fromAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_yes": "হ্যাঁ, রাখুন",
+  "rec_no": "না",
+  "rec_all": "সব নিয়মিত খরচ",
+  "rec_everyMonthOn": "প্রতি মাসের {day} তারিখ",
+  "@rec_everyMonthOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_remind": "{days} দিন আগে মনে করান",
+  "@rec_remind": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_remindSameDay": "ঐ দিনই মনে করান",
+  "rec_add": "নতুন নিয়মিত খরচ",
+  "rec_empty": "এখনো কোনো নিয়মিত খরচ নেই। বাসা ভাড়া বা বেতন যোগ করুন।",
+  "rec_added": "রাখা হয়েছে",
+  "rec_skipped": "এ মাসে বাদ দেওয়া হলো",
+  "rec_alreadyDone": "এ মাসের খরচ আগেই রাখা হয়েছে",
+  "rec_actionFailed": "করা যায়নি। একটু পরে আবার চেষ্টা করুন",
+  "rec_editTitle": "নিয়মিত খরচ বদলান",
+  "rec_newTitle": "নতুন নিয়মিত খরচ",
+  "rec_name": "নাম (যেমন বাসা ভাড়া)",
+  "rec_nameRequired": "নাম লিখুন",
+  "rec_amountRequired": "টাকার অংক লিখুন",
+  "rec_day": "মাসের কত তারিখে",
+  "rec_dayValue": "{day} তারিখ",
+  "@rec_dayValue": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_remindPick": "কত দিন আগে মনে করাবো",
+  "rec_category": "খাত",
+  "rec_account": "অ্যাকাউন্ট",
+  "rec_none": "ঠিক করা নেই",
+  "rec_active": "চালু আছে",
+  "rec_save": "রাখুন",
+  "rec_localReminderTitle": "নিয়মিত খরচ",
+  "rec_localReminderBody": "{name} {amount} · {day} তারিখ",
+  "@rec_localReminderBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }
