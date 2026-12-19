@@ -26,6 +26,7 @@ import { createSessionService } from "./app/session-service.js";
 import { createSessionRepo } from "./infra/session-repo.js";
 import { registerAuthenticate } from "./http/authenticate.js";
 import { registerJwt } from "./infra/jwt.js";
+import { registerIdentityEraseHook } from "./app/privacy-hooks.js";
 import { eraseUser } from "./app/erase-user.js";
 import { revokeAllSessions } from "./infra/revoke-all-sessions.js";
 import { cancelErasure, markErasureRequested } from "./app/erasure-state.js";
@@ -184,6 +185,10 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
         ...(sms.isProd ? {} : { fake: new FakeSmsGateway() }),
       },
     });
+    // Some unit fixtures build a partial context without the registry.
+    if ((ctx as Partial<ModuleContext>).privacyHooks) {
+      registerIdentityEraseHook({ db: ctx.db, bus: ctx.bus, pepper: config.otpPepper }, ctx.privacyHooks);
+    }
     return {
       name: "identity",
       purgeOtpChallenges: (before) => createOtpRepo(ctx.db).purgeCreatedBefore(before),

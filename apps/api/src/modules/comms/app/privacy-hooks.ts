@@ -24,9 +24,14 @@ export async function exportUserData(db: Db, userId: string) {
   };
 }
 
-export async function eraseUser(deps: CommsPrivacyDeps, userId: string, now = deps.clock()): Promise<EraseReport> {
+export async function eraseUser(
+  deps: CommsPrivacyDeps,
+  userId: string,
+  now = deps.clock(),
+  scrubOutbox = false,
+): Promise<EraseReport> {
   return deps.db.transaction(async (tx) => {
-    const { ownedMedia, report } = await eraseCommsRecords(tx, userId, now);
+    const { ownedMedia, report } = await eraseCommsRecords(tx, userId, now, scrubOutbox);
     for (const payload of ownedMedia) {
       await deps.bus.publish(tx, "comms.MessageMediaDeletionRequested.v1", payload, {
         familyId: payload.familyId,
@@ -48,7 +53,7 @@ export function registerCommsPrivacyHooks(deps: CommsPrivacyDeps, hooks: Privacy
       },
     ],
   }));
-  hooks.registerEraseHook("comms", (userId, ctx) => eraseUser(deps, userId, ctx.now));
+  hooks.registerEraseHook("comms", (userId, ctx) => eraseUser(deps, userId, ctx.now, true));
   deps.bus.on("identity.UserErased.v1", "comms.erase", async ({ payload, occurredAt }) => {
     const { userId, erasedAt } = UserErasedSchema.parse(payload);
     await eraseUser(deps, userId, erasedAt ? new Date(erasedAt) : occurredAt);

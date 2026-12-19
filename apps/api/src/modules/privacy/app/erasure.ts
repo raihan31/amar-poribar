@@ -111,6 +111,9 @@ export async function cancelErasure(deps: ErasureDeps, userId: string) {
   return { requestId: row.id, status: row.status };
 }
 
+/** Module whose erase hook runs after all others (see `runHooks`). */
+const LAST_MODULE = "identity";
+
 class HookTimeout extends Error {}
 
 async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -145,36 +148,42 @@ async function runHooks(deps: ErasureDeps, req: RequestRow, only?: ReadonlySet<s
   );
   const todo = deps.hooks.eraseHooks().filter((h) => !done.has(h.module) && (!only || only.has(h.module)));
   const timeoutMs = deps.hookTimeoutMs ?? ERASE_HOOK_TIMEOUT_MS;
-  await Promise.all(
-    todo.map(async (h) => {
-      const now = deps.clock();
-      try {
-        const report = await withTimeout(
-          Promise.resolve().then(() => h.fn(req.userId, { requestId: req.id, now })),
-          timeoutMs,
-        );
-        await erasureRepo.upsertProgress(deps.db, {
-          requestId: req.id,
-          module: h.module,
-          status: "done",
-          report: report ?? {},
-          now: deps.clock(),
-        });
-      } catch (e) {
-        deps.logger?.warn(
-          { requestId: req.id, module: h.module, timeout: e instanceof HookTimeout },
-          "privacy erase hook failed",
-        );
-        await erasureRepo.upsertProgress(deps.db, {
-          requestId: req.id,
-          module: h.module,
-          status: "failed",
-          report: {},
-          now: deps.clock(),
-        });
-      }
-    }),
-  );
+  const runOne = async (h: (typeof todo)[number]) => {
+    const now = deps.clock();
+    try {
+      const report = await withTimeout(
+        Promise.resolve().then(() => h.fn(req.userId, { requestId: req.id, now })),
+        timeoutMs,
+      );
+      await erasureRepo.upsertProgress(deps.db, {
+        requestId: req.id,
+        module: h.module,
+        status: "done",
+        report: report ?? {},
+        now: deps.clock(),
+      });
+    } catch (e) {
+      deps.logger?.warn(
+        { requestId: req.id, module: h.module, timeout: e instanceof HookTimeout },
+        "privacy erase hook failed",
+      );
+      await erasureRepo.upsertProgress(deps.db, {
+        requestId: req.id,
+        module: h.module,
+        status: "failed",
+        report: {},
+        now: deps.clock(),
+      });
+    }
+  };
+  // The identity hook anonymises the phone other modules still need (families invites sent to it), so it runs
+  // last, and only once every other module has reported done (T-PRIV-04).
+  await Promise.all(todo.filter((h) => h.module !== LAST_MODULE).map(runOne));
+  const last = todo.find((h) => h.module === LAST_MODULE);
+  if (!last) return;
+  const progress = await erasureRepo.progressOf(deps.db, req.id);
+  const doneNow = new Set(progress.filter((p) => p.status === "done").map((p) => p.module));
+  if (modulesOf(deps).every((m) => m === LAST_MODULE || doneNow.has(m))) await runOne(last);
 }
 
 /** Marks the request done once all modules reported, or after the 6 hour limit (slow modules go to the retry job). */

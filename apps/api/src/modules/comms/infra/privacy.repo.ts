@@ -44,7 +44,11 @@ export async function listSentForExport(db: Db, userId: string) {
   return { sent, sentNudges };
 }
 
-export async function eraseCommsRecords(tx: Tx, userId: string, now: Date) {
+/**
+ * `scrubOutbox` blanks the text preview of this user's `comms.MessageSent.v1` events. The hook path sets it; the
+ * `UserErased` event handler does not, because it runs inside the drainer's transaction that holds those rows.
+ */
+export async function eraseCommsRecords(tx: Tx, userId: string, now: Date, scrubOutbox = false) {
   const redacted = await tx
     .update(messages)
     .set({
@@ -114,8 +118,15 @@ export async function eraseCommsRecords(tx: Tx, userId: string, now: Date) {
     .delete(presenceSeen)
     .where(eq(presenceSeen.userId, userId))
     .returning({ userId: presenceSeen.userId });
+  // `comms.MessageSent.v1` carries a text preview; the outbox keeps delivered events for 7 days, so blank it.
+  const scrubbed = scrubOutbox
+    ? await tx.execute(
+        sql`update platform.outbox set payload = jsonb_set(payload, '{preview}', '""'::jsonb)
+          where name = 'comms.MessageSent.v1' and payload->>'senderId' = ${userId} and payload->>'preview' <> ''`,
+      )
+    : { count: 0 };
   const report: EraseReport = {
-    anonymised: { messages: redacted.length },
+    anonymised: { messages: redacted.length, outbox_previews: scrubbed.count },
     deleted: {
       conversations: directIds.length,
       conversation_members: deletedMembers.length,
