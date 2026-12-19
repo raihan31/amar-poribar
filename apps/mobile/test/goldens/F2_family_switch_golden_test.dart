@@ -35,8 +35,15 @@ List<Override> _overrides() {
 }
 
 void main() {
-  goldenScreen('F2_family_switch', const FamilySwitchScreen(),
-      overrides: _overrides(),);
-  goldenScreen('F2_family_switch', const FamilySwitchScreen(),
-      overrides: _overrides(), dark: true,);
+  goldenScreen(
+    'F2_family_switch',
+    const FamilySwitchScreen(),
+    overrides: _overrides(),
+  );
+  goldenScreen(
+    'F2_family_switch',
+    const FamilySwitchScreen(),
+    overrides: _overrides(),
+    dark: true,
+  );
 }

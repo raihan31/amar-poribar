@@ -485,6 +485,20 @@ class LocalStore {
         ),
       );
 
+  /// Same as [pending], live (F4 shows the queue as it changes).
+  Stream<List<PendingEntry>> watchPending() => (db.select(db.pendingEntries)
+        ..orderBy([
+          (p) => OrderingTerm.asc(p.queueOrder),
+          (p) => OrderingTerm.asc(p.subOrder),
+        ]))
+      .watch();
+
+  /// A `Meta` value as it changes (null while unset).
+  Stream<String?> watchMeta(String key) =>
+      (db.select(db.meta)..where((m) => m.key.equals(key)))
+          .watchSingleOrNull()
+          .map((m) => m?.value);
+
   Future<void> deletePending(String id) =>
       (db.delete(db.pendingEntries)..where((p) => p.id.equals(id))).go();
 

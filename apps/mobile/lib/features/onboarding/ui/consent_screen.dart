@@ -111,44 +111,44 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   }
 
   Widget _createOnlyView(AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const SizedBox(height: 24),
-      _title(l10n.fam_switch_newTitle),
-      const SizedBox(height: 18),
-      _label(l10n.onb_consent_nameLabel),
-      const SizedBox(height: 8),
-      _NameField(
-        controller: _nameCtl,
-        hint: l10n.onb_consent_nameHint,
-        label: l10n.onb_consent_nameLabel,
-        onChanged: (_) => setState(() {}),
-      ),
-      if (_failed) ...[
-        const SizedBox(height: 8),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            l10n.onb_consent_error,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTokens.danger,
-            ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 24),
+          _title(l10n.fam_switch_newTitle),
+          const SizedBox(height: 18),
+          _label(l10n.onb_consent_nameLabel),
+          const SizedBox(height: 8),
+          _NameField(
+            controller: _nameCtl,
+            hint: l10n.onb_consent_nameHint,
+            label: l10n.onb_consent_nameLabel,
+            onChanged: (_) => setState(() {}),
           ),
-        ),
-      ],
-      const Spacer(),
-      const SizedBox(height: 16),
-      BigButton(
-        key: const Key('consent_submit'),
-        label: l10n.onb_consent_submit,
-        height: 72,
-        onPressed: _nameOk && !_busy ? _createOnly : null,
-      ),
-      const SizedBox(height: 28),
-    ],
-  );
+          if (_failed) ...[
+            const SizedBox(height: 8),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.onb_consent_error,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppTokens.danger,
+                ),
+              ),
+            ),
+          ],
+          const Spacer(),
+          const SizedBox(height: 16),
+          BigButton(
+            key: const Key('consent_submit'),
+            label: l10n.onb_consent_submit,
+            height: 72,
+            onPressed: _nameOk && !_busy ? _createOnly : null,
+          ),
+          const SizedBox(height: 28),
+        ],
+      );
 
   Future<void> _finish({required bool tutorial}) async {
     ref.read(tutorialDoneProvider.notifier).state = !tutorial;
@@ -180,8 +180,8 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                 child: widget.createOnly
                     ? _createOnlyView(l10n)
                     : _step2
-                    ? _stepTwo(l10n, digits)
-                    : _stepOne(l10n, digits, hasFamily),
+                        ? _stepTwo(l10n, digits)
+                        : _stepOne(l10n, digits, hasFamily),
               ),
             ),
           ),

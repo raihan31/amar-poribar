@@ -68,14 +68,14 @@ final currentRoleProvider = Provider<FamilyRole>(
 /// Counts for the family switcher (F2); tests override it.
 final familyCountsProvider =
     FutureProvider.autoDispose<Map<String, FamilyCounts>>((ref) {
-      final repo = FamilyListRepository(
-        ref.watch(familyApiProvider),
-        store: ref.watch(localStoreProvider),
-      );
-      return repo.counts(
-        ref.watch(familiesProvider),
-        month: currentBudgetMonth(),
-        activeId: ref.watch(activeFamilyProvider.select((f) => f?.id)),
-        activeUnread: ref.watch(totalUnreadProvider),
-      );
-    });
+  final repo = FamilyListRepository(
+    ref.watch(familyApiProvider),
+    store: ref.watch(localStoreProvider),
+  );
+  return repo.counts(
+    ref.watch(familiesProvider),
+    month: currentBudgetMonth(),
+    activeId: ref.watch(activeFamilyProvider.select((f) => f?.id)),
+    activeUnread: ref.watch(totalUnreadProvider),
+  );
+});

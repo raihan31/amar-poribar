@@ -10,6 +10,7 @@ import '../../../core/money/numeral_style_provider.dart';
 import '../../../core/speech/bangla_words.dart';
 import '../../../core/theme/dark_tokens.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../data/sync/sync_state.dart';
 import '../../../domain/models/member.dart';
 import '../../../domain/models/role.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -141,6 +142,7 @@ class _NormalHome extends ConsumerWidget {
     final isViewer = role == FamilyRole.viewer &&
         ref.watch(currentRoleFutureProvider).hasValue;
     final offline = ref.watch(homeOfflineProvider);
+    final pending = ref.watch(syncStateProvider).pendingCount;
     final members = ref.watch(membersProvider).valueOrNull ?? const <Member>[];
     final me = ref.watch(myUserIdProvider).valueOrNull;
     final myName = members
@@ -156,7 +158,18 @@ class _NormalHome extends ConsumerWidget {
         child: Column(
           children: [
             if (offline)
-              BannerStrip(kind: BannerKind.warn, text: l10n.home_offline),
+              BannerStrip(
+                kind: BannerKind.warn,
+                text: pending > 0
+                    ? l10n.home_offlinePending(
+                        ref.watch(numeralStyleProvider) == NumeralStyle.bangla
+                            ? toBanglaDigits('$pending')
+                            : '$pending',
+                      )
+                    : l10n.home_offline,
+                actionLabel: l10n.sync_title,
+                onAction: () => context.push(Routes.sync),
+              ),
             const FullScreenGuideStrip(),
             Expanded(
               child: RefreshIndicator(

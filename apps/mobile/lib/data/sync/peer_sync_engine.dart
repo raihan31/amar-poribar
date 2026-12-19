@@ -5,6 +5,23 @@ import '../database/local_store.dart';
 import 'hlc.dart';
 import 'p2p_transport.dart';
 
+/// Where a nearby phone is in the connect-and-sync steps (F4, FR-SYNC-04).
+enum NearbyStatus { searching, asking, connected, synced }
+
+/// A nearby phone as the sync screen shows it. [id] is the transport id.
+class NearbyDevice {
+  final String id;
+  final String name;
+
+  /// The 4-digit code both phones show; the people holding them confirm it matches.
+  final String authCode;
+  final NearbyStatus status;
+  const NearbyDevice(this.id, this.name, this.authCode, this.status);
+
+  NearbyDevice withStatus(NearbyStatus s) =>
+      NearbyDevice(id, name, authCode, s);
+}
+
 /// Device-to-device sync (SRS FR-SYNC-04). Over any [P2pTransport] it speaks a small protocol:
 ///
 ///   hello  {node, family}                      on connect, both ways
@@ -33,9 +50,55 @@ class PeerSyncEngine {
       <String, String>{}; // transport id -> node id (after hello)
   final _dropped = <String>{}; // peers from another family
 
+  final _devices = <String, NearbyDevice>{};
+  final _devicesCtl = StreamController<List<NearbyDevice>>.broadcast();
+
+  /// Devices found so far, re-sent whenever one appears or changes. A new listener first gets the current list.
+  Stream<List<NearbyDevice>> get nearbyDevices async* {
+    yield List.unmodifiable(_devices.values);
+    yield* _devicesCtl.stream;
+  }
+
+  void _setDevice(NearbyDevice d) {
+    _devices[d.id] = d;
+    _emitDevices();
+  }
+
+  void _setStatus(String id, NearbyStatus s) {
+    final d = _devices[id];
+    if (d != null) _setDevice(d.withStatus(s));
+  }
+
+  void _emitDevices() {
+    if (!_devicesCtl.isClosed) {
+      _devicesCtl.add(List.unmodifiable(_devices.values));
+    }
+  }
+
+  Future<bool> _approve(PeerInfo peer) async {
+    _setDevice(
+      NearbyDevice(peer.id, peer.name, peer.authCode, NearbyStatus.asking),
+    );
+    final ok = await approve(peer);
+    if (ok) {
+      _setStatus(peer.id, NearbyStatus.connected);
+    } else {
+      _devices.remove(peer.id);
+      _emitDevices();
+    }
+    return ok;
+  }
+
+  /// Sync with one found phone: ask it for everything new. Does nothing before it is connected.
+  Future<void> syncWith(String deviceId) async {
+    final node = _peerNodes[deviceId];
+    if (node == null) return;
+    await _pull(deviceId, node);
+  }
+
   Future<void> start() async {
     _sub = transport.events.listen((e) => unawaited(_onEvent(e)));
-    await transport.start(store.nodeId, approve);
+    await transport.start(store.nodeId, _approve);
     onStatus?.call('Looking for nearby family devices…');
   }
 
@@ -44,6 +107,8 @@ class PeerSyncEngine {
     _sub = null;
     await transport.stop();
     _peerNodes.clear();
+    _devices.clear();
+    _emitDevices();
   }
 
   /// Ask every connected peer for anything new (call after saving an entry).
@@ -56,6 +121,11 @@ class PeerSyncEngine {
   Future<void> _onEvent(TransportEvent e) async {
     switch (e) {
       case PeerConnected(:final peerId):
+        if (!_devices.containsKey(peerId)) {
+          _setDevice(
+            NearbyDevice(peerId, peerId, '', NearbyStatus.connected),
+          );
+        }
         await _send(
           peerId,
           {'t': 'hello', 'node': store.nodeId, 'family': familyId},
@@ -63,6 +133,7 @@ class PeerSyncEngine {
       case PeerDisconnected(:final peerId):
         _peerNodes.remove(peerId);
         _dropped.remove(peerId);
+        if (_devices.remove(peerId) != null) _emitDevices();
       case PeerMessage(:final peerId, :final text):
         try {
           await _onMessage(peerId, jsonDecode(text) as Map<String, dynamic>);
@@ -109,7 +180,11 @@ class PeerSyncEngine {
         if (changed > 0) {
           onStatus?.call('Received $changed change(s) from a nearby phone.');
         }
-        if (m['more'] == true) await _pull(peerId, node);
+        if (m['more'] == true) {
+          await _pull(peerId, node);
+        } else {
+          _setStatus(peerId, NearbyStatus.synced);
+        }
     }
   }
 

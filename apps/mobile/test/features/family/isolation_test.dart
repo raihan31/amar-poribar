@@ -41,11 +41,14 @@ void main() {
     await c.read(activeFamilyIdProvider.notifier).loaded;
 
     final seen = <Set<String>>[];
-    final sub =
-        c.listen<AsyncValue<List<CachedBudget>>>(budgetsProvider, (_, next) {
-      final v = next.valueOrNull;
-      if (v != null) seen.add({for (final x in v) x.id});
-    }, fireImmediately: true,);
+    final sub = c.listen<AsyncValue<List<CachedBudget>>>(
+      budgetsProvider,
+      (_, next) {
+        final v = next.valueOrNull;
+        if (v != null) seen.add({for (final x in v) x.id});
+      },
+      fireImmediately: true,
+    );
     addTearDown(sub.close);
 
     Future<void> settle() =>
@@ -63,8 +66,10 @@ void main() {
 
     // No snapshot ever held rows of both families at once.
     for (final s in seen) {
-      expect(s.any((i) => i.startsWith('a')) && s.any((i) => i.startsWith('b')),
-          isFalse,);
+      expect(
+        s.any((i) => i.startsWith('a')) && s.any((i) => i.startsWith('b')),
+        isFalse,
+      );
     }
   });
 }
