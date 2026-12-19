@@ -49,6 +49,11 @@ export const transactionsRepo = {
     return row!;
   },
 
+  /** Receipt photos are not synced: no HLC or sync sequence change (T-LED-09). */
+  async setAttachmentKey(x: Executor, txnId: string, key: string | null): Promise<void> {
+    await x.update(transactions).set({ attachmentKey: key }).where(eq(transactions.id, txnId));
+  },
+
   /** Everything after `seq` in delivery order, tombstones included, minus other members' private entries. */
   changesAfter(x: Executor, familyId: string, userId: string, seq: number, limit: number): Promise<Transaction[]> {
     return x

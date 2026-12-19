@@ -4,6 +4,7 @@ import type { Db } from "../../platform/db.js";
 import { defineJob } from "../../platform/jobs/define.js";
 import { storageKeys } from "../../platform/storage/keys.js";
 import type { ObjectStorage } from "../../platform/storage/storage.js";
+import { attachmentPrefix } from "./app/attachments.js";
 import { transactionsRepo } from "./infra/transactions.repo.js";
 
 export const jobs: readonly never[] = [];
@@ -28,7 +29,10 @@ export async function purgeDeletedBefore(
     const batch = await transactionsRepo.staleTombstones(deps.db, cutoff, BATCH);
     if (batch.length === 0) break;
     // Objects go first: a crash leaves rows to retry, never orphaned objects.
-    for (const r of batch) await deps.storage.delete(storageKeys.receipt(r.familyId, r.id));
+    for (const r of batch) {
+      await deps.storage.delete(storageKeys.receipt(r.familyId, r.id));
+      await deps.storage.deleteMany(attachmentPrefix(r.familyId, r.id));
+    }
     // Record the mark before deleting: a crash then leaves a mark with rows to retry, never a gap without a mark.
     const maxSeq = new Map<string, number>();
     for (const r of batch) maxSeq.set(r.familyId, Math.max(maxSeq.get(r.familyId) ?? 0, r.syncSeq));

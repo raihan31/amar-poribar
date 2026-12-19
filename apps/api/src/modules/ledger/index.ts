@@ -35,6 +35,7 @@ import { purgeDeletedBefore, purgeDeletedJob } from "./jobs.js";
 import { listAccountsWithBalance, type AccountDto as AccountWithBalance } from "./app/list-accounts.js";
 import { accountsRoutes } from "./http/accounts.routes.js";
 import { categoriesRoutes } from "./http/categories.routes.js";
+import { attachmentRoutes } from "./http/attachment-routes.js";
 import { transactionsRoutes } from "./http/transactions.routes.js";
 import type { Account, Category } from "./infra/catalog.repo.js";
 import { totalsRepo, type ExportRow } from "./infra/totals.repo.js";
@@ -149,7 +150,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
   register(app, ctx) {
     const families = ctx.facades.families;
     if (!families) throw new Error("ledger: families must be registered first");
-    const deps: LedgerDeps = { db: ctx.db, clock: ctx.clock, bus: ctx.bus, families };
+    const deps: LedgerDeps = { db: ctx.db, clock: ctx.clock, bus: ctx.bus, families, storage: ctx.storage };
     // Some unit fixtures build a partial context without the registry.
     if ((ctx as Partial<ModuleContext>).privacyHooks) {
       registerLedgerEraseHook({ db: ctx.db, storage: ctx.storage }, ctx.privacyHooks);
@@ -167,6 +168,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     accountsRoutes(app, deps);
     categoriesRoutes(app, deps);
     transactionsRoutes(app, deps);
+    attachmentRoutes(app, deps);
     // Invariant, not a notification: a family without categories must not exist (SRS §3.5).
     ctx.bus.onInTx("families.FamilyCreated.v1", (event, tx) =>
       seedDefaults(tx, event.payload.familyId, event.payload.ownerUserId),

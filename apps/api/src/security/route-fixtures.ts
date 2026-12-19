@@ -181,6 +181,17 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "POST /v1/families/{familyId}/transactions/{txnId}/restore": (c) => ({
     params: { ...fam(c), txnId: c.txnId },
   }),
+  "POST /v1/families/{familyId}/transactions/{txnId}/attachment": (c) => ({
+    params: { ...fam(c), txnId: c.txnId },
+    body: { contentType: "image/jpeg", bytes: 100 },
+  }),
+  "POST /v1/families/{familyId}/transactions/{txnId}/attachment/confirm": (c) => ({
+    params: { ...fam(c), txnId: c.txnId },
+    body: { key: "receipts/x/y/z.jpg" },
+  }),
+  "DELETE /v1/families/{familyId}/transactions/{txnId}/attachment": (c) => ({
+    params: { ...fam(c), txnId: c.txnId },
+  }),
   "GET /v1/me/export/{requestId}": (c) => ({ params: { requestId: c.exportRequestId } }),
   "PATCH /v1/families/{familyId}/transactions/{txnId}": (c) => ({
     params: { ...fam(c), txnId: c.txnId },

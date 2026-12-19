@@ -71,6 +71,8 @@ export const transactions = ledgerSchema.table(
     trxId: text("trx_id"),
     source: txnSourceEnum("source").notNull().default("manual"),
     aiConfidence: real("ai_confidence"),
+    /** Object key of the receipt photo (T-LED-09); not synced, so changing it never stamps a change. */
+    attachmentKey: text("attachment_key"),
     isPrivate: boolean("is_private").notNull().default(false),
     // identity.users.id
     createdBy: uuid("created_by").notNull(),
