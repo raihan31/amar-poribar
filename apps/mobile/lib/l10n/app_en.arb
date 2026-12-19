@@ -909,5 +909,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "buzz_incoming_from": "{name} buzzed you",
+  "@buzz_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_speaking": "Saying \"{phrase}\"",
+  "@buzz_incoming_speaking": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_coming": "Coming",
+  "buzz_incoming_later": "Will tell you later",
+  "buzz_incoming_call": "I'll call",
+  "buzz_incoming_missing": "This buzz is no longer there.",
+  "buzz_incoming_guide": "Allow this so buzzes show even when the screen is off",
+  "buzz_incoming_guideAllow": "Allow"
 }

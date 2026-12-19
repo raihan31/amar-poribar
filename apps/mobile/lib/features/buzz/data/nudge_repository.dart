@@ -93,6 +93,23 @@ class NudgeRateLimited implements Exception {
   String toString() => 'nudge_rate_limited';
 }
 
+/// A buzz this phone received, as the incoming card (screen 6) shows it.
+class IncomingNudge {
+  const IncomingNudge({
+    required this.nudgeId,
+    required this.fromUserId,
+    required this.phraseText,
+    this.intensity = Intensity.medium,
+  });
+
+  final String nudgeId;
+  final String fromUserId;
+
+  /// The phrase as it was sent (Bangla), spoken and shown big.
+  final String phraseText;
+  final Intensity intensity;
+}
+
 /// Sending buzzes and following their state (T-MOB-41).
 abstract class NudgeRepository {
   /// `POST /v1/families/:id/nudges`. Throws [NudgeRateLimited] on 429 and [ApiException]
@@ -105,6 +122,9 @@ abstract class NudgeRepository {
 
   /// The state of one buzz: the current value, then every change.
   Stream<NudgeState> watchState(String nudgeId);
+
+  /// The received buzz [nudgeId], or null when this phone has no such buzz.
+  Future<IncomingNudge?> incoming(String nudgeId);
 
   /// `POST /v1/nudges/:id/reply`.
   Future<void> reply(String nudgeId, NudgeReply reply);
@@ -269,6 +289,20 @@ class LocalNudgeRepository implements NudgeRepository {
           .distinct();
 
   @override
+  Future<IncomingNudge?> incoming(String nudgeId) async {
+    final row = await (_db.select(_db.nudgeLog)
+          ..where((n) => n.id.equals(nudgeId) & n.direction.equals('received')))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return IncomingNudge(
+      nudgeId: row.id,
+      fromUserId: row.otherUserId,
+      phraseText: row.phraseText,
+      intensity: Intensity.fromWire(row.intensity),
+    );
+  }
+
+  @override
   Future<void> reply(String nudgeId, NudgeReply reply) async {
     await _api.replyNudge(nudgeId, reply.name);
     await _advance(nudgeId, NudgeState.replied, reply: reply.name);
@@ -374,6 +408,9 @@ class FakeNudgeRepository implements NudgeRepository {
   final List<(String, NudgeReply)> replies = [];
   final List<String> seen = [];
   final Map<String, NudgeState> _states = {};
+
+  /// Received buzzes by id; tests add them here.
+  final Map<String, IncomingNudge> received = {};
   final _changes = StreamController<void>.broadcast();
   int _seq = 0;
 
@@ -411,6 +448,9 @@ class FakeNudgeRepository implements NudgeRepository {
       yield _states[nudgeId] ?? NudgeState.sent;
     }
   }
+
+  @override
+  Future<IncomingNudge?> incoming(String nudgeId) async => received[nudgeId];
 
   @override
   Future<void> reply(String nudgeId, NudgeReply reply) async {
