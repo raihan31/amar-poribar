@@ -9,6 +9,7 @@ import '../../../app/redirects.dart';
 import '../../../core/l10n/l10n_x.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/models/member.dart';
+import '../../call/ui/call_picker_sheet.dart';
 import '../../chat/state/chat_providers.dart';
 import '../../family/state/family_providers.dart';
 import '../state/buzz_providers.dart';
@@ -93,6 +94,8 @@ class _IncomingBuzzScreenState extends ConsumerState<IncomingBuzzScreen>
   Future<void> _startCall(String userId) async {
     final video = ref.read(videoCallStarterProvider);
     if (video != null && await video(userId)) return;
+    if (!mounted) return;
+    if (await startCallAndOpen(context, ref, userId, quiet: true)) return;
     final phone = await ref.read(memberPhoneProvider(userId).future);
     if (phone != null && phone.isNotEmpty) {
       try {

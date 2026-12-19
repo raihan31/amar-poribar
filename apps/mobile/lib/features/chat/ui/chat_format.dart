@@ -90,18 +90,19 @@ String cardText(
         formatMoney(Money(paisa is num ? paisa.toInt() : 0), style: style),
       );
     case 'call':
-      if (meta['outcome'] != 'completed') return l10n.chat_cardCallMissed;
-      final caller = [
-        _s(meta, 'initiatorId'),
-        _s(meta, 'from'),
-        _s(meta, 'by'),
-        _s(meta, 'callerId'),
-      ].firstWhere((s) => s.isNotEmpty, orElse: () => '');
-      final sec = meta['durationSec'];
-      return l10n.chat_cardCall(
-        name(caller),
-        chatDuration(((sec is num) ? sec.toInt() : 0) * 1000, style),
-      );
+      switch (meta['outcome']) {
+        case 'completed':
+          final sec = meta['durationSec'];
+          return l10n.chat_cardCallDone(
+            chatDuration(((sec is num) ? sec.toInt() : 0) * 1000, style),
+          );
+        case 'declined':
+          return l10n.chat_cardCallDeclined;
+        case 'busy':
+          return l10n.chat_cardCallBusy;
+        default:
+          return l10n.chat_cardCallMissed;
+      }
     case 'member_joined':
       return l10n.chat_cardJoined(name(_s(meta, 'userId')));
   }

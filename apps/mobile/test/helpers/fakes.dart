@@ -7,6 +7,7 @@ import 'package:amar_poribar/data/realtime/realtime_providers.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
 import 'package:amar_poribar/features/buzz/state/buzz_providers.dart';
+import 'package:amar_poribar/features/call/data/call_repository.dart';
 import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
 import 'package:amar_poribar/features/chat/state/chat_providers.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
@@ -52,6 +53,9 @@ List<Override> defaultFakes({
       familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
       myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
       inviteRepositoryProvider.overrideWithValue(FakeInviteRepository()),
+      // Calls (T-MOB-70): never a real session; a test that needs one overrides this.
+      callRepositoryProvider
+          .overrideWithValue(FakeCallEntryRepository(fail: true)),
       inviteClockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 9, 4)),
       // Home: no database streams in widget tests; a test that needs budgets overrides the last one
       // with `topBudgetWarningProvider.overrideWith(realTopBudgetWarning)`.

@@ -49,8 +49,13 @@ final deepLinkProvider = Provider<void Function(String location)>(
   (ref) => (location) => ref.read(routerProvider).go(location),
 );
 
+/// The root navigator; calls use its context for permission explainers (T-MOB-70).
+final rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
+  (ref) => GlobalKey<NavigatorState>(debugLabel: 'root'),
+);
+
 final routerProvider = Provider<GoRouter>((ref) {
-  final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+  final rootKey = ref.watch(rootNavigatorKeyProvider);
   final refresh = ValueNotifier<int>(0);
   void poke(Object? _, Object? __) => refresh.value++;
   ref.listen(authProvider, poke);

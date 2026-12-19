@@ -14,6 +14,7 @@ import '../../../domain/models/member.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../presentation/providers/auth_provider.dart';
 import '../../../ui/member_avatar.dart';
+import '../../call/ui/call_picker_sheet.dart';
 import '../../family/state/family_providers.dart';
 import '../../presence/state/presence_provider.dart';
 import '../../transactions/data/transaction_repository.dart' show dayHeader;
@@ -240,6 +241,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               conversation: conversation,
               members: members,
               me: me,
+              onVideo: () {
+                final c = conversation;
+                final other = c != null && !c.isGroup ? c.otherUserId : null;
+                if (other != null) {
+                  unawaited(startCallAndOpen(context, ref, other));
+                } else {
+                  unawaited(showCallPicker(context, ref));
+                }
+              },
             ),
             Expanded(
               child: ListView.separated(
@@ -613,11 +623,13 @@ class _Header extends StatelessWidget {
     required this.conversation,
     required this.members,
     required this.me,
+    required this.onVideo,
   });
 
   final ConversationSummary? conversation;
   final List<Member> members;
   final String? me;
+  final VoidCallback onVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -697,8 +709,7 @@ class _Header extends StatelessWidget {
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
-                // The call picker is wired by T-MOB-70.
-                onTap: () {},
+                onTap: onVideo,
                 child: SizedBox(
                   width: 56,
                   height: 56,
