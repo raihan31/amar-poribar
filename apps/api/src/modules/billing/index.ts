@@ -1,11 +1,19 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { getPlanCatalogue, type PlanLimits, type PlanView } from "./app/catalogue.js";
 import { createEntitlements, type Entitlements, type FeatureKey, type OverrideInput } from "./app/entitlements.js";
-import { createBillingAdmin, type AdminOk, type FamilyBillingSummary, type PlanStats } from "./app/admin-facade.js";
+import {
+  createBillingAdmin,
+  type AdminOk,
+  type AdminPlanView,
+  type FamilyBillingSummary,
+  type LimitValue,
+  type PlanStats,
+  type PlanUpdateInput,
+} from "./app/admin-facade.js";
 import { entitlementsRoutes } from "./http/entitlements-routes.js";
 import { planRoutes } from "./http/plan-routes.js";
 export * from "./events.js";
-export type { AdminOk, FamilyBillingSummary, PlanStats };
+export type { AdminOk, AdminPlanView, FamilyBillingSummary, LimitValue, PlanStats, PlanUpdateInput };
 export type { PlanLimits, PlanView, Entitlements, FeatureKey, OverrideInput };
 
 /** Public surface of the billing module. Other modules may import only this file (SRS R1). */
@@ -28,6 +36,10 @@ export interface BillingFacade {
   adminSetQuotaOverride(familyId: string, extraEntries: number, reason: string, staffId?: string): Promise<AdminOk>;
   /** @staff-safe */
   getPlanStats(): Promise<PlanStats>;
+  /** FR-ADM-07. All plans with limits and `familyCount`. @staff-safe */
+  adminListPlans(): Promise<AdminPlanView[]>;
+  /** FR-ADM-07. Edits prices and limits (new periods only); returns before and after. @staff-safe */
+  adminUpdatePlan(planId: string, input: PlanUpdateInput): Promise<{ before: AdminPlanView; after: AdminPlanView }>;
 }
 
 declare module "../../platform/module.js" {
@@ -51,6 +63,8 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
       bus: ctx.bus,
       entitlements: (f) => service.entitlements(f),
       invalidate: (f) => service.invalidate(f),
+      invalidateAll: () => service.invalidateAll(),
+      countFamilies: () => families.countFamilies(),
       setOverride: (f, input) => service.setOverride(f, input),
     });
     planRoutes(app, { db: ctx.db });

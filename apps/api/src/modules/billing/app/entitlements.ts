@@ -90,6 +90,10 @@ export function createEntitlements(deps: EntitlementsDeps) {
     invalidate(familyId: string): void {
       cache.delete(familyId);
     },
+    /** Plan limits changed: every cached family is stale. */
+    invalidateAll(): void {
+      cache.clear();
+    },
     async setOverride(familyId: string, input: OverrideInput): Promise<void> {
       await upsertOverride(
         deps.db,

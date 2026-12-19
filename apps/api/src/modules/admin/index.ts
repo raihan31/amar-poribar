@@ -1,5 +1,6 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
+import { createPlansAdmin } from "./app/plans.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -47,7 +48,10 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     "shopping",
   ],
   register(app, ctx) {
-    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }));
+    const { billing, ai, families } = ctx.facades;
+    if (!billing || !ai || !families) throw new Error("admin: billing, ai and families must be registered first");
+    const plans = createPlansAdmin({ db: ctx.db, clock: ctx.clock, ports: { billing, ai, families } });
+    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }), plans);
     return { name: "admin" };
   },
 };
