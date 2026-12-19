@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/accounts/ui/accounts_screen.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/session_expired_screen.dart';
 import '../features/budgets/ui/budgets_screen.dart';
@@ -199,7 +200,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.settings, (_) => const SettingsScreen()),
       simple(Routes.profile, (_) => const ProfileScreen()),
       simple(Routes.consentPolicy, (_) => const PolicyScreen()),
-      stub(Routes.accounts),
+      simple(Routes.accounts, (_) => const AccountsScreen()),
       stub(Routes.categories),
       stub(Routes.recurring),
       stub(Routes.festivalNew),

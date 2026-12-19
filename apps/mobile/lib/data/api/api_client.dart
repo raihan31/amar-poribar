@@ -118,9 +118,9 @@ class ApiClient {
         for (final c in await ledger.categories(familyId)) c.toJson(),
       ];
 
-  Future<List<Map<String, dynamic>>> accounts(String familyId) async => [
-        for (final a in await ledger.accounts(familyId)) a.toJson(),
-      ];
+  /// Raw maps so the cached balance (`balancePaisa`, FR-ACC-03) is kept.
+  Future<List<Map<String, dynamic>>> accounts(String familyId) =>
+      ledger.accountMaps(familyId);
 
   /// Budgets with spend and 80%/100% level for [month] (`YYYY-MM`, default this month), each row
   /// carrying its month and a stable id so it can be cached.

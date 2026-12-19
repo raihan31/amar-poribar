@@ -16,6 +16,13 @@ class LedgerApi {
         ApiAccount.fromJson,
       );
 
+  /// Accounts as the server sends them, including `balancePaisa` (the typed model drops it).
+  Future<List<Map<String, dynamic>>> accountMaps(String familyId) async => [
+        for (final a in await _t.send('GET', '/v1/families/$familyId/accounts')
+            as List<dynamic>)
+          (a as Map).cast<String, dynamic>(),
+      ];
+
   Future<ApiAccount> createAccount(
     String familyId,
     Map<String, dynamic> body,
@@ -23,6 +30,20 @@ class LedgerApi {
       ApiAccount.fromJson(
         await _t.send('POST', '/v1/families/$familyId/accounts', body: body)
             as Map<String, dynamic>,
+      );
+
+  /// `PATCH /accounts/:id` (Owner/Admin): rename, change owner or opening balance, archive.
+  Future<ApiAccount> updateAccount(
+    String familyId,
+    String accountId,
+    Map<String, dynamic> body,
+  ) async =>
+      ApiAccount.fromJson(
+        await _t.send(
+          'PATCH',
+          '/v1/families/$familyId/accounts/$accountId',
+          body: body,
+        ) as Map<String, dynamic>,
       );
 
   Future<List<ApiTransaction>> transactions(
