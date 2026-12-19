@@ -333,6 +333,13 @@ class CallSession {
 
   // --- both ----------------------------------------------------------------------------------
 
+  /// The ring ran out on this phone (45 s, FR-VIDEO-01): the call ends as missed locally without
+  /// answering; the server logs it as missed and sends `call.cancel` to the caller (AC-33).
+  Future<void> ringTimeout() async {
+    if (_state.phase != CallPhase.incoming) return;
+    await _finish(CallEndReason.cancelled, notify: false);
+  }
+
   Future<void> hangUp() async {
     if (_over || _state.phase == CallPhase.idle) return;
     if (_state.phase == CallPhase.incoming) return reject();

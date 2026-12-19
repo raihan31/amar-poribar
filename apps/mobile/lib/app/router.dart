@@ -7,6 +7,7 @@ import '../features/auth/ui/session_expired_screen.dart';
 import '../features/budgets/ui/budgets_screen.dart';
 import '../features/buzz/ui/buzz_screen.dart';
 import '../features/buzz/ui/incoming_buzz_screen.dart';
+import '../features/call/ui/call_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_list_screen.dart';
 import '../features/chat/ui/voice_note_screen.dart';
@@ -139,7 +140,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           conversationId: s.pathParameters['conversationId']!,
         ),
       ),
-      stub(Routes.call),
+      simple(
+        Routes.call,
+        (s) => CallScreen(callId: s.pathParameters['callId']!),
+      ),
       simple(
         Routes.add,
         (s) => AddExpenseScreen(
