@@ -2,6 +2,7 @@ import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
 import { auditVerifyJob } from "./jobs.js";
 import { createFamiliesAdmin } from "./app/families.js";
+import { createFamilyActions } from "./app/family-actions.js";
 import { createPrivacyQueue } from "./app/privacy-queue.js";
 import { z } from "zod";
 import { defineJob } from "../../platform/jobs/define.js";
@@ -118,6 +119,7 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
             }),
           }
         : undefined,
+      createFamilyActions({ db: ctx.db, clock: ctx.clock, families: f.families, billing: bl }),
     );
     ctx.jobs.register(auditVerifyJob({ db: ctx.db, logger: ctx.logger }));
     return { name: "admin" };
