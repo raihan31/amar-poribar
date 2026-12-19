@@ -30,6 +30,7 @@ import 'package:amar_poribar/features/family/ui/join_screen.dart';
 import 'package:amar_poribar/features/home/data/home_repository.dart';
 import 'package:amar_poribar/features/home/state/home_providers.dart';
 import 'package:amar_poribar/features/home/ui/home_screen.dart';
+import 'package:amar_poribar/features/home/ui/simple_home_screen.dart';
 import 'package:amar_poribar/features/onboarding/data/fake_onboarding_repository.dart';
 import 'package:amar_poribar/features/onboarding/data/onboarding_repository.dart';
 import 'package:amar_poribar/features/onboarding/ui/consent_screen.dart';
@@ -225,6 +226,7 @@ void registerAllScreens() {
       homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
     ],
   );
+  registerScreen('D3', Routes.simple, (c) => const SimpleHomeScreen());
   registerScreen(
     '3',
     Routes.conversation,
@@ -299,6 +301,7 @@ void registerAllScreens() {
 const List<String> kAllRoutes = [
   Routes.welcome,
   Routes.home,
+  Routes.simple,
   Routes.login,
   Routes.consent,
   Routes.sessionExpired,

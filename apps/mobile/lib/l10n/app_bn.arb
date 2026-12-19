@@ -1106,5 +1106,13 @@
   "chat_voice_tooBig": "ভয়েস অনেক বড় হয়ে গেছে",
   "chat_voice_consent": "ভয়েস মেসেজ আমাদের সার্ভারে থাকবে, ১৮০ দিন পর মুছে যাবে।",
   "chat_voice_consentOk": "বুঝেছি",
-  "chat_voice_startFailed": "রেকর্ড শুরু করা যায়নি"
+  "chat_voice_startFailed": "রেকর্ড শুরু করা যায়নি",
+  "simple_speak": "বলুন",
+  "simple_speakHint": "খরচ বলতে এখানে চাপুন",
+  "simple_buzz": "কম্পন",
+  "simple_chat": "কথা",
+  "simple_summary": "মাসের কথা শুনুন",
+  "simple_spending": "খরচ দেখুন",
+  "simple_badge": "সব কিছু শুনিয়ে দেবে",
+  "simple_normalMode": "সাধারণ মোডে যান"
 }

@@ -968,5 +968,13 @@
   "chat_voice_tooBig": "The voice note is too big",
   "chat_voice_consent": "Voice messages are kept on our server and deleted after 180 days.",
   "chat_voice_consentOk": "Got it",
-  "chat_voice_startFailed": "Could not start recording"
+  "chat_voice_startFailed": "Could not start recording",
+  "simple_speak": "Speak",
+  "simple_speakHint": "Press here to say an expense",
+  "simple_buzz": "Buzz",
+  "simple_chat": "Chat",
+  "simple_summary": "Hear the month",
+  "simple_spending": "See spending",
+  "simple_badge": "Reads everything aloud",
+  "simple_normalMode": "Go to normal mode"
 }
