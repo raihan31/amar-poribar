@@ -182,9 +182,21 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             insert into comms.call_participants (call_id, user_id, state)
             values (${callId}, ${family.userId}, 'joined')
           `;
+          const shoppingListId = randomUUID();
+          const shoppingItemId = randomUUID();
+          await sql`
+            insert into shopping.lists (id, family_id, name, created_by)
+            values (${shoppingListId}, ${family.familyId}, 'বাজার', ${family.userId})
+          `;
+          await sql`
+            insert into shopping.items (id, list_id, name, added_by, position)
+            values (${shoppingItemId}, ${shoppingListId}, 'চাল', ${family.userId}, 0)
+          `;
           ctx = {
             ...family,
             callId,
+            shoppingListId,
+            shoppingItemId,
             conversationId: group.id,
             messageId: (message.body as { id: string }).id,
             voiceUploadId: mediaId,

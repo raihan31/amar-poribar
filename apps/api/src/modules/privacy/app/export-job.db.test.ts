@@ -25,9 +25,10 @@ let brokenCalls = 0;
 const stubbed = createPrivacyHooks();
 /**
  * The app registers its real module hooks into the same registry. The stubs below stand in for the modules
- * whose export content this test controls, so the real export registration of those modules is skipped.
+ * whose export content this test controls, so the real export registration of those modules is skipped
+ * (shopping has no stub: its real hook is left out so the expected file list stays fixed).
  */
-const stubbedModules = new Set(["identity", "ledger", "comms"]);
+const stubbedModules = new Set(["identity", "ledger", "comms", "shopping"]);
 const hooks: PrivacyHooks = {
   ...stubbed,
   registerExportHook: (m, fn) => {
