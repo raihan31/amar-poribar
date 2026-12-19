@@ -15,7 +15,18 @@ declare module "../../platform/module.js" {
 
 export const adminModule: ModuleDefinition<AdminFacade> = {
   name: "admin",
-  dependsOn: ["families", "billing", "privacy"],
+  dependsOn: [
+    "ai",
+    "billing",
+    "comms",
+    "families",
+    "identity",
+    "ledger",
+    "lending",
+    "notifications",
+    "privacy",
+    "shopping",
+  ],
   register(app) {
     adminRoutes(app);
     return { name: "admin" };

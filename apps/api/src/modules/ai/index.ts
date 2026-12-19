@@ -2,6 +2,7 @@ import type { ModuleDefinition } from "../../platform/module.js";
 import type { AiDeps, AiStore } from "./app/deps.js";
 import { createEntitlementsPort } from "./app/entitlements-port.js";
 import { dhakaDay } from "./app/daily-ceiling.js";
+import { createAdminUsage, type UsageSummary } from "./infra/admin-usage.js";
 import { getUsage } from "./app/quota.js";
 import { purgeDailyJob } from "./jobs.js";
 import { askRoutes } from "./http/ask-routes.js";
@@ -12,6 +13,7 @@ import { claudeClientOf, createClaudeClient, type AiClient, type ClaudeClient } 
 import { createAiStore } from "./infra/store.js";
 export * from "./events.js";
 
+export type { UsageSummary };
 export type { AiClient, AiStore, ClaudeClient };
 export { createClaudeClient };
 
@@ -28,6 +30,10 @@ export interface AiFacade {
   getUsage(familyId: string, month: string): Promise<{ month: string; requests: number; quota: number }>;
   /** Requests denied by the daily cost ceiling since the start of today (Dhaka), this process (FR-ADM-10). */
   countCeilingHitsToday(): number;
+  /** Request and token totals for one family and month (YYYY-MM); numbers only. @staff-safe */
+  getUsageSummary(familyId: string, month: string): Promise<UsageSummary>;
+  /** Platform-wide totals and cost for a month (FR-ADM-10). @staff-safe */
+  getCostSummary(month: string): Promise<UsageSummary>;
 }
 
 declare module "../../platform/module.js" {
@@ -72,8 +78,10 @@ export function createAiModule(overrides: AiModuleOverrides = {}): ModuleDefinit
       summaryRoutes(app, deps);
       askRoutes(app, deps);
       receiptRoutes(app, deps);
+      const usage = createAdminUsage(ctx.db);
       return {
         name: "ai",
+        ...usage,
         getUsage: (familyId, month) => getUsage(deps, familyId, month),
         countCeilingHitsToday: () => (hits.day === dhakaDay(ctx.clock()) ? hits.count : 0),
       };

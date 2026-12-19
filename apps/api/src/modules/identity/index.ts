@@ -28,11 +28,12 @@ import { registerAuthenticate } from "./http/authenticate.js";
 import { registerJwt } from "./infra/jwt.js";
 import { eraseUser } from "./app/erase-user.js";
 import { cancelErasure, markErasureRequested } from "./app/erasure-state.js";
+import { getOtpHealth, type OtpHealth } from "./infra/otp-health.js";
 import { createErasureRepo } from "./infra/erasure-repo.js";
 import { createUserRepo } from "./infra/user-repo.js";
 export * from "./events.js";
 
-export type { UserBasics };
+export type { UserBasics, OtpHealth };
 export type { UserId, UserSummary, UserWithPhone } from "./app/get-user.js";
 export type { DeviceToken };
 export { maskPhone, POLICY_VERSION };
@@ -80,6 +81,8 @@ export interface IdentityFacade {
   eraseUser(userId: string): Promise<void>;
   /** Deletes OTP challenges created before `before`; returns the count (FR-PRIV-06). */
   purgeOtpChallenges(before: Date): Promise<number>;
+  /** Sign-in codes issued and verified in `[from, to)`; counts only (FR-ADM-10). @staff-safe */
+  getOtpHealth(range: { from: Date; to: Date }): Promise<OtpHealth>;
   /** Used only inside identity. */
   createUserIfMissing(phone: string): Promise<{ id: string }>;
 }
@@ -181,6 +184,7 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
     return {
       name: "identity",
       purgeOtpChallenges: (before) => createOtpRepo(ctx.db).purgeCreatedBefore(before),
+      getOtpHealth: (range) => getOtpHealth(ctx.db, range),
       getUserBasics: (id) => users.getBasics(id),
       getUser: (id) => q.getUser(users, id),
       getUsers: (ids) => q.getUsers(users, ids),

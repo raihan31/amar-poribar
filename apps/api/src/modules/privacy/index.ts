@@ -2,6 +2,7 @@ import type { ModuleDefinition } from "../../platform/module.js";
 import type { ExportDeps } from "./app/export-job.js";
 import type { EraseReport } from "./app/export-registry.js";
 import { registerPrivacyHooks } from "./app/privacy-hooks.js";
+import { createPrivacyAdmin, type AdminOk, type AdminPrivacyRequest } from "./infra/admin-facade.js";
 import { POLICY_VERSION } from "./domain/policy.js";
 import { reportEraseDone, type ErasureDeps } from "./app/erasure.js";
 import { erasureRoutes } from "./http/erasure-routes.js";
@@ -11,6 +12,7 @@ import { getRetentionStatus, type RetentionPorts, type RetentionStatus } from ".
 import { eraseRetryJob, erasureSweepJob, exportCleanupJob, exportJob, retentionJob } from "./jobs.js";
 import { cleanupExpiredExports } from "./app/export-job.js";
 export * from "./events.js";
+export type { AdminOk, AdminPrivacyRequest };
 /**
  * Hook registry types (FR-PRIV-03/04). Modules register through `ctx.privacyHooks.registerExportHook(name, fn)`
  * and `ctx.privacyHooks.registerEraseHook(name, fn)` in `register()`; the registry object lives in the platform
@@ -39,6 +41,16 @@ export interface PrivacyFacade {
   reportEraseDone(requestId: string, module: string, report: EraseReport): Promise<void>;
   /** @staff-safe Last retention run: counts and timestamps only (FR-PRIV-06). */
   getRetentionStatus(): Promise<RetentionStatus>;
+  /** FR-ADM-09. Newest first; person data is initials and a masked phone. @staff-safe */
+  listRequestsForAdmin(filter?: {
+    status?: string;
+    kind?: "export" | "erasure";
+    limit?: number;
+  }): Promise<AdminPrivacyRequest[]>;
+  /** @staff-safe */
+  adminAdvance(requestId: string, step: string): Promise<AdminOk>;
+  /** @staff-safe */
+  adminReject(requestId: string, reason: string): Promise<AdminOk>;
   /** Supplies `notifications.purgeInbox` (bound by the composition layer: privacy does not depend on notifications). */
   bindInboxPurge(fn: (before: Date) => Promise<number>): void;
 }
@@ -101,8 +113,18 @@ export const privacyModule: ModuleDefinition<PrivacyFacade> = {
       };
       ctx.jobs.register(retentionJob({ db: ctx.db, clock: ctx.clock, ports, logger: ctx.logger }));
     }
+    const identityFacade = ctx.facades?.identity;
+    const admin = createPrivacyAdmin({
+      db: ctx.db,
+      clock: ctx.clock,
+      identity: {
+        getUserBasics: async (id) => (identityFacade ? identityFacade.getUserBasics(id) : null),
+        maskPhone: (phone) => (identityFacade ? identityFacade.maskPhone(phone) : "***"),
+      },
+    });
     return {
       name: "privacy",
+      ...admin,
       getCurrentPolicyVersion,
       async reportEraseDone(requestId, module, report) {
         if (!erasure) throw new Error("privacy: erasure is not available without privacy hooks");

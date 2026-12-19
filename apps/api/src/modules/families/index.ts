@@ -8,6 +8,14 @@ import type {
   FamilySummaryRow,
   ListFamilySummariesInput,
 } from "./app/aggregates.js";
+import {
+  createAdminFacade,
+  type AdminFamilyDetail,
+  type AdminFamilyFilter,
+  type AdminFamilyRow,
+  type AdminFamilyStatus,
+  type AdminOk,
+} from "./app/admin-facade.js";
 import { onSubscriptionChanged } from "./app/on-subscription-changed.js";
 import { onInviteCreated } from "./app/on-invite-created.js";
 import type { InvitePorts } from "./app/ports.js";
@@ -25,6 +33,7 @@ import { memberRepo, type FamilySummary, type MembershipSummary } from "./infra/
 export * from "./events.js";
 
 export type { FamilyAggregate, FamilySummaryPage, FamilySummaryRow, ListFamilySummariesInput };
+export type { AdminFamilyDetail, AdminFamilyFilter, AdminFamilyRow, AdminFamilyStatus, AdminOk };
 export type { FamilySummary, MembershipSummary, InvitePorts, TransferActor };
 export { canAssignRole, canEditAll, canManageMember };
 export { SUSPENDED_MESSAGE_BN, SUSPENDED_MESSAGE_EN } from "./app/require-role.js";
@@ -84,6 +93,18 @@ export interface FamiliesFacade {
   countFamilies(): Promise<number>;
   /** FR-ADM-04. Families with no member holding the owner role. @staff-safe */
   listFamiliesWithoutOwner(): Promise<FamilySummaryRow[]>;
+  /** FR-ADM-02. Rows carry counts, masked phone, plan and status only. @staff-safe */
+  listFamiliesForAdmin(filter: AdminFamilyFilter): Promise<{ items: AdminFamilyRow[]; nextCursor: string | null }>;
+  /** FR-ADM-03. Members as initials and masked phones; null when the family does not exist. @staff-safe */
+  getFamilyForAdmin(familyId: string): Promise<AdminFamilyDetail | null>;
+  /** @staff-safe */
+  adminSuspend(familyId: string, reason: string, staffId: string): Promise<AdminOk>;
+  /** @staff-safe */
+  adminUnsuspend(familyId: string, staffId: string): Promise<AdminOk>;
+  /** @staff-safe */
+  adminTransferOwnership(familyId: string, toUserId: string, staffId: string): Promise<AdminOk>;
+  /** Stub until the erasure timer lands (T-PRIV). @staff-safe */
+  adminScheduleDeletion(familyId: string): Promise<AdminOk>;
   /** Called by ledger at registration to supply `ledger.getLastActivity` (families does not import ledger). */
   bindActivityPort(port: { getLastActivity(familyId: string): Promise<Date | null> }): void;
   /** Called by notifications at registration to supply `notify` for invite delivery (families imports neither). */
@@ -128,6 +149,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
       onInviteCreated({ db: ctx.db, identity, ports: invitePorts, publicWebUrl }, e),
     );
     ctx.jobs.register(purgeInvitesJob({ db: ctx.db, clock: ctx.clock }));
+    const admin = createAdminFacade(deps, aggregates);
     familiesRoutes(app, deps);
     invitesRoutes(app, deps);
     membersRoutes(app, deps);
@@ -178,6 +200,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
       getFamilyAggregate: (familyId) => aggregates.getFamilyAggregate(familyId),
       countFamilies: () => aggregates.countFamilies(),
       listFamiliesWithoutOwner: () => aggregates.listFamiliesWithoutOwner(),
+      ...admin,
       bindActivityPort: (port) => {
         activity = (familyId) => port.getLastActivity(familyId);
       },

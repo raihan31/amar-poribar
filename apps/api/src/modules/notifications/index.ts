@@ -13,6 +13,7 @@ import { createFcmSender } from "./infra/fcm-sender.js";
 import { FakePushSender } from "./infra/fake-sender.js";
 import type { PushSender } from "./infra/push-sender.js";
 import { reminderJobs } from "./jobs.js";
+import { getDeliveryHealth, type DeliveryHealth } from "./infra/delivery-health.js";
 import { purgeInboxBefore } from "./infra/inbox-repo.js";
 export * from "./events.js";
 
@@ -58,10 +59,14 @@ export async function setHidePresence(ctx: ModuleContext, userId: string, hide: 
 }
 
 /** Public surface of the notifications module. Other modules may import only this file (SRS R1). */
+export type { DeliveryHealth };
+
 export interface NotificationsFacade {
   readonly name: "notifications";
   /** Deletes inbox items created before `before`; returns the count (FR-PRIV-06). */
   purgeInbox(before: Date): Promise<number>;
+  /** Per-channel delivery counters for a day range (FR-ADM-10). @staff-safe */
+  getDeliveryHealth(range: { from: string; to: string }): Promise<DeliveryHealth>;
   notify: typeof notify;
   getPreferences: typeof getPreferences;
   isQuietNow: typeof isQuietNow;
@@ -144,6 +149,7 @@ export const notificationsModule: ModuleDefinition<NotificationsFacade> = {
     return {
       name: "notifications",
       purgeInbox: (before) => purgeInboxBefore(ctx.db, before),
+      getDeliveryHealth: (range) => getDeliveryHealth(ctx.db, range),
       notify,
       getPreferences,
       isQuietNow,

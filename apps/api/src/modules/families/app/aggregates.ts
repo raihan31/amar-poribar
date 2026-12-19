@@ -131,6 +131,11 @@ export function createAggregates(deps: AggregatesDeps) {
       };
     },
 
+    async getFamilySummary(familyId: string): Promise<FamilySummaryRow | null> {
+      const family = await familiesRepo.familyById(db, familyId);
+      return family ? ((await summarise([family]))[0] ?? null) : null;
+    },
+
     countFamilies: () => familiesRepo.countFamilies(db),
 
     async listFamiliesWithoutOwner(): Promise<FamilySummaryRow[]> {
