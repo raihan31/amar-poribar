@@ -222,7 +222,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-66 | M8 | todo |  |  |  |
 | T-MOB-67 | M6 | todo |  |  |  |
 | T-MOB-68 | M6 | done | ae966b7 | 2026-12-05 | WebRtcCallEngine + loopback integration test need a device |
-| T-MOB-69 | M6 | todo |  |  |  |
+| T-MOB-69 | M6 | done | 9261d9290 | 2026-12-19 | merged, verify --full ok |
 | T-MOB-70 | M6 | todo |  |  |  |
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
 | T-MOB-72 | M3 | done | 8400010 | 2026-12-04 | Android build not verifiable locally (no SDK); CI |
@@ -269,7 +269,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-36 | M3 | done | 463c3dc | 2026-12-05 | FCM behind port; separate SW scope |
 | T-WEB-37 | M2 | done | 3ba8d81a9 | 2026-11-11 |  |
 | T-WEB-38 | M2 | done | 0a992654f | 2026-11-13 |  |
-| T-WEB-39 | M3 | todo |  |  |  |
+| T-WEB-39 | M3 | done | f730e82c8 | 2026-12-19 | merged, verify --full ok |
 | T-WEB-40 | M4 | todo |  |  |  |
 | T-WEB-41 | M2 | done | 7754c7767 | 2026-11-13 |  |
 | T-ADMUI-01 | M5 | done | 5893f47 | 2026-11-11 |  |
