@@ -1466,5 +1466,18 @@
   "cat_save": "রাখুন",
   "cat_nameRequired": "নাম লিখুন",
   "cat_saveFailed": "খাত রাখা যায়নি। একটু পরে আবার চেষ্টা করুন",
-  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।"
+  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।",
+  "rule_title": "যা যা মনে রেখেছি",
+  "rule_changed": "আপনি খাত বদলালেন",
+  "rule_question": "এরপর থেকে \"{merchant}\" সবসময় {category}য় রাখব?",
+  "@rule_question": {"placeholders": {"merchant": {"type": "String"}, "category": {"type": "String"}}},
+  "rule_listen": "শুনুন",
+  "rule_no": "না",
+  "rule_yes": "হ্যাঁ",
+  "rule_delete": "মুছুন",
+  "rule_note": "এই নিয়ম শুধু আপনার পরিবারের জন্য।",
+  "rule_empty": "এখনো কিছু মনে রাখা হয়নি।",
+  "rule_saved": "মনে রাখলাম",
+  "rule_queued": "মনে রাখলাম। নেট এলে জমা হবে",
+  "rule_failed": "এখন করা গেল না। একটু পরে আবার চেষ্টা করুন"
 }

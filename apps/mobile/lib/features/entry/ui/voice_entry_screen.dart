@@ -18,6 +18,7 @@ import '../data/entry_repository.dart';
 import '../state/entry_controller.dart';
 import 'category_picker_screen.dart';
 import 'draft_card.dart';
+import 'rule_learn_sheet.dart';
 
 /// A3 · say it, hear it, confirm it (route `/add/voice`). Board: VoiceEntry.dc.html.
 ///
@@ -110,6 +111,8 @@ class _VoiceEntryState extends ConsumerState<VoiceEntryScreen> {
       }
       return;
     }
+    final offer = mounted ? c.takeRuleOffer() : null;
+    if (offer != null && mounted) await showRuleLearnSheet(context, offer);
     if (mounted && ref.read(entryControllerProvider).drafts.isEmpty) _leave();
   }
 

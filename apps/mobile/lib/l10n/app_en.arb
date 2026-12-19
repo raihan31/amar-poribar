@@ -1328,5 +1328,18 @@
   "cat_save": "Save",
   "cat_nameRequired": "Write a name",
   "cat_saveFailed": "Could not save the category. Try again in a moment.",
-  "cat_defaultNote": "This is a standard category. It cannot be deleted, only hidden."
+  "cat_defaultNote": "This is a standard category. It cannot be deleted, only hidden.",
+  "rule_title": "What I remember",
+  "rule_changed": "You changed the category",
+  "rule_question": "From now on, always put \"{merchant}\" under {category}?",
+  "@rule_question": {"placeholders": {"merchant": {"type": "String"}, "category": {"type": "String"}}},
+  "rule_listen": "Listen",
+  "rule_no": "No",
+  "rule_yes": "Yes",
+  "rule_delete": "Delete",
+  "rule_note": "This rule is only for your family.",
+  "rule_empty": "Nothing remembered yet.",
+  "rule_saved": "Remembered",
+  "rule_queued": "Remembered. It will be saved when you are online",
+  "rule_failed": "Could not do that now. Try again in a moment"
 }
