@@ -186,6 +186,8 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     query: { month: MONTH },
   }),
   "GET /v1/families/{familyId}/reports/export.csv": (c) => ({ params: fam(c), query: { month: MONTH } }),
+  "GET /v1/families/{familyId}/reports/export.pdf": (c) => ({ params: fam(c) }),
+  "GET /v1/families/{familyId}/reports/export.xlsx": (c) => ({ params: fam(c) }),
   "GET /v1/families/{familyId}/reports/remittances": (c) => ({ params: fam(c) }),
   "GET /v1/families/{familyId}/reports/summary": (c) => ({ params: fam(c), query: { month: MONTH } }),
   "GET /v1/families/{familyId}/sync/reference": (c) => ({ params: fam(c) }),
