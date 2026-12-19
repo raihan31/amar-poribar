@@ -89,9 +89,9 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-REP-04 | M7 | todo |  |  |  |
 | T-REP-05 | M7 | todo |  |  |  |
 | T-SYNC-01 | M4 | done | 6b67889 | 2026-12-19 | merged into m4; verify --full ok |
-| T-SYNC-02 | M4 | todo |  |  |  |
+| T-SYNC-02 | M4 | done | 3482bc6 | 2026-12-19 | merged into m4; verify --full OK |
 | T-SYNC-03 | M4 | todo |  |  |  |
-| T-SYNC-04 | M4 | todo |  |  |  |
+| T-SYNC-04 | M4 | done | babb755 | 2026-12-19 | merged into m4; verify --full OK |
 | T-NOTIF-01 | M1 | done | 2d4a053cd | 2026-11-11 |  |
 | T-NOTIF-02 | M1 | done | 731ad78bc | 2026-11-11 |  |
 | T-NOTIF-03 | M1 | done | 924018bd5 | 2026-11-11 |  |
@@ -202,7 +202,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-46 | M3 | done | ca9ff71 | 2026-12-05 | 59 targeted tests; full Flutter 742 passed, 1 skipped; analyze clean |
 | T-MOB-47 | M3 | done | 4bc416f | 2026-12-06 | 66 targeted family, golden and accessibility checks passed; strict Flutter analysis clean |
 | T-MOB-48 | M4 | done | e98ace8 | 2026-12-19 | merged into m4; verify --full ok |
-| T-MOB-49 | M4 | todo |  |  |  |
+| T-MOB-49 | M4 | done | 3c60796 | 2026-12-19 | merged into m4; verify --full OK |
 | T-MOB-50 | M4 | done | fee6208 | 2026-12-19 | merged into m4; verify --full ok |
 | T-MOB-51 | M0 | done | 9d236d5 | 2026-11-10 |  |
 | T-MOB-52 | M0 | done | 3ebde75 | 2026-11-10 |  |
@@ -226,7 +226,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-70 | M6 | todo |  |  |  |
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
 | T-MOB-72 | M3 | done | 8400010 | 2026-12-04 | Android build not verifiable locally (no SDK); CI |
-| T-MOB-73 | M4 | todo |  |  |  |
+| T-MOB-73 | M4 | done | 08297a3 | 2026-12-19 | merged into m4; verify --full OK |
 | T-MOB-74 | M3 | blocked |  | 2026-12-19 | blocked-env: record_linux-0.7.2/lib/record_linux.dart:12:7: Error: non-abstract class RecordLinux missing implementations; Gradle assembleDebug failed |
 | T-MOB-75 | M0 | done | 1210cafa0 | 2026-11-10 |  |
 | T-MOB-76 | M2 | done | 6c975ce70 | 2026-11-13 |  |
