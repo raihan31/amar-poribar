@@ -21,6 +21,7 @@ import '../../../ui/member_avatar.dart';
 import '../../buzz/ui/full_screen_guide.dart';
 import '../../family/state/family_providers.dart';
 import '../../notifications/state/inbox_providers.dart';
+import '../../privacy/ui/delete_account_screen.dart';
 import '../data/home_repository.dart';
 import '../state/home_providers.dart';
 import 'simple_home_screen.dart';
@@ -171,6 +172,7 @@ class _NormalHome extends ConsumerWidget {
                 onAction: () => context.push(Routes.sync),
               ),
             const FullScreenGuideStrip(),
+            const PendingErasureBanner(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => ref.read(homeRefreshProvider)(),

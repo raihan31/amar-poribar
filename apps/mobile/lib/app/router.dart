@@ -23,6 +23,7 @@ import '../features/onboarding/ui/consent_screen.dart';
 import '../features/onboarding/ui/policy_screen.dart';
 import '../features/onboarding/ui/tutorial_screen.dart';
 import '../features/onboarding/ui/welcome_screen.dart';
+import '../features/privacy/ui/delete_account_screen.dart';
 import '../features/settings/ui/profile_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
 import '../features/summary/ui/summary_screen.dart';
@@ -198,7 +199,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.notifications, (_) => const NotificationsScreen()),
       simple(Routes.sync, (_) => const SyncStatusScreen()),
       stub(Routes.bazaar),
-      stub(Routes.deleteAccount),
+      simple(Routes.deleteAccount, (_) => const DeleteAccountScreen()),
       stub(Routes.simple),
     ],
   );

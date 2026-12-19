@@ -1182,5 +1182,36 @@
   "err_clock_title": "Phone date and time",
   "err_open_settings": "Open Settings",
   "err_close": "OK",
-  "err_offline_banner": "No internet. Your accounts stay on this phone."
+  "err_offline_banner": "No internet. Your accounts stay on this phone.",
+  "priv_title": "Delete my data",
+  "priv_back": "Back",
+  "priv_goneTitle": "What will be deleted",
+  "priv_gone1": "Your name, phone number and settings",
+  "priv_gone2": "Permission to sign in on this and other phones",
+  "priv_staysTitle": "What stays",
+  "priv_stays1": "Expenses you wrote in the family books, without your name",
+  "priv_export": "Download my data first",
+  "priv_exportWorking": "Getting your data ready. Please wait",
+  "priv_exportReady": "Your data is ready. Opening the download",
+  "priv_exportOpen": "Open again",
+  "priv_exportFailed": "Could not prepare your data. Try again",
+  "priv_ownerBlock": "First give ownership to someone else",
+  "priv_transfer": "Change owner",
+  "priv_confirm": "To confirm, type the last 3 digits of your phone number",
+  "priv_mismatch": "The last 3 digits do not match",
+  "priv_delete": "Delete",
+  "priv_note": "Everything is deleted within 30 days. If you change your mind, signing in again keeps it.",
+  "priv_failed": "Could not do it. Please try again.",
+  "priv_doneTitle": "It will be deleted within 30 days. Signing in again cancels it.",
+  "priv_doneOk": "OK",
+  "priv_banner": "Your data is set to be deleted {date}",
+  "@priv_banner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "priv_cancel": "Cancel",
+  "priv_cancelled": "Deletion request cancelled"
 }

@@ -35,8 +35,14 @@ class PrivacyApi {
         await _t.send('GET', '/v1/me/export/$id') as Map<String, dynamic>,
       );
 
-  Future<PrivacyRequest> requestErasure() async => PrivacyRequest.fromJson(
-        await _t.send('POST', '/v1/me/erasure') as Map<String, dynamic>,
+  /// [confirmLast3] is the last three digits of my phone (T-MOB-64).
+  Future<PrivacyRequest> requestErasure({String? confirmLast3}) async =>
+      PrivacyRequest.fromJson(
+        await _t.send(
+          'POST',
+          '/v1/me/erasure',
+          body: confirmLast3 == null ? null : {'confirmLast3': confirmLast3},
+        ) as Map<String, dynamic>,
       );
 
   Future<void> cancelErasure() async {

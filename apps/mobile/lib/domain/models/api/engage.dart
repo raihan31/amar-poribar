@@ -198,6 +198,9 @@ class PrivacyRequest {
   final String requestedAt;
   final String? dueAt;
   final String? completedAt;
+
+  /// Where a ready export can be downloaded (`GET /me/export/:id`).
+  final String? url;
   const PrivacyRequest({
     required this.id,
     required this.kind,
@@ -206,6 +209,7 @@ class PrivacyRequest {
     required this.requestedAt,
     this.dueAt,
     this.completedAt,
+    this.url,
   });
   factory PrivacyRequest.fromJson(Map<String, dynamic> j) =>
       _$PrivacyRequestFromJson(j);
