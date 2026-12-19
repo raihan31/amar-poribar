@@ -156,6 +156,7 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "GET /v1/families/{familyId}/reports/export.csv": (c) => ({ params: fam(c), query: { month: MONTH } }),
   "GET /v1/families/{familyId}/reports/remittances": (c) => ({ params: fam(c) }),
   "GET /v1/families/{familyId}/reports/summary": (c) => ({ params: fam(c), query: { month: MONTH } }),
+  "GET /v1/families/{familyId}/sync/reference": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/sync": (c) => ({
     params: fam(c),
     body: { nodeId: "isolation-node", cursor: null, changes: { transactions: [] } },
