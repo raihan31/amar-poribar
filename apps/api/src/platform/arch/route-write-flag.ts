@@ -6,7 +6,8 @@
 /**
  * Modules whose routes are exempt. identity and privacy are account-level; families manages membership and
  * must stay usable (staff transfer, invites) while suspended; notifications are per-user; ai parse/ask/receipt
- * do not change family data; sync, billing and admin check the flag in their own app layer or are staff-only.
+ * do not change family data; sync, billing and admin check the flag in their own app layer or are staff-only;
+ * comms enforces suspension in its own app layer (comms/app/guards.ts, 423 family_suspended).
  */
 export const WRITE_FLAG_ALLOWLIST: ReadonlySet<string> = new Set([
   "identity",
@@ -17,6 +18,7 @@ export const WRITE_FLAG_ALLOWLIST: ReadonlySet<string> = new Set([
   "sync",
   "billing",
   "admin",
+  "comms",
 ]);
 
 const ROUTE = /\bapp\.(get|post|put|patch|delete)\s*(?:<[^>]*(?:<[^>]*>[^>]*)*>)?\s*\(\s*(?:\n\s*)?(["'`])([^"'`]+)\2/g;

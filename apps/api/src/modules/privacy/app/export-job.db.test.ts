@@ -3,7 +3,7 @@ import { createHash, randomInt } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp, type TestApp, type Tokens } from "../../../../tests/support/app-test.js";
 import { createTestDb, type OwnedTestDb } from "../../../../tests/support/db-test.js";
-import { createPrivacyHooks } from "../../../platform/privacy-hooks.js";
+import { createPrivacyHooks, type PrivacyHooks } from "../../../platform/privacy-hooks.js";
 import { storageKeys } from "../../../platform/storage/keys.js";
 import { S3ObjectStorage } from "../../../platform/storage/s3.js";
 import { readZip } from "../infra/zip.js";
@@ -22,8 +22,19 @@ const storage = new S3ObjectStorage(s3);
 const sentinel = new Map<string, string>();
 let brokenCalls = 0;
 
-const hooks = createPrivacyHooks();
-hooks.registerExportHook("identity", async (userId) => ({
+const stubbed = createPrivacyHooks();
+/**
+ * The app registers its real module hooks into the same registry. The stubs below stand in for the modules
+ * whose export content this test controls, so the real export registration of those modules is skipped.
+ */
+const stubbedModules = new Set(["identity", "ledger", "comms"]);
+const hooks: PrivacyHooks = {
+  ...stubbed,
+  registerExportHook: (m, fn) => {
+    if (!stubbedModules.has(m)) stubbed.registerExportHook(m, fn);
+  },
+};
+stubbed.registerExportHook("identity", async (userId) => ({
   name: "profile",
   files: [
     {
@@ -33,7 +44,7 @@ hooks.registerExportHook("identity", async (userId) => ({
     },
   ],
 }));
-hooks.registerExportHook("ledger", async (userId) => ({
+stubbed.registerExportHook("ledger", async (userId) => ({
   name: "ledger",
   files: [
     {
@@ -48,7 +59,7 @@ hooks.registerExportHook("ledger", async (userId) => ({
     },
   ],
 }));
-hooks.registerExportHook("comms", async (userId) => {
+stubbed.registerExportHook("comms", async (userId) => {
   if (sentinel.get(userId)?.startsWith("BROKEN")) {
     brokenCalls++;
     throw new Error("comms unavailable");

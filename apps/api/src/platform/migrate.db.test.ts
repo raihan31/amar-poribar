@@ -35,7 +35,10 @@ describe.skipIf(!url)("migrations", () => {
   });
 
   it("concurrent runs do not double apply", async () => {
-    await sql.unsafe(`drop schema platform cascade`);
+    // A fresh database: dropping only `platform` would replay every migration over existing tables, and the
+    // generated SQL (CREATE TABLE, ADD CONSTRAINT) is not idempotent by design.
+    for (const name of MODULE_SCHEMA_NAMES) await sql.unsafe(`drop schema if exists "${name}" cascade`);
+    await sql.unsafe(`drop schema if exists platform cascade`);
     await Promise.all([runMigrations(sql), runMigrations(sql), runMigrations(sql)]);
     const rows = await sql`select hash from platform.schema_migrations`;
     expect(rows.length).toBeGreaterThanOrEqual(1);

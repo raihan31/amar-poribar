@@ -84,7 +84,7 @@ export async function withChat(
 export async function connect(address: string, who: Tokens, familyId: string) {
   const socket = new WebSocket(`${address.replace("http:", "ws:")}/v1/ws`);
   const frames: Frame[] = [];
-  socket.on("message", (data) => frames.push(JSON.parse(String(data)) as Frame));
+  socket.on("message", (data) => frames.push(JSON.parse((data as Buffer).toString()) as Frame));
   try {
     await new Promise<void>((resolve, reject) => {
       socket.once("open", resolve);

@@ -48,7 +48,7 @@ async function nudgeWorld(
     const socket = new WebSocket(`${address.replace("http:", "ws:")}/v1/ws`);
     sockets.push(socket);
     const frames: Frame[] = [];
-    socket.on("message", (data) => frames.push(JSON.parse(data.toString()) as Frame));
+    socket.on("message", (data) => frames.push(JSON.parse((data as Buffer).toString()) as Frame));
     await new Promise<void>((resolve, reject) => {
       socket.once("open", resolve);
       socket.once("error", reject);
@@ -102,7 +102,7 @@ async function nudgeWorld(
     send,
     transition,
     device,
-    async pushes() {
+    pushes: async () => {
       return ok(await api.get<Array<{ token: string; data: Record<string, string> }>>("/test/push-sink"), "push sink");
     },
   };

@@ -280,7 +280,7 @@ describe("chat system cards (AC-19)", () => {
       const url = await f.t.app.listen({ port: 0, host: "127.0.0.1" });
       const socket = new WebSocket(url.replace("http:", "ws:") + "/v1/ws");
       const frames: Frame[] = [];
-      socket.on("message", (data) => frames.push(JSON.parse(String(data)) as Frame));
+      socket.on("message", (data) => frames.push(JSON.parse((data as Buffer).toString()) as Frame));
       try {
         await new Promise<void>((resolve, reject) => {
           socket.once("open", resolve);

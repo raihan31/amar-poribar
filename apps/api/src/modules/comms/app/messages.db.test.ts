@@ -11,8 +11,8 @@ describe("chat messages", () => {
       const id = randomUUID();
       const results = await Promise.all([send(t, owner, url, "এক", id), send(t, owner, url, "এক", id)]);
       expect(results.map((response) => response.statusCode).sort()).toEqual([200, 201]);
-      const stored = results[0]!.json<Message>();
-      expect(results[1]!.json()).toEqual(stored);
+      const stored = results[0].json<Message>();
+      expect(results[1].json()).toEqual(stored);
       expect((await send(t, owner, url, "retry body does not replace it", id)).json()).toEqual(stored);
       expect(stored).toMatchObject({ clientId: id, body: "এক", conversationId });
       expect(stored.id[14]).toBe("7");
