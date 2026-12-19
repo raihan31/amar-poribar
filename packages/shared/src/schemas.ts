@@ -246,6 +246,21 @@ export const ParseResponseSchema = z.object({
 });
 export type ParseResponse = z.infer<typeof ParseResponseSchema>;
 
+/** Suggested split of one receipt; lines always add up to totalPaisa (FR-AI-09). */
+export const ReceiptSplitSchema = z.object({
+  totalPaisa: z.number().int().positive(),
+  lines: z.array(
+    z.object({
+      note: z.string(),
+      amountPaisa: z.number().int().positive(),
+      categoryKey: z.string().nullable(),
+    }),
+  ),
+});
+export const ReceiptResponseSchema = ParseResponseSchema.extend({ split: ReceiptSplitSchema.optional() });
+export type ReceiptSplit = z.infer<typeof ReceiptSplitSchema>;
+export type ReceiptResponse = z.infer<typeof ReceiptResponseSchema>;
+
 export const CreateFamilySchema = z.object({
   name: z.string().trim().min(1).max(80),
 });

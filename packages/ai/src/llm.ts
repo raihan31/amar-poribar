@@ -30,6 +30,20 @@ export const LlmDraftsSchema = z.object({
   ),
 });
 
+/** Receipt output: the total draft plus optional line groups (FR-AI-09, FR-TXN-08). */
+export const LlmReceiptSchema = LlmDraftsSchema.extend({
+  lines: z
+    .array(
+      z.object({
+        description: z.string(),
+        amountTaka: z.number(),
+        categoryKey: z.string().nullable(),
+      }),
+    )
+    .max(10)
+    .optional(),
+});
+
 const SYSTEM_PROMPT = `You turn short notes about family spending in Bangladesh into structured transactions.
 
 Input can be Bangla, English, or Banglish (Bangla in Latin letters), e.g.
