@@ -67,6 +67,7 @@ export function healthSampleJob(deps: { db: Db; metrics: Metrics; now?: () => Da
   let prevBuckets: BucketCounts = new Map();
   let prevOtp = { good: 0, all: 0 };
   let prevPush = { good: 0, all: 0 };
+  let prevHttp = { good: 0, all: 0 };
 
   return defineJob({
     name: "platform.health.sample",
@@ -91,6 +92,11 @@ export function healthSampleJob(deps: { db: Db; metrics: Metrics; now?: () => Da
       if (push.all - prevPush.all > 0)
         rows.push({ at, key: "push_delivery_rate", value: (push.good - prevPush.good) / (push.all - prevPush.all) });
       prevPush = push;
+
+      const http = await metrics.httpStatusTotals();
+      if (http.all - prevHttp.all > 0)
+        rows.push({ at, key: "http_ok_rate", value: (http.good - prevHttp.good) / (http.all - prevHttp.all) });
+      prevHttp = http;
 
       if (rows.length > 0) await db.insert(healthSamples).values(rows).onConflictDoNothing();
       await db.execute(

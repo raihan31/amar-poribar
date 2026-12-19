@@ -114,6 +114,19 @@ export function createMetrics() {
     return out;
   }
 
+  /** Requests counted by the request histogram, and how many ended with a 5xx status. */
+  async function httpStatusTotals(): Promise<{ good: number; all: number }> {
+    const m = (await httpDuration.get()) as unknown as { values: SeriesValue[] };
+    let good = 0;
+    let all = 0;
+    for (const v of m.values) {
+      if (v.metricName !== "http_request_duration_seconds_count") continue;
+      all += v.value;
+      if (!String(v.labels.status ?? "").startsWith("5")) good += v.value;
+    }
+    return { good, all };
+  }
+
   /** Sum of a counter's values whose labels match `pick`, and the total. */
   async function counterTotals(c: Counter<string>, pick: (l: Record<string, string | number | undefined>) => boolean) {
     let good = 0;
@@ -140,6 +153,7 @@ export function createMetrics() {
     sources,
     httpBuckets,
     counterTotals,
+    httpStatusTotals,
     /** p95 request latency in seconds since process start, or undefined with no traffic. */
     async httpP95Seconds() {
       return quantileFromBuckets(await httpBuckets(), 0.95);
