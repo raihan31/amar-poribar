@@ -8,7 +8,6 @@ export interface AdminCliDeps {
   adminUrl: string;
   /** Revokes every family session through `identity.revokeAllSessions` (wired in `composition/admin-cli.ts`). */
   revokeFamilySessions: () => Promise<number>;
-  /** Present once T-ADM-04 lands; the CLI reports it as unavailable until then. */
   verifyAudit?: () => Promise<{ ok: boolean; checked: number; firstBadId?: number }>;
 }
 

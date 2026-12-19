@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
-import type { StaffAuth } from "../app/staff-auth.js";
 import type { Db } from "../../../platform/db.js";
+import type { StaffAuth } from "../app/staff-auth.js";
+import { auditRoutes } from "./audit-routes.js";
 import { authRoutes } from "./auth-routes.js";
 import { createGuards } from "./guards.js";
 
@@ -13,6 +14,7 @@ export function adminRoutes(app: FastifyInstance, auth: StaffAuth, db: Db, clock
   void app.register(
     (scope, _opts, done) => {
       authRoutes(scope, auth, guards);
+      auditRoutes(scope, auth, db);
       done();
     },
     { prefix: ADMIN_PREFIX },
