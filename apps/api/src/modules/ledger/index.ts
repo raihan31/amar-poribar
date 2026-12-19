@@ -1,6 +1,6 @@
 import type { CreateTransactionInput, Role, SyncTransaction } from "@amar-poribar/shared";
 import type { Tx } from "../../platform/events/bus.js";
-import type { ModuleDefinition } from "../../platform/module.js";
+import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { createTransaction } from "./app/create-transaction.js";
 import type { LedgerDeps } from "./app/deps.js";
 import { applyRemoteChange, type ApplyResult } from "./app/apply-remote-change.js";
@@ -15,6 +15,7 @@ import {
   listCategories,
   listVisibleTransactions,
 } from "./app/queries.js";
+import { registerLedgerEraseHook } from "./app/privacy-hooks.js";
 import { onFamilyDeleted } from "./app/on-family-deleted.js";
 import type { Viewer } from "./domain/viewer.js";
 import type { VisibleFilter } from "./infra/query-repo.js";
@@ -138,6 +139,10 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     const families = ctx.facades.families;
     if (!families) throw new Error("ledger: families must be registered first");
     const deps: LedgerDeps = { db: ctx.db, clock: ctx.clock, bus: ctx.bus, families };
+    // Some unit fixtures build a partial context without the registry.
+    if ((ctx as Partial<ModuleContext>).privacyHooks) {
+      registerLedgerEraseHook({ db: ctx.db, storage: ctx.storage }, ctx.privacyHooks);
+    }
     ctx.jobs.register(
       purgeDeletedJob({
         db: ctx.db,
@@ -157,7 +162,7 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
     );
     // The event is declared by families (T-FAM); the payload is read defensively until its type exists.
     ctx.bus.on("families.FamilyDeleted.v1", "ledger.delete-family-data", async (event, hctx) => {
-      const { familyId } = event.payload as { familyId: string };
+      const { familyId } = event.payload;
       await onFamilyDeleted(hctx.db, ctx.storage, familyId);
     });
     return {

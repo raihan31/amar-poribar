@@ -9,6 +9,7 @@ import type {
   ListFamilySummariesInput,
 } from "./app/aggregates.js";
 import { onSubscriptionChanged } from "./app/on-subscription-changed.js";
+import { registerFamiliesEraseHook } from "./app/privacy-hooks.js";
 import { onInviteCreated } from "./app/on-invite-created.js";
 import type { InvitePorts } from "./app/ports.js";
 import { requireRole } from "./app/require-role.js";
@@ -127,6 +128,7 @@ export const familiesModule: ModuleDefinition<FamiliesFacade> = {
     ctx.bus.on("families.InviteCreated.v1", "families.deliver-invite", (e) =>
       onInviteCreated({ db: ctx.db, identity, ports: invitePorts, publicWebUrl }, e),
     );
+    registerFamiliesEraseHook({ db: ctx.db, bus, identity }, ctx.privacyHooks);
     ctx.jobs.register(purgeInvitesJob({ db: ctx.db, clock: ctx.clock }));
     familiesRoutes(app, deps);
     invitesRoutes(app, deps);

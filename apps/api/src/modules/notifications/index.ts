@@ -1,3 +1,4 @@
+import { registerNotificationsEraseHook } from "./privacy-hooks.js";
 import type { InboxKind } from "@amar-poribar/shared";
 import type { ModuleContext, ModuleDefinition } from "../../platform/module.js";
 import { deliverInvite, registerNotificationHandlers, type HandlerDeps } from "./app/handlers.js";
@@ -83,6 +84,7 @@ export const notificationsModule: ModuleDefinition<NotificationsFacade> = {
   name: "notifications",
   dependsOn: ["identity", "families"],
   async register(app, ctx) {
+    registerNotificationsEraseHook({ db: ctx.db }, ctx.privacyHooks);
     notificationsRoutes(app);
     preferencesRoutes(app, { db: ctx.db, bus: ctx.bus });
     inboxRoutes(app, { db: ctx.db, clock: ctx.clock });

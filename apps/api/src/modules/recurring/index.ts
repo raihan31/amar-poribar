@@ -1,3 +1,4 @@
+import { registerRecurringEraseHook } from "./privacy-hooks.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import type { RecurringDeps } from "./app/deps.js";
 import { listDueReminders, type DueReminder } from "./app/reminders.js";
@@ -26,6 +27,7 @@ export const recurringModule: ModuleDefinition<RecurringFacade> = {
     const { families, ledger } = ctx.facades;
     if (!families || !ledger) throw new Error("recurring: families and ledger must be registered first");
     const deps: RecurringDeps = { db: ctx.db, families, ledger };
+    registerRecurringEraseHook({ db: ctx.db }, ctx.privacyHooks);
     recurringRoutes(app, deps);
     return { name: "recurring", listDueReminders: (today) => listDueReminders(deps, today) };
   },
