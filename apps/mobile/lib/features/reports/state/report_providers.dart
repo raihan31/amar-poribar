@@ -6,6 +6,7 @@ import '../../family/state/active_family.dart';
 import '../../family/state/family_providers.dart';
 import '../../home/state/home_providers.dart';
 import '../../transactions/state/add_expense_controller.dart';
+import '../data/remittance_repository.dart';
 import '../data/report_repository.dart';
 
 /// The real repository; tests override it with [FakeReportRepository].
@@ -42,3 +43,19 @@ final reportTrendProvider = FutureProvider.autoDispose<List<TrendPoint>>(
         ref.watch(reportTrendMonthsProvider),
       ),
 );
+
+/// The real repository; tests override it with [FakeRemittanceRepository].
+final remittanceRepositoryProvider = Provider<RemittanceRepository>(
+  (ref) => ApiRemittanceRepository(
+    ref.watch(reportApiProvider),
+    () => ref.read(activeFamilyProvider)?.id,
+  ),
+);
+
+/// The last six months ending at the home month, oldest first (E6).
+final remitMonthsProvider = FutureProvider.autoDispose<List<RemitMonth>>((ref) {
+  final to = ref.watch(homeMonthProvider);
+  return ref
+      .watch(remittanceRepositoryProvider)
+      .months(from: shiftReportMonth(to, -5), to: to);
+});

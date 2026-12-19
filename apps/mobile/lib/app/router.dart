@@ -29,6 +29,7 @@ import '../features/onboarding/ui/tutorial_screen.dart';
 import '../features/onboarding/ui/welcome_screen.dart';
 import '../features/privacy/ui/delete_account_screen.dart';
 import '../features/recurring/ui/recurring_screen.dart';
+import '../features/reports/ui/remit_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
 import '../features/settings/ui/profile_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
@@ -204,7 +205,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.recurring, (_) => const RecurringScreen()),
       simple(Routes.festivalNew, (_) => const FestivalNewScreen()),
       simple(Routes.reports, (_) => const ReportsScreen()),
-      stub(Routes.remit),
+      simple(Routes.remit, (_) => const RemitScreen()),
       stub(Routes.plans),
       stub(Routes.dhar),
       simple(Routes.families, (_) => const FamilySwitchScreen()),

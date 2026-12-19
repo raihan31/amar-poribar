@@ -149,7 +149,7 @@ String? redirect(Ref ref, GoRouterState state) {
   }
 
   // A Viewer cannot write to the ledger (FR-FAM-03); the screen checks again when the role loads.
-  if (path == Routes.add) {
+  if (path == Routes.add || path.startsWith('${Routes.add}/')) {
     final role = ref.read(currentRoleFutureProvider).valueOrNull;
     if (role != null && !role.canWriteLedger) return Routes.home;
   }
