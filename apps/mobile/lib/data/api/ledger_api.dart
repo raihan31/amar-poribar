@@ -11,6 +11,30 @@ class LedgerApi {
         ApiCategory.fromJson,
       );
 
+  /// `POST /categories` (Owner/Admin): `{kind, nameBn, nameEn, icon?}`.
+  Future<ApiCategory> createCategory(
+    String familyId,
+    Map<String, dynamic> body,
+  ) async =>
+      ApiCategory.fromJson(
+        await _t.send('POST', '/v1/families/$familyId/categories', body: body)
+            as Map<String, dynamic>,
+      );
+
+  /// `PATCH /categories/:id` (Owner/Admin): any of `nameBn`, `nameEn`, `icon`, `isHidden`.
+  Future<ApiCategory> updateCategory(
+    String familyId,
+    String categoryId,
+    Map<String, dynamic> body,
+  ) async =>
+      ApiCategory.fromJson(
+        await _t.send(
+          'PATCH',
+          '/v1/families/$familyId/categories/$categoryId',
+          body: body,
+        ) as Map<String, dynamic>,
+      );
+
   Future<List<ApiAccount>> accounts(String familyId) async => decodeList(
         await _t.send('GET', '/v1/families/$familyId/accounts'),
         ApiAccount.fromJson,
