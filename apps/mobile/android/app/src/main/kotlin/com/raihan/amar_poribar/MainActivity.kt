@@ -54,6 +54,14 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     }
+                    "openDateSettings" -> {
+                        try {
+                            startActivity(Intent(Settings.ACTION_DATE_SETTINGS))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

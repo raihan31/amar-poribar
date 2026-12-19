@@ -6,6 +6,7 @@ import '../../../app/redirects.dart' show Routes;
 import '../../../core/l10n/l10n_x.dart';
 import '../../../core/money/numeral_style_provider.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../ui/empty_state.dart';
 import '../../family/state/family_providers.dart';
 import '../state/chat_providers.dart';
 import '../widgets/chat_palette.dart';
@@ -186,39 +187,12 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final p = ChatPalette.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.chat_bubble_outline, size: 64, color: p.muted),
-            const SizedBox(height: 12),
-            Text(
-              l10n.chat_list_empty,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: p.ink,
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: _BigButton(
-                key: const Key('chat-list-empty-buzz'),
-                label: l10n.chat_list_emptyAction,
-                icon: Icons.vibration,
-                bg: AppTokens.amber,
-                fg: AppTokens.ink,
-                onTap: onBuzz,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return EmptyState(
+      icon: Icons.chat_bubble_outline,
+      message: l10n.chat_list_empty,
+      speakHint: false,
+      actionLabel: l10n.chat_list_emptyAction,
+      onAction: onBuzz,
     );
   }
 }
