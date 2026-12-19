@@ -759,23 +759,56 @@
   "call_quality_none": "No connection",
   "call_quality_audioOnly": "Audio only",
   "call_with_place": "{place} · {duration}",
-  "@call_with_place": {"placeholders": {"place": {"type": "String"}, "duration": {"type": "String"}}},
+  "@call_with_place": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "call_connecting": "Connecting…",
   "call_ringing": "Calling…",
   "call_self": "You",
   "call_peer_joined": "{name} joined",
-  "@call_peer_joined": {"placeholders": {"name": {"type": "String"}}},
+  "@call_peer_joined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_peer_joining": "{name} is joining…",
-  "@call_peer_joining": {"placeholders": {"name": {"type": "String"}}},
+  "@call_peer_joining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_mic": "Mic",
   "call_camera": "Camera",
   "call_end": "End call",
   "call_off": "Off",
   "call_speaker": "Speaker",
   "call_incoming_from": "{name} is video calling",
-  "@call_incoming_from": {"placeholders": {"name": {"type": "String"}}},
+  "@call_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_incoming_audio_from": "{name} is calling",
-  "@call_incoming_audio_from": {"placeholders": {"name": {"type": "String"}}},
+  "@call_incoming_audio_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_accept": "Answer",
   "call_decline": "Decline",
   "call_busy": "Busy",
@@ -833,9 +866,24 @@
   "chat_playVideo": "Watch video",
   "chat_downloadMedia": "Download",
   "chat_downloadMediaSize": "Download · {size} MB",
-  "@chat_downloadMediaSize": {"placeholders": {"size": {"type": "String"}}},
+  "@chat_downloadMediaSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "chat_voiceMediaLabel": "Voice message, {sender}, {duration}",
-  "@chat_voiceMediaLabel": {"placeholders": {"sender": {"type": "String"}, "duration": {"type": "String"}}},
+  "@chat_voiceMediaLabel": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "chat_pauseMedia": "Pause",
   "chat_mediaPlaybackError": "Couldn't play this. Try again.",
   "chat_cardBuzz": "{from} buzzed {to}: {phrase}",
@@ -980,17 +1028,47 @@
   "fam_switch_title": "Which family?",
   "fam_switch_back": "Back",
   "fam_switch_subtitle": "You are in {count} families. Tap a picture.",
-  "@fam_switch_subtitle": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_countTwo": "two",
   "fam_switch_countN": "{n}",
-  "@fam_switch_countN": {"placeholders": {"n": {"type": "String"}}},
+  "@fam_switch_countN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_members": "{count} people",
-  "@fam_switch_members": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_members": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_open": "Open now",
   "fam_switch_unread": "{count} new",
-  "@fam_switch_unread": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_unread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_alerts": "{count} alerts",
-  "@fam_switch_alerts": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_alerts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_changed": "Switched",
   "fam_switch_new": "New family",
   "fam_switch_join": "Join with an invite",
@@ -998,5 +1076,88 @@
   "fam_switch_pasteLabel": "Paste the invite link here",
   "fam_switch_pasteGo": "Continue",
   "fam_switch_pasteBad": "This link is not right. Please check it.",
-  "fam_switch_newTitle": "New family"
+  "fam_switch_newTitle": "New family",
+  "sync_title": "Sync",
+  "sync_offlinePending": "You are offline · {count} expense(s) saved",
+  "@sync_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_offlineNone": "You are offline · nothing waiting",
+  "sync_allGood": "All good · last sync {when}",
+  "@sync_allGood": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_allGoodNever": "All good",
+  "sync_syncing": "Syncing…",
+  "sync_problem": "Sync had a problem. Try again.",
+  "sync_now": "Sync now",
+  "sync_reassure": "Nothing will be lost. It goes by itself when the internet is back.",
+  "sync_whenToday": "today {period}",
+  "@sync_whenToday": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_whenYesterday": "yesterday",
+  "sync_whenEarlier": "a few days ago",
+  "sync_nearby_sub": "Without internet, with family phones",
+  "sync_nearby_switch": "Sync with nearby phones on",
+  "sync_nearby_searching": "Searching…",
+  "sync_nearby_connected": "Connected",
+  "sync_nearby_synced": "Synced",
+  "sync_nearby_codeQ": "Does code {code} match?",
+  "@sync_nearby_codeQ": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_nearby_syncBtn": "Sync",
+  "sync_ai_title": "Waiting for internet",
+  "sync_ai_queued": "Draft from speech: I will work it out when internet is back",
+  "sync_ai_ready": "Draft ready: check it and tap the tick",
+  "sync_ai_failed": "Could not make a draft. Write it yourself.",
+  "sync_ai_waiting": "Waiting",
+  "sync_ai_view": "View",
+  "sync_ai_delete": "Delete",
+  "sync_rejected_title": "Expenses not accepted",
+  "sync_rejected_duplicate_trx_id": "This transaction number already exists, so it was not taken again.",
+  "sync_rejected_forbidden": "You are not allowed to do this, so the server did not take it.",
+  "sync_rejected_unknown_reference": "The category or account it points to is gone, so it was not taken.",
+  "sync_rejected_other": "The server did not take this.",
+  "sync_rejected_fix": "Fix",
+  "sync_rejected_delete": "Delete",
+  "sync_last_title": "Last sync result",
+  "sync_last_none": "Not synced yet",
+  "sync_last_result": "{pushed} sent, {pulled} received",
+  "@sync_last_result": {
+    "placeholders": {
+      "pushed": {
+        "type": "String"
+      },
+      "pulled": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_last_zero": "Nothing new",
+  "home_offlinePending": "You are offline · {count} expense(s) saved",
+  "@home_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -26,6 +26,7 @@ import '../features/onboarding/ui/welcome_screen.dart';
 import '../features/settings/ui/profile_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
 import '../features/summary/ui/summary_screen.dart';
+import '../features/sync/ui/sync_status_screen.dart';
 import '../features/transactions/ui/add_expense_screen.dart';
 import '../features/transactions/ui/transaction_detail_screen.dart';
 import '../features/transactions/ui/transactions_screen.dart';
@@ -195,7 +196,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       stub(Routes.dhar),
       simple(Routes.families, (_) => const FamilySwitchScreen()),
       simple(Routes.notifications, (_) => const NotificationsScreen()),
-      stub(Routes.sync),
+      simple(Routes.sync, (_) => const SyncStatusScreen()),
       stub(Routes.bazaar),
       stub(Routes.deleteAccount),
       stub(Routes.simple),

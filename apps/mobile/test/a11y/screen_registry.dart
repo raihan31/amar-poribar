@@ -43,6 +43,9 @@ import 'package:amar_poribar/features/settings/ui/settings_screen.dart';
 import 'package:amar_poribar/features/summary/data/fake_summary_repository.dart';
 import 'package:amar_poribar/features/summary/state/summary_providers.dart';
 import 'package:amar_poribar/features/summary/ui/summary_screen.dart';
+import 'package:amar_poribar/features/sync/data/sync_status_repository.dart';
+import 'package:amar_poribar/features/sync/state/sync_status_providers.dart';
+import 'package:amar_poribar/features/sync/ui/sync_status_screen.dart';
 import 'package:amar_poribar/features/transactions/data/fake_transaction_repository.dart';
 import 'package:amar_poribar/features/transactions/ui/add_expense_screen.dart';
 import 'package:amar_poribar/features/transactions/ui/transactions_screen.dart';
@@ -224,6 +227,19 @@ void registerAllScreens() {
         ),
       ),
       homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
+    ],
+  );
+  registerScreen(
+    'F4',
+    Routes.sync,
+    (c) => const SyncStatusScreen(),
+    needs: [
+      syncStatusRepositoryProvider.overrideWithValue(
+        FakeSyncStatusRepository(
+          queued: const [QueuedAiItem('q1', '', QueuedAiStatus.queued)],
+          rejected: const [RejectedRow('r1', 'forbidden')],
+        ),
+      ),
     ],
   );
   registerScreen('D3', Routes.simple, (c) => const SimpleHomeScreen());

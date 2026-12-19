@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../api/api_client.dart';
 import '../database/local_store.dart';
 import 'reference_data_sync.dart';
@@ -96,6 +98,37 @@ class SyncService {
     }
   }
 
+  static const rejectedKey = 'sync_rejected';
+  static const lastResultKey = 'sync_last_result';
+
+  /// Keeps the rows the server refused (until the user fixes or deletes them) and the last run's counts.
+  Future<void> recordResult(
+    int pushed,
+    int pulled,
+    List<Map<String, String>> rejectedRows,
+  ) async {
+    await store.setMeta(lastResultKey, '$pushed,$pulled');
+    if (rejectedRows.isEmpty) return;
+    final byId = <String, Map<String, String>>{
+      for (final r in await readRejected(store)) r['id']!: r,
+    };
+    for (final r in rejectedRows) {
+      byId[r['id']!] = r;
+    }
+    await store.setMeta(rejectedKey, jsonEncode(byId.values.toList()));
+  }
+
+  static Future<List<Map<String, String>>> readRejected(
+    LocalStore store,
+  ) async {
+    final raw = await store.getMeta(rejectedKey);
+    if (raw == null || raw.isEmpty) return [];
+    return [
+      for (final r in jsonDecode(raw) as List)
+        Map<String, String>.from(r as Map),
+    ];
+  }
+
   static const _pushedKey = 'server_pushed_seq';
   String _cursorKey(String familyId) => 'server_cursor:$familyId';
 
@@ -113,6 +146,7 @@ class SyncService {
     var pushed = 0;
     var pulled = 0;
     final rejected = <String>[];
+    final rejectedRows = <Map<String, String>>[];
 
     // Bounded so a misbehaving server cannot keep us looping.
     for (var round = 0; round < 50; round++) {
@@ -122,6 +156,11 @@ class SyncService {
       final res = await api.sync(familyId, store.nodeId, cursor, batch.rows);
       pushed += batch.rows.length;
       rejected.addAll(res.rejected.map((r) => r.reason));
+      rejectedRows.addAll(
+        res.rejected
+            .where((r) => r.id != null)
+            .map((r) => {'id': r.id!, 'reason': r.reason}),
+      );
       pushedSeq = batch.lastSeq;
 
       // Anything we already had pushed does not need to go back to the server after we merge the reply.
@@ -134,6 +173,8 @@ class SyncService {
       await store.setMeta(_cursorKey(familyId), cursor);
       if (!res.more && !batch.more) break;
     }
+    // F4 lists rejected rows and the last result in plain words (FR-SYNC-07).
+    await recordResult(pushed, pulled, rejectedRows);
     // FR-SYNC-08: refresh the cached reference data after every successful ledger sync.
     final referenceErrors =
         await ReferenceDataSync(api, store).refresh(familyId);

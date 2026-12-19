@@ -88,6 +88,39 @@ Future<Set<String>> ids(LocalStore s) async => {
     };
 
 void main() {
+  test('exposes nearby devices and syncs on demand (F4)', () async {
+    final a = await phone('fam');
+    final b = await phone('fam');
+    await b.store.addTransaction(id: 'b1', type: 'income', amountPaisa: 200);
+    final seen = <List<NearbyDevice>>[];
+    final sub = a.engine.nearbyDevices.listen(seen.add);
+    await pumpEventQueue();
+    expect(seen.last, isEmpty);
+
+    a.transport.other = b.transport;
+    b.transport.other = a.transport;
+    a.transport.connect();
+    await pumpEventQueue(times: 100);
+    // Only a is connected: hello reaches b, but b never greeted a, so nothing was pulled.
+    expect(seen.last.single.status, NearbyStatus.connected);
+    expect(await ids(a.store), isEmpty);
+
+    b.transport.connect();
+    await pumpEventQueue(times: 400);
+    expect(await ids(a.store), {'b1'});
+    expect(seen.last.single.status, NearbyStatus.synced);
+
+    await a.store.addTransaction(id: 'a1', type: 'expense', amountPaisa: 1);
+    await b.engine.syncWith('link');
+    await pumpEventQueue(times: 200);
+    expect(await ids(b.store), {'a1', 'b1'});
+
+    a.transport.disconnect();
+    await pumpEventQueue();
+    expect(seen.last, isEmpty);
+    await sub.cancel();
+  });
+
   test('AC-24: two phones with no internet end up with each other\'s entries',
       () async {
     final a = await phone('fam');

@@ -873,23 +873,56 @@
   "call_quality_none": "সংযোগ নেই",
   "call_quality_audioOnly": "শুধু কথা চলছে",
   "call_with_place": "{place} · {duration}",
-  "@call_with_place": {"placeholders": {"place": {"type": "String"}, "duration": {"type": "String"}}},
+  "@call_with_place": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "call_connecting": "জুড়ছে…",
   "call_ringing": "ডাকা হচ্ছে…",
   "call_self": "আপনি",
   "call_peer_joined": "{name} যোগ দিয়েছেন",
-  "@call_peer_joined": {"placeholders": {"name": {"type": "String"}}},
+  "@call_peer_joined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_peer_joining": "{name} আসছেন…",
-  "@call_peer_joining": {"placeholders": {"name": {"type": "String"}}},
+  "@call_peer_joining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_mic": "মাইক",
   "call_camera": "ক্যামেরা",
   "call_end": "শেষ করুন",
   "call_off": "বন্ধ",
   "call_speaker": "স্পিকার",
   "call_incoming_from": "{name} ভিডিও কল করছেন",
-  "@call_incoming_from": {"placeholders": {"name": {"type": "String"}}},
+  "@call_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_incoming_audio_from": "{name} ফোন করছেন",
-  "@call_incoming_audio_from": {"placeholders": {"name": {"type": "String"}}},
+  "@call_incoming_audio_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "call_accept": "ধরুন",
   "call_decline": "কাটুন",
   "call_busy": "ব্যস্ত আছেন",
@@ -970,9 +1003,24 @@
   "chat_playVoice": "শুনুন",
   "chat_downloadMedia": "নামান",
   "chat_downloadMediaSize": "নামান · {size} এমবি",
-  "@chat_downloadMediaSize": {"placeholders": {"size": {"type": "String"}}},
+  "@chat_downloadMediaSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "chat_voiceMediaLabel": "ভয়েস মেসেজ, {sender}, {duration}",
-  "@chat_voiceMediaLabel": {"placeholders": {"sender": {"type": "String"}, "duration": {"type": "String"}}},
+  "@chat_voiceMediaLabel": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "chat_playVideo": "ভিডিও দেখুন",
   "chat_pauseMedia": "বিরতি দিন",
   "chat_mediaPlaybackError": "চালানো যায়নি। আবার চেষ্টা করুন।",
@@ -1118,17 +1166,47 @@
   "fam_switch_title": "কোন পরিবার?",
   "fam_switch_back": "পেছনে",
   "fam_switch_subtitle": "আপনি {count} পরিবারে আছেন। ছবিতে চাপ দিন।",
-  "@fam_switch_subtitle": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_countTwo": "দুটি",
   "fam_switch_countN": "{n}টি",
-  "@fam_switch_countN": {"placeholders": {"n": {"type": "String"}}},
+  "@fam_switch_countN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_members": "{count} জন",
-  "@fam_switch_members": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_members": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_open": "এখন এটি খোলা আছে",
   "fam_switch_unread": "{count}টি নতুন",
-  "@fam_switch_unread": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_unread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_alerts": "{count}টি সতর্কতা",
-  "@fam_switch_alerts": {"placeholders": {"count": {"type": "String"}}},
+  "@fam_switch_alerts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fam_switch_changed": "বদলানো হয়েছে",
   "fam_switch_new": "নতুন পরিবার",
   "fam_switch_join": "আমন্ত্রণ নিয়ে যোগ দিন",
@@ -1136,5 +1214,88 @@
   "fam_switch_pasteLabel": "আমন্ত্রণের লিংক এখানে দিন",
   "fam_switch_pasteGo": "এগিয়ে যান",
   "fam_switch_pasteBad": "এই লিংক ঠিক নয়। আবার দেখুন।",
-  "fam_switch_newTitle": "নতুন পরিবার"
+  "fam_switch_newTitle": "নতুন পরিবার",
+  "sync_title": "সিঙ্ক",
+  "sync_offlinePending": "অফলাইনে আছেন · {count}টি খরচ জমা আছে",
+  "@sync_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_offlineNone": "অফলাইনে আছেন · কোনো খরচ জমা নেই",
+  "sync_allGood": "সব ঠিক আছে · শেষ সিঙ্ক {when}",
+  "@sync_allGood": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_allGoodNever": "সব ঠিক আছে",
+  "sync_syncing": "সিঙ্ক হচ্ছে…",
+  "sync_problem": "সিঙ্কে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  "sync_now": "এখনই সিঙ্ক করুন",
+  "sync_reassure": "কোনো তথ্য হারাবে না। ইন্টারনেট এলে নিজে থেকেই যাবে।",
+  "sync_whenToday": "আজ {period}",
+  "@sync_whenToday": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_whenYesterday": "গতকাল",
+  "sync_whenEarlier": "কয়েক দিন আগে",
+  "sync_nearby_sub": "ইন্টারনেট ছাড়াই, একই পরিবারের ফোনে",
+  "sync_nearby_switch": "কাছের ফোনের সাথে সিঙ্ক চালু",
+  "sync_nearby_searching": "খুঁজছে…",
+  "sync_nearby_connected": "সংযুক্ত",
+  "sync_nearby_synced": "সিঙ্ক হয়েছে",
+  "sync_nearby_codeQ": "কোড {code} মিলছে?",
+  "@sync_nearby_codeQ": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_nearby_syncBtn": "সিঙ্ক করুন",
+  "sync_ai_title": "ইন্টারনেটের অপেক্ষায়",
+  "sync_ai_queued": "কথা থেকে খসড়া: ইন্টারনেট এলে বুঝে নেব",
+  "sync_ai_ready": "খসড়া তৈরি: আপনি দেখে ✓ দিন",
+  "sync_ai_failed": "খসড়া করা যায়নি। নিজে লিখে রাখুন।",
+  "sync_ai_waiting": "অপেক্ষায়",
+  "sync_ai_view": "দেখুন",
+  "sync_ai_delete": "মুছুন",
+  "sync_rejected_title": "যে খরচ নেওয়া যায়নি",
+  "sync_rejected_duplicate_trx_id": "এই লেনদেনের নম্বর আগেই আছে, তাই আবার নেওয়া হয়নি।",
+  "sync_rejected_forbidden": "এই কাজের অনুমতি নেই, তাই সার্ভার নেয়নি।",
+  "sync_rejected_unknown_reference": "এর সাথে জোড়া খাত বা হিসাব আর নেই, তাই নেওয়া যায়নি।",
+  "sync_rejected_other": "সার্ভার এটা নেয়নি।",
+  "sync_rejected_fix": "ঠিক করুন",
+  "sync_rejected_delete": "মুছুন",
+  "sync_last_title": "শেষ সিঙ্কের ফলাফল",
+  "sync_last_none": "এখনও সিঙ্ক হয়নি",
+  "sync_last_result": "{pushed} পাঠানো হয়েছে, {pulled} এসেছে",
+  "@sync_last_result": {
+    "placeholders": {
+      "pushed": {
+        "type": "String"
+      },
+      "pulled": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_last_zero": "নতুন কিছু ছিল না",
+  "home_offlinePending": "অফলাইনে আছেন · {count}টি খরচ জমা আছে",
+  "@home_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }
