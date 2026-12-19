@@ -1012,7 +1012,13 @@
   "chat_video_prompt": "Keep your face in the frame and press",
   "chat_video_recording": "Recording",
   "chat_video_remaining": "{seconds} seconds left",
-  "@chat_video_remaining": {"placeholders": {"seconds": {"type": "String"}}},
+  "@chat_video_remaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "chat_video_record": "Start recording",
   "chat_video_stop": "Stop",
   "chat_video_processing": "Making the video smaller…",
@@ -1235,5 +1241,46 @@
   "call_pickerEmpty": "There is nobody to call",
   "call_startFailed": "Could not start the call. Try again in a moment",
   "call_busyNow": "You are already in a call",
-  "notif_actionCallBack": "Call back"
+  "notif_actionCallBack": "Call back",
+  "rep_title": "Reports",
+  "rep_income": "Income",
+  "rep_expense": "Spent",
+  "rep_left": "Left",
+  "rep_segCategory": "Category",
+  "rep_segMember": "Member",
+  "rep_segAccount": "Account",
+  "rep_trendTitle": "Month by month",
+  "rep_months6": "6 months",
+  "rep_months12": "12 months",
+  "rep_moreThanLast": "{amount} more spent than last month",
+  "@rep_moreThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_lessThanLast": "{amount} less spent than last month",
+  "@rep_lessThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_sameAsLast": "Spent the same as last month",
+  "rep_csv": "Get CSV",
+  "rep_csvFailed": "Could not make the CSV",
+  "rep_empty": "Nothing recorded this month yet",
+  "rep_viewerNote": "You can see totals by category only",
+  "rep_shareTiny": "A very small part",
+  "rep_shareTenth": "About a tenth",
+  "rep_shareFifth": "About a fifth",
+  "rep_shareQuarter": "About a quarter",
+  "rep_shareThird": "About a third",
+  "rep_shareHalf": "About half",
+  "rep_shareTwoThirds": "About two thirds",
+  "rep_shareThreeQuarters": "About three quarters",
+  "rep_shareAlmostAll": "Almost all of it",
+  "rep_unnamed": "Other"
 }

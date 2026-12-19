@@ -1150,7 +1150,13 @@
   "chat_video_prompt": "নিজের মুখ ফ্রেমে রেখে চাপুন",
   "chat_video_recording": "রেকর্ড হচ্ছে",
   "chat_video_remaining": "আর {seconds} সেকেন্ড",
-  "@chat_video_remaining": {"placeholders": {"seconds": {"type": "String"}}},
+  "@chat_video_remaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "chat_video_record": "রেকর্ড শুরু",
   "chat_video_stop": "থামুন",
   "chat_video_processing": "ভিডিও ছোট করা হচ্ছে…",
@@ -1373,5 +1379,46 @@
   "call_pickerEmpty": "ফোন করার মতো কেউ নেই",
   "call_startFailed": "কল শুরু করা যায়নি। একটু পরে আবার চেষ্টা করুন",
   "call_busyNow": "আপনি আরেকটি কলে আছেন",
-  "notif_actionCallBack": "ফোন করুন"
+  "notif_actionCallBack": "ফোন করুন",
+  "rep_title": "রিপোর্ট",
+  "rep_income": "আয়",
+  "rep_expense": "খরচ",
+  "rep_left": "বাকি",
+  "rep_segCategory": "খাত",
+  "rep_segMember": "সদস্য",
+  "rep_segAccount": "অ্যাকাউন্ট",
+  "rep_trendTitle": "মাসে মাসে খরচ",
+  "rep_months6": "৬ মাস",
+  "rep_months12": "১২ মাস",
+  "rep_moreThanLast": "গত মাসের চেয়ে {amount} বেশি খরচ",
+  "@rep_moreThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_lessThanLast": "গত মাসের চেয়ে {amount} কম খরচ",
+  "@rep_lessThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_sameAsLast": "গত মাসের মতোই খরচ",
+  "rep_csv": "CSV নিন",
+  "rep_csvFailed": "CSV বানানো গেল না",
+  "rep_empty": "এই মাসে এখনো কিছু লেখা হয়নি",
+  "rep_viewerNote": "আপনি শুধু খাত অনুযায়ী মোট দেখতে পারবেন",
+  "rep_shareTiny": "খুবই সামান্য",
+  "rep_shareTenth": "প্রায় দশ ভাগের এক ভাগ",
+  "rep_shareFifth": "প্রায় পাঁচ ভাগের এক ভাগ",
+  "rep_shareQuarter": "প্রায় চার ভাগের এক ভাগ",
+  "rep_shareThird": "প্রায় তিন ভাগের এক ভাগ",
+  "rep_shareHalf": "প্রায় অর্ধেক",
+  "rep_shareTwoThirds": "প্রায় তিন ভাগের দুই ভাগ",
+  "rep_shareThreeQuarters": "প্রায় চার ভাগের তিন ভাগ",
+  "rep_shareAlmostAll": "প্রায় সবটুকু",
+  "rep_unnamed": "অন্যান্য"
 }
