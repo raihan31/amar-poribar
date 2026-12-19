@@ -23,6 +23,11 @@ class MemoryStore implements AiStore {
     return "ok" as const;
   };
   purgeDaily = async () => 0;
+  requestsByFeature = async () => ({});
+  dailyUsed = async () => 0;
+  tokenSums = async () => ({ inputTokens: 0, outputTokens: 0 });
+  listUsage = async () => [];
+  errorsByFeature = async () => ({});
   release = async (familyId: string, month: string) => {
     this.used.set(`${familyId}:${month}`, Math.max(0, (await this.requestsUsed(familyId, month)) - 1));
   };

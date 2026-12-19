@@ -126,7 +126,12 @@ export async function buildApp({ config, db, deps = {} }: BuildAppOptions) {
         ledgerPurged: (n: number) => metrics.ledgerPurged.inc(n),
         aiCeilingHit: () => metrics.aiDailyCeilingHits.inc(),
       },
-      ai: { client: deps.anthropic ?? aiClientFor(config), model: config.aiModel },
+      ai: {
+        client: deps.anthropic ?? aiClientFor(config),
+        model: config.aiModel,
+        priceInPerMtokBdt: config.aiPriceInPerMtokBdt,
+        priceOutPerMtokBdt: config.aiPriceOutPerMtokBdt,
+      },
     },
     logger,
     bus,

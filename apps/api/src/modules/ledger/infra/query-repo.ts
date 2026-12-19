@@ -116,6 +116,21 @@ export const queryRepo = {
     return Number(row?.n ?? 0);
   },
 
+  /** Families with at least one live transaction in `[start, end)` (staff metric; counts only). */
+  async countActiveFamilies(x: Executor, start: Date, end: Date): Promise<number> {
+    const [row] = await x
+      .select({ n: sql<string>`count(distinct ${transactions.familyId})` })
+      .from(transactions)
+      .where(
+        and(
+          gte(transactions.occurredAt, start),
+          lt(transactions.occurredAt, end),
+          sql`${transactions.deletedAt} is null`,
+        ),
+      );
+    return Number(row?.n ?? 0);
+  },
+
   /** Hard delete of everything the family owns in this module (FamilyDeleted). */
   async deleteFamilyRows(x: Executor, familyId: string): Promise<void> {
     await x.delete(transactions).where(eq(transactions.familyId, familyId));
