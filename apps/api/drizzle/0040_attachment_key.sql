@@ -1,0 +1,1 @@
+ALTER TABLE "ledger"."transactions" ADD COLUMN "attachment_key" text;
