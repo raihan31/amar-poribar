@@ -1,5 +1,6 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { createStaffAuth, type StaffAuth } from "./app/staff-auth.js";
+import { auditVerifyJob } from "./jobs.js";
 import { adminRoutes } from "./http/routes.js";
 export * from "./events.js";
 
@@ -9,6 +10,8 @@ export interface AdminFacade {
 }
 
 export { createStaffAuth };
+export { appendAudit, verifyAuditChain } from "./app/audit.js";
+export type { AuditEntry, AuditTx, VerifyResult } from "./app/audit.js";
 export { runAdminCli } from "./cli.js";
 export type { AdminCliDeps } from "./cli.js";
 export type { StaffAuth };
@@ -47,7 +50,8 @@ export const adminModule: ModuleDefinition<AdminFacade> = {
     "shopping",
   ],
   register(app, ctx) {
-    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }));
+    adminRoutes(app, createStaffAuth({ db: ctx.db, clock: ctx.clock, ...staffAuthConfig(ctx.config) }), ctx.db);
+    ctx.jobs.register(auditVerifyJob({ db: ctx.db, logger: ctx.logger }));
     return { name: "admin" };
   },
 };

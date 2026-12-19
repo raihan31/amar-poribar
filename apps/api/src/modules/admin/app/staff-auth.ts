@@ -8,6 +8,7 @@ import {
   PASSWORD_PROBLEM_MESSAGE,
   verifyPassword,
 } from "../domain/password.js";
+import { appendAuditStandalone } from "./audit.js";
 import { permissionsFor } from "../domain/permissions.js";
 import { signStaffToken, verifyStaffToken } from "../domain/staff-token.js";
 import { decryptSecret, encryptSecret, generateSecret, otpauthUri, stepAt, verifyTotp } from "../domain/totp.js";
@@ -79,6 +80,9 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     return { challengeId, totpSetupRequired: true, otpauthUri: otpauthUri(secret, staff.email) };
   }
 
+  const audit = (at: Date, staffId: string, action: string, details: Record<string, unknown>) =>
+    appendAuditStandalone(deps.db, { at, staffId, action, targetType: "staff", targetId: staffId, details });
+
   async function login(email: string, password: string): Promise<LoginResult> {
     const now = clock();
     const staff = await findByEmail(email);
@@ -90,6 +94,7 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     if (staff.lockedUntil) await clearExpiredLock(staff.id, now);
     if (!(await verifyPassword(staff.passwordHash, password))) {
       await recordFailure(staff.id, now);
+      await audit(now, staff.id, "staff.login_failed", { step: "password" });
       throw invalidCredentials();
     }
     return startChallenge(staff, now);
@@ -129,6 +134,7 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     const result = verifyTotp(secret, code, now.getTime(), staff.lastTotpStep);
     if (!result.ok) {
       await recordFailure(staff.id, now);
+      await audit(now, staff.id, "staff.login_failed", { step: "totp", reason: result.reason });
       if (result.reason === "replayed") throw new HttpError(401, "totp_replayed", "Code already used");
       throw invalidCode();
     }
@@ -136,7 +142,9 @@ export function createStaffAuth(deps: StaffAuthDeps) {
     if (!(await repo.advanceTotp(staff.id, result.step, now)))
       throw new HttpError(401, "totp_replayed", "Code already used");
     if (!(await repo.consumeChallenge(challengeId, now))) throw invalidCode();
-    return issueSession(staff, now, meta);
+    const session = await issueSession(staff, now, meta);
+    await audit(now, staff.id, "staff.login", {});
+    return session;
   }
 
   async function acceptInvite(token: string, password: string): Promise<LoginResult> {

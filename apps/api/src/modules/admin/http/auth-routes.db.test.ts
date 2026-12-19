@@ -51,6 +51,8 @@ describe("staff auth routes", () => {
     const wrong = await post("/admin/v1/auth/login", { email: "boss@example.test", password: "nope nope nope nope" });
     expect(wrong.statusCode).toBe(401);
     expect(wrong.json().error.code).toBe("invalid_credentials");
+    const actions = await db.sql<{ action: string }[]>`select action from admin.audit_log order by id`;
+    expect(actions.map((a) => a.action)).toEqual(["staff.login", "staff.login_failed"]);
 
     expect((await t.app.inject({ method: "GET", url: "/admin/v1/me" })).statusCode).toBe(401);
     // A family token is not a staff token.
