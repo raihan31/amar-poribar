@@ -1458,5 +1458,18 @@
   "receipt_problem": "Could not read anything from the photo. Take it again.",
   "receipt_saveFailed": "Could not save. Try again.",
   "receipt_editAmount": "Fix the amount",
-  "receipt_ok": "OK"
+  "receipt_ok": "OK",
+  "rule_title": "What I remember",
+  "rule_changed": "You changed the category",
+  "rule_question": "From now on, always put \"{merchant}\" under {category}?",
+  "@rule_question": {"placeholders": {"merchant": {"type": "String"}, "category": {"type": "String"}}},
+  "rule_listen": "Listen",
+  "rule_no": "No",
+  "rule_yes": "Yes",
+  "rule_delete": "Delete",
+  "rule_note": "This rule is only for your family.",
+  "rule_empty": "Nothing remembered yet.",
+  "rule_saved": "Remembered",
+  "rule_queued": "Remembered. It will be saved when you are online",
+  "rule_failed": "Could not do that now. Try again in a moment"
 }

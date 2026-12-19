@@ -15,7 +15,9 @@ import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_list_screen.dart';
 import '../features/chat/ui/video_message_screen.dart';
 import '../features/chat/ui/voice_note_screen.dart';
+import '../features/entry/domain/rule_candidate.dart';
 import '../features/entry/ui/category_picker_screen.dart';
+import '../features/entry/ui/learned_rules_screen.dart';
 import '../features/entry/ui/sms_paste_screen.dart';
 import '../features/entry/ui/voice_entry_screen.dart';
 import '../features/family/ui/family_screen.dart';
@@ -197,7 +199,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         Routes.receipt,
         (s) => ReceiptScreen(pendingId: s.uri.queryParameters['pending']),
       ),
-      stub(Routes.ruleLearn),
+      simple(
+        Routes.ruleLearn,
+        (s) => LearnedRulesScreen(
+          offer: s.extra is RuleOffer ? s.extra! as RuleOffer : null,
+        ),
+      ),
       simple(Routes.voiceFallback, (_) => const VoiceFallbackScreen()),
       simple(Routes.summary, (_) => const SummaryScreen()),
       stub(Routes.ask),
