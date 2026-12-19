@@ -32,6 +32,7 @@ import { nudgeRoutes } from "./http/nudge-routes.js";
 import { nudgeStateRoutes } from "./http/nudge-state-routes.js";
 import { phraseRoutes } from "./http/phrase-routes.js";
 import { presenceRoutes } from "./http/presence-routes.js";
+import { rtcRoutes } from "./http/rtc-routes.js";
 import { receiptRoutes } from "./http/receipt-routes.js";
 import { commsRoutes } from "./http/routes.js";
 import { voiceNoteRoutes } from "./http/voice-note-routes.js";
@@ -170,6 +171,17 @@ export const commsModule: ModuleDefinition<CommsFacade> = {
       ctx.realtime.onDelivery("msg", (session, frame) => recordMessageDelivery(receipts, session, frame));
     }
     presenceRoutes(app, { authz, presence });
+    // ICE servers with expiring TURN credentials (T-COMM-16).
+    rtcRoutes(app, {
+      flags: ctx.flags,
+      limiter: ctx.limiter,
+      clock: ctx.clock,
+      turn: {
+        urls: (ctx.config as Partial<Config> | undefined)?.turnUrls ?? [],
+        secret: (ctx.config as Partial<Config> | undefined)?.turnSecret,
+        ttlSeconds: (ctx.config as Partial<Config> | undefined)?.turnTtlSeconds ?? 3600,
+      },
+    });
     commsRoutes(app, { db: ctx.db, families, clock: ctx.clock, assertFamilyWritable });
     phraseRoutes(app, { db: ctx.db });
     // Buzz send (T-COMM-09).
