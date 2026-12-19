@@ -88,7 +88,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-REP-03 | M7 | todo |  |  |  |
 | T-REP-04 | M7 | todo |  |  |  |
 | T-REP-05 | M7 | todo |  |  |  |
-| T-SYNC-01 | M4 | todo |  |  |  |
+| T-SYNC-01 | M4 | done | 6b67889 | 2026-12-19 | merged into m4; verify --full ok |
 | T-SYNC-02 | M4 | todo |  |  |  |
 | T-SYNC-03 | M4 | todo |  |  |  |
 | T-SYNC-04 | M4 | todo |  |  |  |
@@ -201,12 +201,12 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-45 | M3 | done | d87bd39 | 2026-12-19 |  |
 | T-MOB-46 | M3 | done | ca9ff71 | 2026-12-05 | 59 targeted tests; full Flutter 742 passed, 1 skipped; analyze clean |
 | T-MOB-47 | M3 | done | 4bc416f | 2026-12-06 | 66 targeted family, golden and accessibility checks passed; strict Flutter analysis clean |
-| T-MOB-48 | M4 | todo |  |  |  |
+| T-MOB-48 | M4 | done | e98ace8 | 2026-12-19 | merged into m4; verify --full ok |
 | T-MOB-49 | M4 | todo |  |  |  |
-| T-MOB-50 | M4 | todo |  |  |  |
+| T-MOB-50 | M4 | done | fee6208 | 2026-12-19 | merged into m4; verify --full ok |
 | T-MOB-51 | M0 | done | 9d236d5 | 2026-11-10 |  |
 | T-MOB-52 | M0 | done | 3ebde75 | 2026-11-10 |  |
-| T-MOB-53 | M4 | todo |  |  |  |
+| T-MOB-53 | M4 | done | 2ebf433 | 2026-12-19 | merged into m4; verify --full ok |
 | T-MOB-54 | M7 | todo |  |  |  |
 | T-MOB-55 | M7 | todo |  |  |  |
 | T-MOB-56 | M7 | todo |  |  |  |
@@ -270,7 +270,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-37 | M2 | done | 3ba8d81a9 | 2026-11-11 |  |
 | T-WEB-38 | M2 | done | 0a992654f | 2026-11-13 |  |
 | T-WEB-39 | M3 | done | f730e82c8 | 2026-12-19 | merged, verify --full ok |
-| T-WEB-40 | M4 | todo |  |  |  |
+| T-WEB-40 | M4 | done | b5832fb | 2026-12-19 | merged into m4; verify --full ok |
 | T-WEB-41 | M2 | done | 7754c7767 | 2026-11-13 |  |
 | T-ADMUI-01 | M5 | done | 5893f47 | 2026-11-11 |  |
 | T-ADMUI-02 | M5 | done | e8a055bb4 | 2026-11-11 |  |
