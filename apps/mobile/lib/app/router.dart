@@ -27,6 +27,7 @@ import '../features/onboarding/ui/policy_screen.dart';
 import '../features/onboarding/ui/tutorial_screen.dart';
 import '../features/onboarding/ui/welcome_screen.dart';
 import '../features/privacy/ui/delete_account_screen.dart';
+import '../features/recurring/ui/recurring_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
 import '../features/settings/ui/profile_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
@@ -104,10 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           createOnly: s.uri.queryParameters['mode'] == 'create',
         ),
       ),
-      simple(
-        Routes.join,
-        (s) => JoinScreen(token: s.pathParameters['token']!),
-      ),
+      simple(Routes.join, (s) => JoinScreen(token: s.pathParameters['token']!)),
       simple(Routes.tutorial, (_) => const TutorialScreen()),
       simple(
         Routes.sessionExpired,
@@ -120,9 +118,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [tab(Routes.home, () => const HomeScreen())],
           ),
           StatefulShellBranch(
-            routes: [
-              tab(Routes.talk, () => const ConversationListScreen()),
-            ],
+            routes: [tab(Routes.talk, () => const ConversationListScreen())],
           ),
           StatefulShellBranch(
             routes: [tab(Routes.list, () => const TransactionsScreen())],
@@ -204,7 +200,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.consentPolicy, (_) => const PolicyScreen()),
       simple(Routes.accounts, (_) => const AccountsScreen()),
       simple(Routes.categories, (_) => const CategoriesScreen()),
-      stub(Routes.recurring),
+      simple(Routes.recurring, (_) => const RecurringScreen()),
       stub(Routes.festivalNew),
       simple(Routes.reports, (_) => const ReportsScreen()),
       stub(Routes.remit),
