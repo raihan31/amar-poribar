@@ -138,8 +138,16 @@ const adminImportsOnlyStaffSafe = {
   create(context) {
     const { program, esTreeNodeToTSNodeMap } = services(context);
     const checker = program.getTypeChecker();
+    // Only symbols declared in another module (`modules/<m>/`, m != admin) are restricted; the admin module's own
+    // files and platform code (`src/platform`) are not "other modules".
+    const fromOtherModule = (sym) =>
+      (sym.declarations ?? []).some((d) => {
+        const m = /\/modules\/([^/]+)\//.exec(d.getSourceFile().fileName);
+        return m !== null && m[1] !== "admin";
+      });
     const ok = (sym) => {
       if (sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym);
+      if (!fromOtherModule(sym)) return true;
       if (sym.flags & ts.SymbolFlags.Type && !(sym.flags & ts.SymbolFlags.Value)) return true;
       return (sym.declarations ?? []).some((d) => {
         if (tsTagged(d)) return true;

@@ -45,6 +45,9 @@ export const ConfigSchema = z.object({
   MIGRATE_ON_START: z.preprocess(blank, z.enum(["true", "false"]).default("true")),
   JWT_SECRET: optStr(),
   OTP_PEPPER: optStr(),
+  STAFF_JWT_SECRET: optStr(),
+  STAFF_TOTP_ENC_KEY: optStr(),
+  ADMIN_URL: withDefault("http://localhost:3002"),
   CORS_ORIGIN: list(),
   PUBLIC_WEB_URL: withDefault("http://localhost:3000"),
   ANTHROPIC_API_KEY: optStr(),
@@ -107,11 +110,21 @@ function crossChecks(env: Record<string, string | undefined>): z.core.$ZodIssue[
     if (!s || s.length < 32 || /change-?me/i.test(s)) {
       issue("JWT_SECRET", "JWT_SECRET must be a random value of at least 32 characters in production");
     }
+    if ((get("STAFF_JWT_SECRET") ?? "").length < 32) {
+      issue("STAFF_JWT_SECRET", "STAFF_JWT_SECRET must be a random value of at least 32 characters in production");
+    }
+    if (!get("STAFF_TOTP_ENC_KEY")) issue("STAFF_TOTP_ENC_KEY", "STAFF_TOTP_ENC_KEY is required in production");
     if ((get("OTP_PEPPER") ?? "").length < 32) {
       issue("OTP_PEPPER", "OTP_PEPPER must be a random value of at least 32 characters in production");
     }
     if ((get("SMS_GATEWAY") ?? "fake") === "fake") issue("SMS_GATEWAY", "SMS_GATEWAY must not be fake in production");
   }
+  const staffSecret = get("STAFF_JWT_SECRET");
+  if (staffSecret && staffSecret.length < 32) issue("STAFF_JWT_SECRET", "must be at least 32 characters");
+  if (staffSecret && staffSecret === get("JWT_SECRET")) issue("STAFF_JWT_SECRET", "must differ from JWT_SECRET");
+  const encKey = get("STAFF_TOTP_ENC_KEY");
+  if (encKey && Buffer.from(encKey, "base64").length !== 32)
+    issue("STAFF_TOTP_ENC_KEY", "must be 32 bytes, base64 encoded");
   if (get("PUSH_PROVIDER") === "fcm" && !get("FCM_PROJECT_ID"))
     issue("FCM_PROJECT_ID", "required when PUSH_PROVIDER=fcm");
   if (get("PUSH_DRIVER") === "fcm" && !get("FCM_CREDENTIALS_JSON"))
@@ -147,6 +160,9 @@ function build(c: z.output<typeof ConfigSchema>) {
     migrateOnStart: c.MIGRATE_ON_START === "true",
     jwtSecret: c.JWT_SECRET ?? "dev-secret-change-me",
     otpPepper: c.OTP_PEPPER ?? "dev-otp-pepper-change-me-00000000",
+    staffJwtSecret: c.STAFF_JWT_SECRET ?? "dev-staff-secret-change-me-00000000000",
+    staffTotpEncKey: c.STAFF_TOTP_ENC_KEY ?? Buffer.alloc(32, "dev-staff-totp-key").toString("base64"),
+    adminUrl: c.ADMIN_URL.replace(/\/+$/, ""),
     corsOrigins: c.CORS_ORIGIN,
     publicWebUrl: c.PUBLIC_WEB_URL.replace(/\/+$/, ""),
     anthropicApiKey: c.ANTHROPIC_API_KEY,

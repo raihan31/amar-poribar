@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   char,
@@ -36,6 +37,8 @@ export const staffUsers = adminSchema.table(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
     disabledAt: timestamp("disabled_at", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    /** RFC 6238 step of the last accepted code; a step at or before it is a replay (T-ADM-02). */
+    lastTotpStep: bigint("last_totp_step", { mode: "number" }),
     createdBy: uuid("created_by"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -65,6 +68,7 @@ export const staffInvites = adminSchema.table(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     email: citext("email").notNull(),
+    name: text("name").notNull().default(""),
     role: text("role").notNull(),
     tokenHash: text("token_hash").notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -75,6 +79,20 @@ export const staffInvites = adminSchema.table(
     uniqueIndex("staff_invites_token_hash_key").on(t.tokenHash),
     check("staff_invites_role_check", sql`${t.role} in ('staff_owner', 'support', 'read_only')`),
   ],
+);
+
+/** Short-lived step between a correct password and a correct TOTP code (T-ADM-02). */
+export const staffLoginChallenges = adminSchema.table(
+  "staff_login_challenges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    staffId: uuid("staff_id").notNull(),
+    setup: boolean("setup").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  },
+  (t) => [index("staff_login_challenges_staff_idx").on(t.staffId)],
 );
 
 /** Append-only, hash-chained audit trail. UPDATE and DELETE are rejected by a trigger (FR-ADM-08). */
