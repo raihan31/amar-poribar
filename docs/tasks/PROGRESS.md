@@ -68,25 +68,25 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-LED-08 | M2 | done | 90a1a1cf1 | 2026-11-13 |  |
 | T-LED-09 | M7 | done | 931993f | 2026-12-19 | merged into m7; verify --full OK |
 | T-LED-10 | M7 | done | b1f798d | 2026-12-19 | merged into m7; verify --full ok |
-| T-LED-11 | M7 | todo |  |  |  |
+| T-LED-11 | M7 | done | 381034b | 2026-12-19 | merged into m7; verify --full ok |
 | T-BUD-01 | M2 | done | 714fcb0 | 2026-11-11 |  |
 | T-BUD-02 | M2 | done | e3d9a3034 | 2026-11-13 |  |
 | T-BUD-03 | M2 | done | c5237e6e8 | 2026-11-13 |  |
 | T-BUD-04 | M7 | todo |  |  |  |
 | T-REC-01 | M7 | done | be49231 | 2026-12-19 | merged into m7; verify --full OK |
 | T-REC-02 | M7 | todo |  |  |  |
-| T-REC-03 | M7 | todo |  |  |  |
+| T-REC-03 | M7 | done | 75bba9b | 2026-12-19 | merged into m7; verify --full ok |
 | T-AI-01 | M2 | done | 00a3169 | 2026-11-11 |  |
 | T-AI-02 | M2 | done | 64aa31f | 2026-11-13 |  |
 | T-AI-03 | M2 | done | 3670bca64 | 2026-11-13 |  |
 | T-AI-04 | M7 | done | f1e44b6 | 2026-12-19 | merged into m5; verify --full OK |
 | T-AI-05 | M7 | todo |  |  |  |
-| T-AI-06 | M7 | todo |  |  |  |
+| T-AI-06 | M7 | done | 77bbf3f | 2026-12-19 | merged into m7; verify --full ok |
 | T-AI-07 | M5 | done | d800a43 | 2026-12-19 | merged into m5; verify --full OK |
 | T-REP-01 | M2 | done | 2c3538f | 2026-11-11 |  |
 | T-REP-02 | M7 | todo |  |  |  |
 | T-REP-03 | M7 | todo |  |  |  |
-| T-REP-04 | M7 | todo |  |  |  |
+| T-REP-04 | M7 | done | 3ee2ab1 | 2026-12-19 | merged into m7; verify --full ok |
 | T-REP-05 | M7 | todo |  |  |  |
 | T-SYNC-01 | M4 | done | 6b67889 | 2026-12-19 | merged into m4; verify --full ok |
 | T-SYNC-02 | M4 | done | 3482bc6 | 2026-12-19 | merged into m4; verify --full OK |
@@ -215,8 +215,8 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-59 | M7 | done | 8102704 | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-60 | M7 | done | fbfbf53 | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-61 | M7 | done | bb7c3b1 | 2026-12-19 | merged into m7; verify --full ok |
-| T-MOB-62 | M7 | todo |  |  |  |
-| T-MOB-63 | M7 | todo |  |  |  |
+| T-MOB-62 | M7 | done | 594dafb | 2026-12-19 | merged into m7; verify --full ok |
+| T-MOB-63 | M7 | done | 2eeede1 | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-64 | M5 | done | 15ad283 | 2026-12-19 | merged into m5; verify --full OK |
 | T-MOB-65 | M8 | todo |  |  |  |
 | T-MOB-66 | M8 | todo |  |  |  |
