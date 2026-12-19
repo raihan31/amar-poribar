@@ -17,6 +17,7 @@ import '../../../ui/banner_strip.dart';
 import '../../../ui/big_button.dart';
 import '../../../ui/listen_button.dart';
 import '../../../ui/member_avatar.dart';
+import '../../buzz/ui/full_screen_guide.dart';
 import '../../family/state/family_providers.dart';
 import '../../notifications/state/inbox_providers.dart';
 import '../data/home_repository.dart';
@@ -156,6 +157,7 @@ class _NormalHome extends ConsumerWidget {
           children: [
             if (offline)
               BannerStrip(kind: BannerKind.warn, text: l10n.home_offline),
+            const FullScreenGuideStrip(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => ref.read(homeRefreshProvider)(),

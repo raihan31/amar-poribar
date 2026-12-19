@@ -12,6 +12,7 @@ import '../../../data/sync/p2p_transport.dart';
 import '../../../data/sync/peer_sync_engine.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../presentation/providers/providers.dart';
+import '../../buzz/ui/full_screen_guide.dart';
 import '../../family/state/active_family.dart';
 import '../state/preferences_controller.dart';
 import 'profile_screen.dart' show dayPeriod, reminderWords;
@@ -311,6 +312,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
             const SizedBox(height: 12),
+            const FullScreenGuideStrip(alwaysWhenWithheld: true),
             _Card(
               children: [
                 _Row(

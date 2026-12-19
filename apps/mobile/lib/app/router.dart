@@ -6,6 +6,7 @@ import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/session_expired_screen.dart';
 import '../features/budgets/ui/budgets_screen.dart';
 import '../features/buzz/ui/buzz_screen.dart';
+import '../features/buzz/ui/incoming_buzz_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_list_screen.dart';
 import '../features/entry/ui/category_picker_screen.dart';
@@ -123,7 +124,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               : BuzzArgs.fromQuery(s.uri.queryParameters),
         ),
       ),
-      stub(Routes.buzzIncoming),
+      simple(
+        Routes.buzzIncoming,
+        (s) => IncomingBuzzScreen(nudgeId: s.pathParameters['nudgeId']!),
+      ),
       simple(
         Routes.conversation,
         (s) => ChatScreen(conversationId: s.pathParameters['conversationId']!),

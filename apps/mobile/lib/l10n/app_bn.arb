@@ -1047,5 +1047,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "buzz_incoming_from": "{name} আপনাকে কম্পন দিয়েছেন",
+  "@buzz_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_speaking": "\"{phrase}\" বলা হচ্ছে",
+  "@buzz_incoming_speaking": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_coming": "আসছি",
+  "buzz_incoming_later": "পরে বলছি",
+  "buzz_incoming_call": "ফোন করি",
+  "buzz_incoming_missing": "এই কম্পনটি আর নেই।",
+  "buzz_incoming_guide": "পর্দা বন্ধ থাকলেও কম্পন দেখতে অনুমতি দিন",
+  "buzz_incoming_guideAllow": "অনুমতি দিন"
 }
