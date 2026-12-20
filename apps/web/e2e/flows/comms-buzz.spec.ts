@@ -15,6 +15,13 @@ test.describe("buzz flow", () => {
     stackOnce(testInfo);
     const t = users();
     {
+      // The default quiet hours (22:00 onwards, Dhaka) would suppress the vibration when CI runs at night, so move the
+      // quiet window a few hours away from now.
+      const prefs = await t.call(t.ammu, "PUT", "/v1/me/notification-preferences", {
+        quietStart: dhakaTime(180),
+        quietEnd: dhakaTime(240),
+      });
+      expect(prefs.status).toBe(200);
       await trackVibrations(t.ammu.page);
       await t.ammu.page.goto("/");
       await t.abbu.page.goto("/buzz");
