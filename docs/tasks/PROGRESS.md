@@ -72,7 +72,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-BUD-01 | M2 | done | 714fcb0 | 2026-11-11 |  |
 | T-BUD-02 | M2 | done | e3d9a3034 | 2026-11-13 |  |
 | T-BUD-03 | M2 | done | c5237e6e8 | 2026-11-13 |  |
-| T-BUD-04 | M7 | todo |  |  |  |
+| T-BUD-04 | M7 | done | b8c22fc | 2026-12-20 | merged into m7 |
 | T-REC-01 | M7 | done | be49231 | 2026-12-19 | merged into m7; verify --full OK |
 | T-REC-02 | M7 | done | 4f03a8f | 2026-12-20 | merged into m7, verify ok |
 | T-REC-03 | M7 | done | 75bba9b | 2026-12-19 | merged into m7; verify --full ok |
@@ -255,11 +255,11 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-22 | M1 | done | 39d086f91 | 2026-11-11 |  |
 | T-WEB-23 | M2 | done | bcae6bc2c | 2026-11-13 |  |
 | T-WEB-24 | M2 | done | 095364a8f | 2026-11-13 |  |
-| T-WEB-25 | M7 | todo |  |  |  |
-| T-WEB-26 | M7 | todo |  |  |  |
+| T-WEB-25 | M7 | done | 91eed32 | 2026-12-20 | merged into m7 |
+| T-WEB-26 | M7 | done | f3288a7 | 2026-12-20 | merged into m7 |
 | T-WEB-27 | M8 | todo |  |  |  |
 | T-WEB-28 | M3 | done | 5d7c140 | 2026-12-04 | mark-read sends {ids}; inbox opens from Settings |
-| T-WEB-29 | M7 | todo |  |  |  |
+| T-WEB-29 | M7 | done | dd6f524 | 2026-12-20 | merged into m7 |
 | T-WEB-30 | M5 | done | 893efe0 | 2026-12-19 | merged into m5, verify --full ok |
 | T-WEB-31 | M3 | done | 7b306f3 | 2026-12-04 | frames carry objects under message/item |
 | T-WEB-32 | M3 | done | 3c9568b | 2026-12-04 | nudge frame from accepts {id,name} |
