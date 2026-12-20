@@ -337,6 +337,13 @@
       "when": 1797726421999,
       "tag": "0047_festival_budget_lines",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797730797510,
+      "tag": "0048_lending_dhar",
+      "breakpoints": true
     }
   ]
 }
