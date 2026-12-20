@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, pgSchema, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, check, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const budgetingSchema = pgSchema("budgeting");
 
@@ -39,6 +39,20 @@ export const festivalBudgets = budgetingSchema.table("festival_budgets", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Per-category limit inside a festival budget; the lines add up to at most the festival limit (FR-BUD-04). */
+export const festivalBudgetLines = budgetingSchema.table(
+  "festival_budget_lines",
+  {
+    festivalId: uuid("festival_id")
+      .notNull()
+      .references(() => festivalBudgets.id, { onDelete: "cascade" }),
+    // ledger.categories.id (no foreign key; validated with ledger.assertRefs on write)
+    categoryId: uuid("category_id").notNull(),
+    limitPaisa: bigint("limit_paisa", { mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.festivalId, t.categoryId] })],
+);
 
 /** One row per threshold crossed per budget per month; the unique key is what makes alerts fire once (FR-BUD-05). */
 export const budgetAlerts = budgetingSchema.table(

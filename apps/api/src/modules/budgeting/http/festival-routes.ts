@@ -1,5 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { CreateFestivalBudgetSchema, UpdateFestivalBudgetSchema } from "@amar-poribar/shared";
+import {
+  CreateFestivalBudgetSchema,
+  FestivalSuggestQuerySchema,
+  UpdateFestivalBudgetSchema,
+} from "@amar-poribar/shared";
 import { parseOr400 } from "../../../platform/errors.js";
 import type { BudgetingDeps } from "../app/deps.js";
 import {
@@ -8,6 +12,7 @@ import {
   listFestivalBudgets,
   updateFestivalBudget,
 } from "../app/festival-usecases.js";
+import { suggestSplit } from "../app/suggest-split.js";
 import { docs } from "../../../platform/http/responses.js";
 
 type FamilyParams = { Params: { familyId: string } };
@@ -21,13 +26,23 @@ export function festivalsRoutes(app: FastifyInstance, deps: BudgetingDeps) {
     return listFestivalBudgets(deps, req.params.familyId, req.user.sub);
   });
 
+  app.get<FamilyParams>(
+    "/v1/families/:familyId/festival-budgets/suggest",
+    { ...opts, schema: docs.object },
+    async (req) => {
+      await deps.families.requireRole(req.params.familyId, req.user.sub, "member");
+      const query = parseOr400(FestivalSuggestQuerySchema, req.query);
+      return suggestSplit(deps, req.params.familyId, query);
+    },
+  );
+
   app.post<FamilyParams>(
     "/v1/families/:familyId/festival-budgets",
     { ...opts, schema: docs.object },
     async (req, reply) => {
       await deps.families.requireRole(req.params.familyId, req.user.sub, "admin", { write: true });
       const body = parseOr400(CreateFestivalBudgetSchema, req.body);
-      return reply.status(201).send(await createFestivalBudget(deps, req.params.familyId, body));
+      return reply.status(201).send(await createFestivalBudget(deps, req.params.familyId, req.user.sub, body));
     },
   );
 
@@ -37,7 +52,7 @@ export function festivalsRoutes(app: FastifyInstance, deps: BudgetingDeps) {
     async (req) => {
       await deps.families.requireRole(req.params.familyId, req.user.sub, "admin", { write: true });
       const body = parseOr400(UpdateFestivalBudgetSchema, req.body);
-      return updateFestivalBudget(deps, req.params.familyId, req.params.festivalId, body);
+      return updateFestivalBudget(deps, req.params.familyId, req.user.sub, req.params.festivalId, body);
     },
   );
 

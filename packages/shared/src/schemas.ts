@@ -330,6 +330,34 @@ export type BreakdownRow = z.infer<typeof BreakdownRowSchema>;
 
 const DateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
 
+/** One per-category limit inside a festival budget (FR-BUD-04). */
+export const FestivalLineInputSchema = z.object({
+  categoryId: z.uuid(),
+  limitPaisa: z
+    .number()
+    .int()
+    .positive()
+    .max(MAX_AMOUNT_PAISA * 100),
+});
+export type FestivalLineInput = z.infer<typeof FestivalLineInputSchema>;
+
+const FestivalLinesSchema = z
+  .array(FestivalLineInputSchema)
+  .max(50)
+  .refine((ls) => new Set(ls.map((l) => l.categoryId)).size === ls.length, "Duplicate category");
+
+/** Query for the suggested split of a festival limit (E4). */
+export const FestivalSuggestQuerySchema = z.object({
+  limitPaisa: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(MAX_AMOUNT_PAISA * 100),
+  preset: z.enum(["eid_adha", "eid_fitr", "puja", "custom"]).default("custom"),
+});
+
+export type FestivalSuggestQuery = z.infer<typeof FestivalSuggestQuerySchema>;
+
 /** One-off festival budget over a date range, e.g. Eid-ul-Adha (FR-BUD-04). Dates are Asia/Dhaka days, inclusive. */
 export const CreateFestivalBudgetSchema = z
   .object({
@@ -341,6 +369,7 @@ export const CreateFestivalBudgetSchema = z
       .int()
       .positive()
       .max(MAX_AMOUNT_PAISA * 100),
+    lines: FestivalLinesSchema.optional(),
   })
   .refine((v) => v.endsOn >= v.startsOn, "endsOn must not be before startsOn");
 export type CreateFestivalBudgetInput = z.infer<typeof CreateFestivalBudgetSchema>;
@@ -355,6 +384,7 @@ export const UpdateFestivalBudgetSchema = z
       .int()
       .positive()
       .max(MAX_AMOUNT_PAISA * 100),
+    lines: FestivalLinesSchema,
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");

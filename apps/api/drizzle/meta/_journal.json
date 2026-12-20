@@ -330,6 +330,13 @@
       "when": 1797725540509,
       "tag": "0046_shopping_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797726421999,
+      "tag": "0047_festival_budget_lines",
+      "breakpoints": true
     }
   ]
 }

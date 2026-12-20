@@ -7,7 +7,7 @@ import { carryForwardJob, purgeAlertsJob } from "./jobs.js";
 import { listFestivalBudgets, type FestivalBudgetWithSpend } from "./app/festival-usecases.js";
 import { getBudgetStatus, getEffectiveBudgets, type BudgetSummary, type EffectiveBudget } from "./app/get-budgets.js";
 import { budgetsRoutes } from "./http/budget-routes.js";
-import { festivalsRoutes } from "./http/festivals.routes.js";
+import { festivalsRoutes } from "./http/festival-routes.js";
 export * from "./events.js";
 
 export type { BudgetSummary, EffectiveBudget, FestivalBudgetWithSpend };
