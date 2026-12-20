@@ -40,6 +40,7 @@ async function harness(
       billing: { entitlements: async () => ({ features: {} }) },
       ledger: {
         listCategories: async () => [],
+        matchMerchantRule: async () => null,
         getMonthTotals: async () => ({}),
         askQueries: () => ({}),
         countActiveFamilies: async () => opts.active ?? 0,

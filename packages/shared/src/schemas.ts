@@ -228,6 +228,8 @@ export const TransactionDraftSchema = z.object({
   trxId: z.string().nullable(),
   source: TransactionSourceSchema,
   confidence: z.number().min(0).max(1),
+  /** Set when a learned merchant rule chose the category (FR-AI-07); old clients ignore it. */
+  ruleApplied: z.object({ ruleId: z.uuid(), pattern: z.string() }).nullable().optional(),
 });
 export type TransactionDraft = z.infer<typeof TransactionDraftSchema>;
 

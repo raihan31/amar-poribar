@@ -27,6 +27,7 @@ export default tseslint.config(
             "packages/*/src/*.test.ts",
             "packages/*/src/*/*.test.ts",
           ],
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 40,
         },
         tsconfigRootDir: import.meta.dirname,
       },

@@ -77,6 +77,7 @@ async function build(opts: { client?: AiClient; quota?: number; store?: MemorySt
       },
       ledger: {
         listCategories: async () => [],
+        matchMerchantRule: async () => null,
         getMonthTotals: async () => totals(250_000),
         askQueries: () => ({}),
       },

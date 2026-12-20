@@ -75,7 +75,12 @@ async function harness(db: ModuleContext["db"], quota: number): Promise<Harness>
         getAiQuota: async () => ({ quotaMonth: quota, plan: "free" }),
       },
       billing: { entitlements: async () => ({ features: {} }) },
-      ledger: { listCategories: async () => [], getMonthTotals: async () => ({}), askQueries: () => ({}) },
+      ledger: {
+        listCategories: async () => [],
+        matchMerchantRule: async () => null,
+        getMonthTotals: async () => ({}),
+        askQueries: () => ({}),
+      },
     },
   } as unknown as ModuleContext;
   const facade = await createAiModule({ client }).register(app, ctx);
