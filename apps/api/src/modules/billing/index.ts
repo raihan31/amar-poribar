@@ -21,6 +21,7 @@ import { createWebhooks } from "./app/webhooks.js";
 import { reconcilePaymentsJob, subscriptionSweepJob } from "./jobs.js";
 import { createSubscriptionSweep } from "./app/subscription-jobs.js";
 import { entitlementsRoutes } from "./http/entitlements-routes.js";
+import { invoiceRoutes } from "./http/invoice-routes.js";
 import { planRoutes } from "./http/plan-routes.js";
 export * from "./events.js";
 export type { AdminOk, AdminPlanView, FamilyBillingSummary, LimitValue, PlanStats, PlanUpdateInput };
@@ -121,6 +122,7 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
     });
     ctx.jobs.register(subscriptionSweepJob({ sweep }));
     billingRoutes(app, billingApp);
+    invoiceRoutes(app, billingApp);
     webhookRoutes(app, webhooks);
     planRoutes(app, { db: ctx.db });
     entitlementsRoutes(app, { service, requireRole: (f, u, r) => families.requireRole(f, u, r) });

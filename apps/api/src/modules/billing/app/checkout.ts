@@ -3,6 +3,7 @@ import { HttpError } from "../../../platform/errors.js";
 import type { Db } from "../../../platform/db.js";
 import type { GatewayProvider, PaymentGateway } from "../infra/payment-gateway.js";
 import {
+  getInvoiceWithPayment,
   getPayment,
   getSubscription,
   insertPayment,
@@ -12,6 +13,7 @@ import {
   setPaymentPending,
   type SubscriptionRow,
 } from "../infra/subscription-repo.js";
+import { renderInvoicePdf } from "../infra/invoice-pdf.js";
 import { getPlanCatalogue } from "./catalogue.js";
 import type { Entitlements, SubscriptionSnapshot } from "./entitlements.js";
 
@@ -139,6 +141,26 @@ export function createBillingApp(deps: CheckoutDeps) {
         status: i.status,
         issuedAt: i.issuedAt.toISOString(),
       }));
+    },
+
+    /** FR-BILL-06: Owner/Admin download one invoice as a PDF. Non-members and unknown invoices get 404. */
+    async invoicePdf(familyId: string, invoiceId: string, userId: string) {
+      const { family } = (await deps.requireRole(familyId, userId, "admin")) as { family: { name: string } };
+      const found = await getInvoiceWithPayment(deps.db, familyId, invoiceId);
+      if (!found) throw new HttpError(404, "not_found", "Invoice not found");
+      const { invoice, payment } = found;
+      const plan = (await getPlanCatalogue(deps.db)).find((p) => p.id === invoice.planId);
+      const body = await renderInvoicePdf({
+        familyName: family.name,
+        number: invoice.number,
+        planName: plan?.nameEn ?? invoice.planId,
+        periodStart: invoice.periodStart,
+        periodEnd: invoice.periodEnd,
+        amountPaisa: invoice.amountPaisa,
+        provider: payment?.provider ?? "—",
+        providerRef: payment?.providerRef ?? null,
+      });
+      return { filename: `${invoice.number}.pdf`, body };
     },
 
     /** Return-page polling: the creator or an Owner of that family. */
