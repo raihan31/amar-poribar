@@ -11,6 +11,11 @@ import {
   type PlanStats,
   type PlanUpdateInput,
 } from "./app/admin-facade.js";
+import { createBillingApp, snapshotOf } from "./app/checkout.js";
+import { selectGateway } from "./infra/gateway-factory.js";
+import type { GatewayProvider, PaymentGateway } from "./infra/payment-gateway.js";
+import { getSubscription } from "./infra/subscription-repo.js";
+import { billingRoutes } from "./http/routes.js";
 import { entitlementsRoutes } from "./http/entitlements-routes.js";
 import { planRoutes } from "./http/plan-routes.js";
 export * from "./events.js";
@@ -55,7 +60,33 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
   register(app, ctx) {
     const families = ctx.facades.families;
     if (!families) throw new Error("billing: families must be registered first");
-    const service = createEntitlements({ db: ctx.db, clock: ctx.clock });
+    const service = createEntitlements({
+      db: ctx.db,
+      clock: ctx.clock,
+      subscriptionOf: async (familyId) => snapshotOf(await getSubscription(ctx.db, familyId)),
+    });
+    // One gateway instance per provider (the fake keeps its payments in memory); tests may inject their own.
+    const cfg = ctx.config as {
+      publicWebUrl?: string;
+      billing?: { env?: Record<string, string | undefined>; gatewayFor?: (p: GatewayProvider) => PaymentGateway };
+    };
+    const gateways = new Map<GatewayProvider, PaymentGateway>();
+    const gatewayFor =
+      cfg?.billing?.gatewayFor ??
+      ((p: GatewayProvider) => {
+        let g = gateways.get(p);
+        if (!g) gateways.set(p, (g = selectGateway(p, cfg?.billing?.env ?? {})));
+        return g;
+      });
+    const billingApp = createBillingApp({
+      db: ctx.db,
+      clock: ctx.clock,
+      publicWebUrl: cfg?.publicWebUrl ?? "http://localhost:3000",
+      gatewayFor,
+      requireRole: (f, u, r) => families.requireRole(f, u, r),
+      entitlements: (f) => service.entitlements(f),
+      invalidate: (f) => service.invalidate(f),
+    });
     ctx.bus.on("billing.SubscriptionChanged.v1", "billing.bust-entitlements", (e) => {
       service.invalidate(e.payload.familyId);
     });
@@ -68,6 +99,7 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
       countFamilies: () => families.countFamilies(),
       setOverride: (f, input) => service.setOverride(f, input),
     });
+    billingRoutes(app, billingApp);
     planRoutes(app, { db: ctx.db });
     entitlementsRoutes(app, { service, requireRole: (f, u, r) => families.requireRole(f, u, r) });
     return {
