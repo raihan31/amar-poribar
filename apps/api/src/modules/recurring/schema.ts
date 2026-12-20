@@ -1,4 +1,5 @@
-import { bigint, boolean, integer, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { bigint, check, boolean, integer, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const recurringSchema = pgSchema("recurring");
 
@@ -41,4 +42,21 @@ export const recurringSkips = recurringSchema.table(
     skippedAt: timestamp("skipped_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.templateId, t.month] })],
+);
+
+/** One bill reminder already sent for a template, month and kind; makes the daily job idempotent (FR-REC-03). */
+export const remindersSent = recurringSchema.table(
+  "reminders_sent",
+  {
+    templateId: uuid("template_id")
+      .notNull()
+      .references(() => recurringTemplates.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    kind: text("kind", { enum: ["before", "due"] }).notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.templateId, t.month, t.kind] }),
+    check("reminders_sent_kind_check", sql`${t.kind} in ('before','due')`),
+  ],
 );
