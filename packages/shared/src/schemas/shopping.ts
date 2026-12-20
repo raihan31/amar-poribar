@@ -80,7 +80,6 @@ export type ShoppingItemOp = (typeof SHOPPING_ITEM_OPS)[number];
 /** `GET …/shopping-lists/:id?since=<iso>` returns only items changed after the instant, tombstones included. */
 export const ShoppingSinceQuerySchema = z.object({ since: z.iso.datetime().optional() });
 
-
 /** Archived lists kept per family (FR-SHOP-04, T-SHOP-03). */
 export const SHOPPING_KEEP_ARCHIVED = 10;
 export const SHOPPING_DRAFT_NOTE_MAX = 120;
