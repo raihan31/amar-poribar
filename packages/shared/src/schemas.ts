@@ -500,6 +500,29 @@ export const MonthSummarySchema = z.object({
 });
 export type MonthSummary = z.infer<typeof MonthSummarySchema>;
 
+/** FR-REP-03: `months` is 6 or 12 and the window ends at `to` (default: the current Dhaka month). */
+export const TrendQuerySchema = z.object({
+  months: z.enum(["6", "12"]).default("6").transform(Number),
+  categoryId: z.string().uuid().optional(),
+  to: MonthSchema.optional(),
+});
+export type TrendQuery = z.infer<typeof TrendQuerySchema>;
+
+export const TrendResponseSchema = z.object({
+  from: MonthSchema,
+  to: MonthSchema,
+  months: z.array(z.object({ month: MonthSchema, incomePaisa: z.number().int(), expensePaisa: z.number().int() })),
+  categories: z.array(
+    z.object({
+      categoryId: z.string().uuid(),
+      nameBn: z.string(),
+      nameEn: z.string(),
+      series: z.array(z.object({ month: MonthSchema, expensePaisa: z.number().int() })),
+    }),
+  ),
+});
+export type TrendResponse = z.infer<typeof TrendResponseSchema>;
+
 export const LocaleSchema = z.enum(["bn", "en"]);
 
 export const NumeralStyleSchema = z.enum(["bn", "latin"]);

@@ -7,6 +7,7 @@ import { registerSummaryBusting } from "./app/on-ledger-changed.js";
 import { SummaryCache } from "./app/summary-cache.js";
 import { exportRoutes } from "./http/export-routes.js";
 import { reportsRoutes } from "./http/report-routes.js";
+import { trendRoute } from "./http/trend-route.js";
 export * from "./events.js";
 
 /** Public surface of the reporting module. Other modules may import only this file (SRS R1). */
@@ -33,6 +34,7 @@ export const reportingModule: ModuleDefinition<ReportingFacade> = {
     registerSummaryBusting(ctx.bus, cache);
     reportsRoutes(app, deps, cache);
     exportRoutes(app, deps, ctx.flags);
+    trendRoute(app, deps);
     return {
       name: "reporting",
       monthSummary: (familyId, userId, month) => monthSummary(deps, familyId, userId, month),
