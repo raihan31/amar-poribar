@@ -3856,7 +3856,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    archived?: "true" | "false";
+                };
                 header?: never;
                 path: {
                     familyId: string;
@@ -3940,7 +3942,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    since?: string;
+                };
                 header?: never;
                 path: {
                     familyId: string;
@@ -3969,6 +3973,7 @@ export interface paths {
                                 addedBy: string;
                                 checkedAt: string | null;
                                 checkedBy: string | null;
+                                deletedAt?: string | null;
                                 estPricePaisa: number | null;
                                 /** Format: uuid */
                                 id: string;
@@ -3986,6 +3991,53 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/families/{familyId}/shopping-lists/{listId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    listId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            archivedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            createdBy: string;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -4034,6 +4086,7 @@ export interface paths {
                             addedBy: string;
                             checkedAt: string | null;
                             checkedBy: string | null;
+                            deletedAt?: string | null;
                             estPricePaisa: number | null;
                             /** Format: uuid */
                             id: string;
@@ -4056,6 +4109,7 @@ export interface paths {
                             addedBy: string;
                             checkedAt: string | null;
                             checkedBy: string | null;
+                            deletedAt?: string | null;
                             estPricePaisa: number | null;
                             /** Format: uuid */
                             id: string;
@@ -4124,7 +4178,11 @@ export interface paths {
                 content: {
                     "application/json": {
                         checked?: boolean;
+                        /** Format: date-time */
+                        clientUpdatedAt?: string;
                         estPricePaisa?: number | null;
+                        /** Format: date-time */
+                        ifUpdatedAt?: string;
                         name?: string;
                         position?: number;
                         qtyText?: string | null;
@@ -4143,6 +4201,7 @@ export interface paths {
                             addedBy: string;
                             checkedAt: string | null;
                             checkedBy: string | null;
+                            deletedAt?: string | null;
                             estPricePaisa: number | null;
                             /** Format: uuid */
                             id: string;
@@ -4156,6 +4215,68 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/v1/families/{familyId}/shopping-lists/{listId}/to-expense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    listId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            draft: {
+                                accountType: ("cash" | "bkash" | "nagad" | "rocket" | "upay" | "bank" | "card" | "other") | null;
+                                amountPaisa: number;
+                                categoryId: string | null;
+                                categoryKey: string | null;
+                                confidence: number;
+                                counterparty: string | null;
+                                /** @default 0 */
+                                feePaisa: number;
+                                note: string;
+                                occurredAt: string;
+                                ruleApplied?: {
+                                    pattern: string;
+                                    /** Format: uuid */
+                                    ruleId: string;
+                                } | null;
+                                /** @enum {string} */
+                                source: "manual" | "ai_text" | "sms" | "voice" | "receipt";
+                                trxId: string | null;
+                                /** @enum {string} */
+                                type: "expense" | "income" | "transfer";
+                            };
+                            itemIds: string[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/families/{familyId}/sync": {
