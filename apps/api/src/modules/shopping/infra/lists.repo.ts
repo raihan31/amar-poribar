@@ -1,11 +1,5 @@
 import type { ShoppingItem, ShoppingList } from "@amar-poribar/shared";
-<<<<<<< ours
-import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
-||||||| base
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
-=======
-import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
->>>>>>> theirs
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
 import { items, lists } from "../schema.js";

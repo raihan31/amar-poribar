@@ -73,15 +73,13 @@ export const UpdateShoppingItemSchema = z
     message: "no fields to update",
   });
 export type UpdateShoppingItem = z.infer<typeof UpdateShoppingItemSchema>;
-<<<<<<< ours
 
 export const SHOPPING_ITEM_OPS = ["upsert", "delete"] as const;
 export type ShoppingItemOp = (typeof SHOPPING_ITEM_OPS)[number];
 
 /** `GET …/shopping-lists/:id?since=<iso>` returns only items changed after the instant, tombstones included. */
 export const ShoppingSinceQuerySchema = z.object({ since: z.iso.datetime().optional() });
-||||||| base
-=======
+
 
 /** Archived lists kept per family (FR-SHOP-04, T-SHOP-03). */
 export const SHOPPING_KEEP_ARCHIVED = 10;
@@ -99,4 +97,3 @@ export const ShoppingToExpenseResponseSchema = z.object({
   itemIds: z.array(z.uuid()),
 });
 export type ShoppingToExpenseResponse = z.infer<typeof ShoppingToExpenseResponseSchema>;
->>>>>>> theirs
