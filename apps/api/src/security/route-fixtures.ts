@@ -177,6 +177,13 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     body: { note: "x" },
   }),
   "DELETE /v1/families/{familyId}/dhar/{dharId}": (c) => ({ params: { ...fam(c), dharId: c.dharId } }),
+  "POST /v1/families/{familyId}/dhar/{dharId}/repayments": (c) => ({
+    params: { ...fam(c), dharId: c.dharId },
+    body: { amountPaisa: 1, paidOn: "2026-01-01" },
+  }),
+  "POST /v1/families/{familyId}/dhar/{dharId}/settle": (c) => ({
+    params: { ...fam(c), dharId: c.dharId },
+  }),
   "GET /v1/calls/{callId}": (c) => ({ params: { callId: c.callId } }),
   "DELETE /v1/messages/{messageId}": (c) => ({ params: { messageId: c.messageId } }),
   "POST /v1/conversations/{conversationId}/voice-notes": (c) => ({
