@@ -227,7 +227,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-71 | M2 | done | 85f0b569b | 2026-11-10 |  |
 | T-MOB-72 | M3 | done | 8400010 | 2026-12-04 | Android build not verifiable locally (no SDK); CI |
 | T-MOB-73 | M4 | done | 08297a3 | 2026-12-19 | merged into m4; verify --full OK |
-| T-MOB-74 | M3 | blocked |  | 2026-12-19 | blocked-env: record_linux-0.7.2/lib/record_linux.dart:12:7: Error: non-abstract class RecordLinux missing implementations; Gradle assembleDebug failed |
+| T-MOB-74 | M3 | done | 8f8449f | 2026-12-20 | acceptance passed on local headless emulator (-no-window -gpu off): 7/7 tests |
 | T-MOB-75 | M0 | done | 1210cafa0 | 2026-11-10 |  |
 | T-MOB-76 | M2 | done | 6c975ce70 | 2026-11-13 |  |
 | T-MOB-77 | M2 | done | bbe7f18c0 | 2026-11-13 |  |
