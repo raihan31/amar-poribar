@@ -1,13 +1,16 @@
 import {
+  CreateDharRepaymentSchema,
   CreateDharSchema,
   DharListQuerySchema,
   DharListResponseSchema,
+  DharRepaymentResultSchema,
   DharSchema,
   UpdateDharSchema,
 } from "@amar-poribar/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { parseOr400 } from "../../../platform/errors.js";
+import { createRepayment, settleDhar } from "../app/repayments.js";
 import { createDhar, deleteDhar, getDhar, listDhar, updateDhar, type DharDeps } from "../app/dhar.js";
 
 const base = "/v1/families/:familyId/dhar";
@@ -61,6 +64,31 @@ export function lendingRoutes(app: FastifyInstance, deps: DharDeps): void {
       const { familyId, dharId } = parseOr400(dharParams, req.params);
       await deleteDhar(deps, familyId, req.user.sub, dharId);
       return reply.code(204).send();
+    },
+  );
+  app.post(
+    `${base}/:dharId/repayments`,
+    {
+      ...auth,
+      schema: {
+        params: dharParams,
+        body: CreateDharRepaymentSchema,
+        response: { 200: DharRepaymentResultSchema, 201: DharRepaymentResultSchema },
+      },
+    },
+    async (req, reply) => {
+      const { familyId, dharId } = parseOr400(dharParams, req.params);
+      const body = parseOr400(CreateDharRepaymentSchema, req.body);
+      const { result, created } = await createRepayment(deps, familyId, req.user.sub, dharId, body);
+      return reply.code(created ? 201 : 200).send(result);
+    },
+  );
+  app.post(
+    `${base}/:dharId/settle`,
+    { ...auth, schema: { params: dharParams, response: { 200: DharSchema } } },
+    (req) => {
+      const { familyId, dharId } = parseOr400(dharParams, req.params);
+      return settleDhar(deps, familyId, req.user.sub, dharId);
     },
   );
 }

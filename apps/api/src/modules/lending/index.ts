@@ -24,11 +24,13 @@ declare module "../../platform/module.js" {
 
 export const lendingModule: ModuleDefinition<LendingFacade> = {
   name: "lending",
-  dependsOn: ["families"],
+  dependsOn: ["families", "ledger"],
   register(app, ctx) {
     const families = ctx.facades.families;
     if (!families) throw new Error("lending: families must be registered first");
-    lendingRoutes(app, { db: ctx.db, families, clock: ctx.clock });
+    const ledger = ctx.facades.ledger;
+    if (!ledger) throw new Error("lending: ledger must be registered first");
+    lendingRoutes(app, { db: ctx.db, families, ledger, clock: ctx.clock });
     return {
       name: "lending",
       getLendingCounts: () => Promise.resolve({ loans: 0, openLoans: 0 }),

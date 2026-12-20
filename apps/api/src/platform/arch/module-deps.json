@@ -11,7 +11,7 @@
   "notifications": ["identity", "families"],
   "comms": ["families", "identity", "notifications"],
   "shopping": ["families", "ledger"],
-  "lending": ["families"],
+  "lending": ["families", "ledger"],
   "privacy": ["identity", "families", "ledger", "comms"],
   "admin": [
     "ai",

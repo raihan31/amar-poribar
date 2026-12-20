@@ -111,6 +111,8 @@ export interface LedgerFacade {
     category: string;
     categoryEn: string;
   } | null>;
+  /** True when a live (not deleted) transaction `id` belongs to the family; reveals no content (FR-LEND-04). */
+  transactionExists(familyId: string, id: string): Promise<boolean>;
   /** FR-NOT-02: the user created a transaction (any family) on this Asia/Dhaka date, YYYY-MM-DD. */
   hasLoggedToday(userId: string, dhakaDate: string): Promise<boolean>;
   /** Same rules as POST: member role, refs, HLC stamp and event. A retry with the same client id returns the row. */
@@ -216,6 +218,10 @@ export const ledgerModule: ModuleDefinition<LedgerFacade> = {
           category: category?.nameBn ?? "",
           categoryEn: category?.nameEn ?? "",
         };
+      },
+      transactionExists: async (familyId, id) => {
+        const row = await transactionsRepo.findById(ctx.db, id);
+        return Boolean(row && row.familyId === familyId && !row.deletedAt);
       },
       hasLoggedToday: (userId, dhakaDate) => hasLoggedToday(deps, userId, dhakaDate),
       createTransaction: async (familyId, actor, data) => {

@@ -2,11 +2,13 @@ import type { CreateDhar, Dhar, DharListQuery, UpdateDhar } from "@amar-poribar/
 import type { Db } from "../../../platform/db.js";
 import { conflict, forbidden, notFound } from "../../../platform/errors.js";
 import type { FamiliesFacade } from "../../families/index.js";
+import type { LedgerFacade } from "../../ledger/index.js";
 import { dharRepo, toDhar, type DharPatch, type DharRow } from "../infra/dhar.repo.js";
 
 export interface DharDeps {
   db: Db;
   families: Pick<FamiliesFacade, "requireRole">;
+  ledger: Pick<LedgerFacade, "transactionExists">;
   clock: () => Date;
 }
 
@@ -20,6 +22,16 @@ export const dhakaToday = (now: Date): string => new Date(now.getTime() + DHAKA_
  */
 const access = (d: DharDeps, familyId: string, userId: string, write: boolean) =>
   d.families.requireRole(familyId, userId, "member", write ? { write: true } : undefined);
+
+/** Entries with their repayment totals and derived status. */
+export async function present(d: DharDeps, rows: DharRow[]): Promise<Dhar[]> {
+  const today = dhakaToday(d.clock());
+  const paid = await dharRepo.paidTotals(
+    d.db,
+    rows.map((r) => r.id),
+  );
+  return rows.map((r) => toDhar(r, today, paid.get(r.id) ?? 0));
+}
 
 /** Private entries exist only for their creator; to everyone else they are 404. */
 async function visible(d: DharDeps, familyId: string, userId: string, id: string): Promise<DharRow> {
@@ -43,12 +55,12 @@ export async function listDhar(
     ...(query.direction ? { direction: query.direction } : {}),
     ...(query.status ? { status: query.status } : {}),
   });
-  return rows.map((r) => toDhar(r, today));
+  return present(deps, rows);
 }
 
 export async function getDhar(deps: DharDeps, familyId: string, userId: string, id: string): Promise<Dhar> {
   await access(deps, familyId, userId, false);
-  return toDhar(await visible(deps, familyId, userId, id), dhakaToday(deps.clock()));
+  return (await present(deps, [await visible(deps, familyId, userId, id)]))[0]!;
 }
 
 /** Idempotent by `id`: a retry by the same user with the same id returns the stored entry and `created: false`. */
@@ -63,7 +75,10 @@ export async function createDhar(
   return deps.db.transaction(async (tx) => {
     if (input.id) {
       const existing = await dharRepo.find(tx, familyId, input.id);
-      if (existing && existing.createdBy === userId) return { dhar: toDhar(existing, today), created: false };
+      if (existing && existing.createdBy === userId) {
+        const paid = (await dharRepo.paidTotals(tx, [existing.id])).get(existing.id) ?? 0;
+        return { dhar: toDhar(existing, today, paid), created: false };
+      }
       if (existing || (await dharRepo.idExists(tx, input.id))) throw conflict("id_in_use", "Dhar id already used");
     }
     const row = await dharRepo.insert(
@@ -88,7 +103,7 @@ export async function createDhar(
 }
 
 /** Members change their own entries; Admin+ change any non-private one (never someone's private entry). */
-async function editable(deps: DharDeps, familyId: string, userId: string, id: string): Promise<DharRow> {
+export async function editable(deps: DharDeps, familyId: string, userId: string, id: string): Promise<DharRow> {
   const { role } = await access(deps, familyId, userId, true);
   const row = await visible(deps, familyId, userId, id);
   const isAdmin = role === "admin" || role === "owner";
@@ -106,6 +121,10 @@ export async function updateDhar(
 ): Promise<Dhar> {
   const current = await editable(deps, familyId, userId, id);
   const patch: DharPatch = {};
+  if (input.amountPaisa !== undefined) {
+    const paid = (await dharRepo.paidTotals(deps.db, [id])).get(id) ?? 0;
+    if (input.amountPaisa < paid) throw conflict("amount_below_paid", "Amount is less than what is already repaid");
+  }
   if (input.direction !== undefined) patch.direction = input.direction;
   if (input.personName !== undefined) patch.personName = input.personName;
   if (input.personPhone !== undefined) patch.personPhone = input.personPhone;
@@ -119,7 +138,7 @@ export async function updateDhar(
     patch.isPrivate = input.isPrivate;
   }
   const row = await dharRepo.update(deps.db, id, patch);
-  return toDhar(row, dhakaToday(deps.clock()));
+  return (await present(deps, [row]))[0]!;
 }
 
 /** Soft delete; deleting an already deleted entry is a 404. */

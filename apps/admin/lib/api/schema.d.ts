@@ -2786,6 +2786,484 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/families/{familyId}/dhar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    direction?: "to_receive" | "to_give";
+                    status?: "open" | "settled" | "overdue";
+                };
+                header?: never;
+                path: {
+                    familyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                amountPaisa: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                createdBy: string;
+                                date: string;
+                                /** @enum {string} */
+                                direction: "to_receive" | "to_give";
+                                dueDate: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                isPrivate: boolean;
+                                note: string | null;
+                                paidPaisa: number;
+                                personName: string;
+                                personPhone: string | null;
+                                remainingPaisa: number;
+                                settledAt: string | null;
+                                /** @enum {string} */
+                                status: "open" | "partly_paid" | "settled" | "overdue";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amountPaisa: number;
+                        date: string;
+                        /** @enum {string} */
+                        direction: "to_receive" | "to_give";
+                        dueDate?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        isPrivate?: boolean;
+                        note?: string | null;
+                        personName: string;
+                        personPhone?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            amountPaisa: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            createdBy: string;
+                            date: string;
+                            /** @enum {string} */
+                            direction: "to_receive" | "to_give";
+                            dueDate: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            isPrivate: boolean;
+                            note: string | null;
+                            paidPaisa: number;
+                            personName: string;
+                            personPhone: string | null;
+                            remainingPaisa: number;
+                            settledAt: string | null;
+                            /** @enum {string} */
+                            status: "open" | "partly_paid" | "settled" | "overdue";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            amountPaisa: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            createdBy: string;
+                            date: string;
+                            /** @enum {string} */
+                            direction: "to_receive" | "to_give";
+                            dueDate: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            isPrivate: boolean;
+                            note: string | null;
+                            paidPaisa: number;
+                            personName: string;
+                            personPhone: string | null;
+                            remainingPaisa: number;
+                            settledAt: string | null;
+                            /** @enum {string} */
+                            status: "open" | "partly_paid" | "settled" | "overdue";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/families/{familyId}/dhar/{dharId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    dharId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            amountPaisa: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            createdBy: string;
+                            date: string;
+                            /** @enum {string} */
+                            direction: "to_receive" | "to_give";
+                            dueDate: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            isPrivate: boolean;
+                            note: string | null;
+                            paidPaisa: number;
+                            personName: string;
+                            personPhone: string | null;
+                            remainingPaisa: number;
+                            settledAt: string | null;
+                            /** @enum {string} */
+                            status: "open" | "partly_paid" | "settled" | "overdue";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    dharId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    dharId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amountPaisa?: number;
+                        date?: string;
+                        /** @enum {string} */
+                        direction?: "to_receive" | "to_give";
+                        dueDate?: string | null;
+                        isPrivate?: boolean;
+                        note?: string | null;
+                        personName?: string;
+                        personPhone?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            amountPaisa: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            createdBy: string;
+                            date: string;
+                            /** @enum {string} */
+                            direction: "to_receive" | "to_give";
+                            dueDate: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            isPrivate: boolean;
+                            note: string | null;
+                            paidPaisa: number;
+                            personName: string;
+                            personPhone: string | null;
+                            remainingPaisa: number;
+                            settledAt: string | null;
+                            /** @enum {string} */
+                            status: "open" | "partly_paid" | "settled" | "overdue";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/families/{familyId}/dhar/{dharId}/repayments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    dharId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amountPaisa: number;
+                        /** Format: uuid */
+                        id?: string;
+                        linkedTransactionId?: string | null;
+                        note?: string | null;
+                        paidOn: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            dhar: {
+                                amountPaisa: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                createdBy: string;
+                                date: string;
+                                /** @enum {string} */
+                                direction: "to_receive" | "to_give";
+                                dueDate: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                isPrivate: boolean;
+                                note: string | null;
+                                paidPaisa: number;
+                                personName: string;
+                                personPhone: string | null;
+                                remainingPaisa: number;
+                                settledAt: string | null;
+                                /** @enum {string} */
+                                status: "open" | "partly_paid" | "settled" | "overdue";
+                            };
+                            repayment: {
+                                amountPaisa: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                createdBy: string;
+                                /** Format: uuid */
+                                dharId: string;
+                                /** Format: uuid */
+                                id: string;
+                                linkedTransactionId: string | null;
+                                note: string | null;
+                                paidOn: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            dhar: {
+                                amountPaisa: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                createdBy: string;
+                                date: string;
+                                /** @enum {string} */
+                                direction: "to_receive" | "to_give";
+                                dueDate: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                isPrivate: boolean;
+                                note: string | null;
+                                paidPaisa: number;
+                                personName: string;
+                                personPhone: string | null;
+                                remainingPaisa: number;
+                                settledAt: string | null;
+                                /** @enum {string} */
+                                status: "open" | "partly_paid" | "settled" | "overdue";
+                            };
+                            repayment: {
+                                amountPaisa: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                createdBy: string;
+                                /** Format: uuid */
+                                dharId: string;
+                                /** Format: uuid */
+                                id: string;
+                                linkedTransactionId: string | null;
+                                note: string | null;
+                                paidOn: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/families/{familyId}/dhar/{dharId}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                    dharId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            amountPaisa: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            createdBy: string;
+                            date: string;
+                            /** @enum {string} */
+                            direction: "to_receive" | "to_give";
+                            dueDate: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            isPrivate: boolean;
+                            note: string | null;
+                            paidPaisa: number;
+                            personName: string;
+                            personPhone: string | null;
+                            remainingPaisa: number;
+                            settledAt: string | null;
+                            /** @enum {string} */
+                            status: "open" | "partly_paid" | "settled" | "overdue";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/families/{familyId}/entitlements": {
         parameters: {
             query?: never;
@@ -3848,6 +4326,45 @@ export interface paths {
         trace?: never;
     };
     "/v1/families/{familyId}/reports/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    familyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                "2XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/families/{familyId}/reports/trend": {
         parameters: {
             query?: never;
             header?: never;
