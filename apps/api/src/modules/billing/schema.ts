@@ -103,3 +103,15 @@ export const invoices = billingSchema.table("invoices", {
   status: text("status").notNull().default("paid"),
   issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One row per provider event already handled (T-BILL-06). The primary key makes webhook replays idempotent. */
+export const webhookEvents = billingSchema.table(
+  "webhook_events",
+  {
+    provider: text("provider").notNull(),
+    eventId: text("event_id").notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    payloadHash: text("payload_hash").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.eventId] })],
+);

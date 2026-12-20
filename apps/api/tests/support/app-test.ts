@@ -7,6 +7,7 @@ import { createJobs } from "../../src/platform/jobs/jobs.js";
 import type { PrivacyHooks } from "../../src/platform/privacy-hooks.js";
 import type { ObjectStorage } from "../../src/platform/storage/storage.js";
 import { LocalFanout } from "../../src/platform/realtime/fanout.js";
+import type { GatewayProvider, PaymentGateway } from "../../src/modules/billing/infra/payment-gateway.js";
 import { testConfig } from "./config.js";
 import { MemoryMailer } from "../../src/platform/mailer.js";
 import { MemoryPush } from "../../src/platform/ports/fakes/memory-push.js";
@@ -60,6 +61,8 @@ export interface BuildTestAppOptions {
   storage?: ObjectStorage;
   /** Privacy hook registry pre-filled with stub hooks. */
   privacyHooks?: PrivacyHooks;
+  /** Payment gateways per provider (default: fresh fakes with the dev secret). */
+  gatewayFor?: (p: GatewayProvider) => PaymentGateway;
 }
 
 /** The full app wired with fakes: memory SMS/push, memory limiter, fixed clock. */
@@ -78,7 +81,9 @@ export async function buildTestApp(opts: BuildTestAppOptions) {
   const bus = new EventBus();
   const jobs = createJobs({ inline: true });
   const app = await buildApp({
-    config: testConfig(),
+    config: opts.gatewayFor
+      ? ({ ...testConfig(), billing: { gatewayFor: opts.gatewayFor } } as unknown as ReturnType<typeof testConfig>)
+      : testConfig(),
     db: opts.db,
     deps: {
       sql: opts.sql,
