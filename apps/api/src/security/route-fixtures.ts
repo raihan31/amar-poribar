@@ -35,6 +35,8 @@ export interface TenantCtx {
   dharId: string;
   /** A checkout payment of family A, created by its owner (GET /v1/payments/{paymentId}). */
   paymentId: string;
+  /** An invoice of family A (GET /v1/families/{familyId}/invoices/{invoiceId}.pdf). */
+  invoiceId: string;
   voiceClientId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
@@ -203,6 +205,7 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "GET /v1/families/{familyId}/subscription": (c) => ({ params: fam(c) }),
   "POST /v1/families/{familyId}/subscription/cancel": (c) => ({ params: fam(c) }),
   "GET /v1/families/{familyId}/invoices": (c) => ({ params: fam(c) }),
+  "GET /v1/families/{familyId}/invoices/{invoiceId}.pdf": (c) => ({ params: { ...fam(c), invoiceId: c.invoiceId } }),
   "GET /v1/payments/{paymentId}": (c) => ({ params: { paymentId: c.paymentId } }),
   "POST /v1/families/{familyId}/transfer-ownership": (c) => ({ params: fam(c), body: { toUserId: c.userId } }),
   "DELETE /v1/families/{familyId}/members/{userId}": (c) => ({ params: { ...fam(c), userId: c.userId } }),
@@ -320,6 +323,7 @@ export async function seedFamilyA(
     | "shoppingItemId"
     | "dharId"
     | "paymentId"
+    | "invoiceId"
   >
 > {
   const token = ownerToken;

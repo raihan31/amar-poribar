@@ -206,8 +206,14 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             insert into billing.payments (id, family_id, plan_id, interval, provider, amount_paisa, currency, status, created_by)
             values (${paymentId}, ${family.familyId}, 'plus', 'month', 'bkash', 9900, 'BDT', 'paid', ${family.userId})
           `;
+          const invoiceId = randomUUID();
+          await sql`
+            insert into billing.invoices (id, number, family_id, payment_id, plan_id, period_start, period_end, amount_paisa)
+            values (${invoiceId}, 'APB-2026-900001', ${family.familyId}, ${paymentId}, 'plus', now(), now() + interval '30 days', 9900)
+          `;
           ctx = {
             ...family,
+            invoiceId,
             callId,
             dharId,
             paymentId,
