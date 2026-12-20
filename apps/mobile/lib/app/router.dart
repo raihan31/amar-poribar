@@ -6,6 +6,8 @@ import '../features/accounts/ui/accounts_screen.dart';
 import '../features/ask/ui/ask_screen.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/session_expired_screen.dart';
+import '../features/billing/ui/invoices_screen.dart';
+import '../features/billing/ui/plans_screen.dart';
 import '../features/budgets/ui/budgets_screen.dart';
 import '../features/budgets/ui/festival_new_screen.dart';
 import '../features/buzz/ui/buzz_screen.dart';
@@ -219,7 +221,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.festivalNew, (_) => const FestivalNewScreen()),
       simple(Routes.reports, (_) => const ReportsScreen()),
       simple(Routes.remit, (_) => const RemitScreen()),
-      stub(Routes.plans),
+      simple(Routes.plans, (_) => const PlansScreen()),
+      simple(Routes.invoices, (_) => const InvoicesScreen()),
+      simple(
+        Routes.billingReturn,
+        (s) => PlansScreen(
+          returnPaymentId: s.uri.queryParameters['paymentId'] ?? '',
+          returnStatus: s.uri.queryParameters['status'],
+        ),
+      ),
       stub(Routes.dhar),
       simple(Routes.families, (_) => const FamilySwitchScreen()),
       simple(Routes.notifications, (_) => const NotificationsScreen()),
