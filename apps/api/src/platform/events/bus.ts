@@ -18,6 +18,8 @@ export type InTxHandler = (event: DomainEvent, tx: Tx) => Promise<void> | void;
 export type InProcessHandler = (name: string, payload: unknown) => void;
 
 export interface PublishOptions {
+  /** Caller-chosen event id (a UUID), e.g. derived from a dedupe key so a repeat publish can be detected. */
+  id?: string;
   familyId?: string;
   occurredAt?: Date;
 }
@@ -71,7 +73,7 @@ export class EventBus {
     opts: PublishOptions = {},
   ): Promise<DomainEvent<N, PayloadOf<N>>> {
     const event: DomainEvent<N, PayloadOf<N>> = {
-      id: uuid7(),
+      id: opts.id ?? uuid7(),
       name,
       payload,
       occurredAt: opts.occurredAt ?? new Date(),

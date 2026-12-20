@@ -1,4 +1,7 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerLendingPrivacyHooks } from "./app/privacy-hooks.js";
+import { privacyRepo } from "./infra/reminders.repo.js";
+import { dueSweepJob } from "./jobs.js";
 import { lendingRoutes } from "./http/routes.js";
 import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 export * from "./events.js";
@@ -6,13 +9,13 @@ export * from "./events.js";
 /** Public surface of the lending module. Other modules may import only this file (SRS R1). */
 /** Counts only; never names, amounts or item text (DEC-18). */
 export interface LendingCounts {
-  loans: number;
-  openLoans: number;
+  open: number;
+  settled: number;
 }
 
 export interface LendingFacade {
   readonly name: "lending";
-  /** Stub until the lending tables land; returns zeros. @staff-safe */
+  /** Numbers of open and settled dhar entries of the family; no names or amounts. @staff-safe */
   getLendingCounts(familyId: string): Promise<LendingCounts>;
 }
 
@@ -31,9 +34,11 @@ export const lendingModule: ModuleDefinition<LendingFacade> = {
     const ledger = ctx.facades.ledger;
     if (!ledger) throw new Error("lending: ledger must be registered first");
     lendingRoutes(app, { db: ctx.db, families, ledger, clock: ctx.clock });
+    registerLendingPrivacyHooks({ db: ctx.db }, ctx.privacyHooks);
+    ctx.jobs.register(dueSweepJob({ db: ctx.db, bus: ctx.bus, clock: ctx.clock, logger: ctx.logger }));
     return {
       name: "lending",
-      getLendingCounts: () => Promise.resolve({ loans: 0, openLoans: 0 }),
+      getLendingCounts: (familyId) => privacyRepo.counts(ctx.db, familyId),
     };
   },
 };
