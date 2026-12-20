@@ -179,6 +179,19 @@ export function registerNotificationHandlers(bus: EventBus, deps: HandlerDeps): 
     }));
   });
 
+  bus.on("billing.RenewalDue.v1", H.plan, async (e) => {
+    const p = e.payload;
+    const owners = await familyAdmins(p.familyId, "renewal reminder", true);
+    await send(owners, "renewal reminder", (locale) => ({
+      familyId: p.familyId,
+      kind: "plan_changed",
+      params: { plan: PLAN_LABELS[p.planKey]?.[locale] ?? p.planKey, reason: p.reason },
+      data: { familyId: p.familyId, planKey: p.planKey, reason: p.reason, periodEnd: p.periodEnd },
+      dedupeKey: `renewal:${e.id}`,
+      push: { priority: "normal", channel: "alerts" },
+    }));
+  });
+
   bus.on("privacy.ErasureRequested.v1", H.privacy, async (e) => {
     const p = e.payload;
     await send([p.userId], "erasure scheduled", (locale) => ({

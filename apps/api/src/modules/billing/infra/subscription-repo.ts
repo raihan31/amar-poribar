@@ -1,5 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lte, or } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
+import { outbox } from "../../../platform/events/outbox.schema.js";
 import { invoices, payments, subscriptions } from "../schema.js";
 
 export type SubscriptionRow = typeof subscriptions.$inferSelect;
@@ -60,4 +61,51 @@ export async function getPayment(db: Db, id: string): Promise<PaymentRow | null>
 
 export async function listInvoices(db: Db, familyId: string): Promise<InvoiceRow[]> {
   return db.select().from(invoices).where(eq(invoices.familyId, familyId)).orderBy(desc(invoices.issuedAt));
+}
+
+/** Subscriptions with a time-driven step due at `now` (period end, grace end), or a reminder due within 3 days. */
+export async function listSweepCandidates(db: Db, now: Date, reminderHorizon: Date): Promise<SubscriptionRow[]> {
+  return db
+    .select()
+    .from(subscriptions)
+    .where(
+      or(
+        and(
+          inArray(subscriptions.state, ["active", "canceled_at_period_end"]),
+          lte(subscriptions.currentPeriodEnd, now),
+        ),
+        and(eq(subscriptions.state, "past_due"), lte(subscriptions.graceUntil, now)),
+        and(
+          eq(subscriptions.state, "active"),
+          gt(subscriptions.currentPeriodEnd, now),
+          lte(subscriptions.currentPeriodEnd, reminderHorizon),
+        ),
+      ),
+    );
+}
+
+export async function lockSubscriptionRow(
+  tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+  id: string,
+): Promise<SubscriptionRow | null> {
+  const rows = await tx.select().from(subscriptions).where(eq(subscriptions.id, id)).for("update");
+  return rows[0] ?? null;
+}
+
+type TxLike = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+export async function updateSubscriptionState(
+  tx: TxLike,
+  id: string,
+  v: { state: string; graceUntil: Date | null; now: Date },
+): Promise<void> {
+  await tx
+    .update(subscriptions)
+    .set({ state: v.state, graceUntil: v.graceUntil, updatedAt: v.now })
+    .where(eq(subscriptions.id, id));
+}
+
+export async function eventExists(db: Db, id: string): Promise<boolean> {
+  const rows = await db.select({ id: outbox.id }).from(outbox).where(eq(outbox.id, id)).limit(1);
+  return rows.length > 0;
 }

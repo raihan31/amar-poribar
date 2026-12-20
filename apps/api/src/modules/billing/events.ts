@@ -12,8 +12,17 @@ export interface SubscriptionChangedPayload {
   reason?: "payment" | "past_due" | "expired" | "canceled" | "staff";
 }
 
+/** Published once per period, 3 days before the period ends (T-BILL-07). Notifications shows it as `plan_changed`. */
+export interface RenewalDuePayload {
+  familyId: string;
+  planKey: string;
+  periodEnd: string;
+  reason: "renewal";
+}
+
 declare module "../../platform/events/types.js" {
   interface EventMap {
     "billing.SubscriptionChanged.v1": SubscriptionChangedPayload;
+    "billing.RenewalDue.v1": RenewalDuePayload;
   }
 }
