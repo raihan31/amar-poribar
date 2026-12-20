@@ -123,12 +123,12 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-SHOP-01 | M7 | done | 0f5f928 | 2026-12-19 | merged into m7; verify --full OK |
 | T-SHOP-02 | M7 | done | a38326a | 2026-12-20 | merged into m7 (migration renumbered 0046), verify ok |
 | T-SHOP-03 | M7 | done | 9a2322e | 2026-12-20 | merged into m7, verify ok |
-| T-LEND-01 | M8 | todo |  |  |  |
+| T-LEND-01 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
 | T-LEND-02 | M8 | todo |  |  |  |
 | T-LEND-03 | M8 | todo |  |  |  |
 | T-BILL-01 | M2 | done | 5ff5409 | 2026-11-11 |  |
 | T-BILL-02 | M2 | done | 9ac034c1c | 2026-11-11 |  |
-| T-BILL-03 | M8 | todo |  |  |  |
+| T-BILL-03 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
 | T-BILL-04 | M8 | todo |  |  |  |
 | T-BILL-05 | M8 | todo |  |  |  |
 | T-BILL-06 | M8 | todo |  |  |  |
@@ -218,8 +218,8 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-MOB-62 | M7 | done | 594dafb | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-63 | M7 | done | 2eeede1 | 2026-12-19 | merged into m7; verify --full ok |
 | T-MOB-64 | M5 | done | 15ad283 | 2026-12-19 | merged into m5; verify --full OK |
-| T-MOB-65 | M8 | todo |  |  |  |
-| T-MOB-66 | M8 | todo |  |  |  |
+| T-MOB-65 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
+| T-MOB-66 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
 | T-MOB-67 | M6 | done | b27cb77 | 2026-12-19 | merged M6; verify --full ok |
 | T-MOB-68 | M6 | done | ae966b7 | 2026-12-05 | WebRtcCallEngine + loopback integration test need a device |
 | T-MOB-69 | M6 | done | 9261d9290 | 2026-12-19 | merged, verify --full ok |
@@ -257,7 +257,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-24 | M2 | done | 095364a8f | 2026-11-13 |  |
 | T-WEB-25 | M7 | done | 91eed32 | 2026-12-20 | merged into m7 |
 | T-WEB-26 | M7 | done | f3288a7 | 2026-12-20 | merged into m7 |
-| T-WEB-27 | M8 | todo |  |  |  |
+| T-WEB-27 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
 | T-WEB-28 | M3 | done | 5d7c140 | 2026-12-04 | mark-read sends {ids}; inbox opens from Settings |
 | T-WEB-29 | M7 | done | dd6f524 | 2026-12-20 | merged into m7 |
 | T-WEB-30 | M5 | done | 893efe0 | 2026-12-19 | merged into m5, verify --full ok |
