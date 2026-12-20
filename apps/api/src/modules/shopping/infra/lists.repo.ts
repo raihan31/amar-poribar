@@ -1,5 +1,5 @@
 import type { ShoppingItem, ShoppingList } from "@amar-poribar/shared";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
 import { items, lists } from "../schema.js";
@@ -107,5 +107,54 @@ export const listsRepo = {
   },
   async softDeleteItem(x: Executor, itemId: string, at: Date): Promise<void> {
     await x.update(items).set({ deletedAt: at, updatedAt: at }).where(eq(items.id, itemId));
+  },
+  async listArchived(x: Executor, familyId: string): Promise<ListRow[]> {
+    return x
+      .select()
+      .from(lists)
+      .where(and(eq(lists.familyId, familyId), isNotNull(lists.archivedAt)))
+      .orderBy(desc(lists.archivedAt), desc(lists.id));
+  },
+  async checkedItems(x: Executor, listId: string): Promise<ItemRow[]> {
+    return x
+      .select()
+      .from(items)
+      .where(and(eq(items.listId, listId), isNull(items.deletedAt), isNotNull(items.checkedAt)))
+      .orderBy(asc(items.position), asc(items.id));
+  },
+  async archive(x: Executor, listId: string, at: Date): Promise<ListRow> {
+    const [row] = await x.update(lists).set({ archivedAt: at }).where(eq(lists.id, listId)).returning();
+    return row!;
+  },
+  async countActiveNamed(x: Executor, familyId: string, name: string): Promise<number> {
+    const [row] = await x
+      .select({ n: sql<number>`count(*)::int` })
+      .from(lists)
+      .where(and(eq(lists.familyId, familyId), eq(lists.name, name), isNull(lists.archivedAt)));
+    return row?.n ?? 0;
+  },
+  /** Families that have more archived lists than `keep`. */
+  async familiesOverArchiveLimit(x: Executor, keep: number): Promise<string[]> {
+    const rows = await x
+      .select({ familyId: lists.familyId })
+      .from(lists)
+      .where(isNotNull(lists.archivedAt))
+      .groupBy(lists.familyId)
+      .having(sql`count(*) > ${keep}`);
+    return rows.map((r) => r.familyId);
+  },
+  /** Deletes archived lists beyond the newest `keep`, with their items. Returns the number of lists deleted. */
+  async pruneArchived(tx: Tx, familyId: string, keep: number): Promise<number> {
+    const old = await tx
+      .select({ id: lists.id })
+      .from(lists)
+      .where(and(eq(lists.familyId, familyId), isNotNull(lists.archivedAt)))
+      .orderBy(desc(lists.archivedAt), desc(lists.id))
+      .offset(keep);
+    if (old.length === 0) return 0;
+    const ids = old.map((r) => r.id);
+    await tx.delete(items).where(inArray(items.listId, ids));
+    await tx.delete(lists).where(inArray(lists.id, ids));
+    return ids.length;
   },
 };

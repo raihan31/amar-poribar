@@ -152,6 +152,12 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "DELETE /v1/families/{familyId}/shopping-lists/{listId}/items/{itemId}": (c) => ({
     params: { ...fam(c), listId: c.shoppingListId, itemId: c.shoppingItemId },
   }),
+  "POST /v1/families/{familyId}/shopping-lists/{listId}/to-expense": (c) => ({
+    params: { ...fam(c), listId: c.shoppingListId },
+  }),
+  "POST /v1/families/{familyId}/shopping-lists/{listId}/archive": (c) => ({
+    params: { ...fam(c), listId: c.shoppingListId },
+  }),
   "GET /v1/calls/{callId}": (c) => ({ params: { callId: c.callId } }),
   "DELETE /v1/messages/{messageId}": (c) => ({ params: { messageId: c.messageId } }),
   "POST /v1/conversations/{conversationId}/voice-notes": (c) => ({
