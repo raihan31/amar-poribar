@@ -74,20 +74,20 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-BUD-03 | M2 | done | c5237e6e8 | 2026-11-13 |  |
 | T-BUD-04 | M7 | todo |  |  |  |
 | T-REC-01 | M7 | done | be49231 | 2026-12-19 | merged into m7; verify --full OK |
-| T-REC-02 | M7 | todo |  |  |  |
+| T-REC-02 | M7 | done | 4f03a8f | 2026-12-20 | merged into m7, verify ok |
 | T-REC-03 | M7 | done | 75bba9b | 2026-12-19 | merged into m7; verify --full ok |
 | T-AI-01 | M2 | done | 00a3169 | 2026-11-11 |  |
 | T-AI-02 | M2 | done | 64aa31f | 2026-11-13 |  |
 | T-AI-03 | M2 | done | 3670bca64 | 2026-11-13 |  |
 | T-AI-04 | M7 | done | f1e44b6 | 2026-12-19 | merged into m5; verify --full OK |
-| T-AI-05 | M7 | todo |  |  |  |
+| T-AI-05 | M7 | done | be79408 | 2026-12-20 | merged into m7, verify ok |
 | T-AI-06 | M7 | done | 77bbf3f | 2026-12-19 | merged into m7; verify --full ok |
 | T-AI-07 | M5 | done | d800a43 | 2026-12-19 | merged into m5; verify --full OK |
 | T-REP-01 | M2 | done | 2c3538f | 2026-11-11 |  |
 | T-REP-02 | M7 | todo |  |  |  |
 | T-REP-03 | M7 | todo |  |  |  |
 | T-REP-04 | M7 | done | 3ee2ab1 | 2026-12-19 | merged into m7; verify --full ok |
-| T-REP-05 | M7 | todo |  |  |  |
+| T-REP-05 | M7 | done | 0ca2af3 | 2026-12-20 | merged into m7, verify ok |
 | T-SYNC-01 | M4 | done | 6b67889 | 2026-12-19 | merged into m4; verify --full ok |
 | T-SYNC-02 | M4 | done | 3482bc6 | 2026-12-19 | merged into m4; verify --full OK |
 | T-SYNC-03 | M4 | done | 4a917de | 2026-12-19 | verify ok; mobile SyncResponse.snapshot added |
@@ -121,8 +121,8 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-COMM-19 | M6 | done | 968db847d | 2026-12-19 | merged into m6, verify --full ok |
 | T-COMM-20 | M3 | done | e8d6216 | 2026-12-07 | 152 integrated suspension, communications privacy and isolation checks passed |
 | T-SHOP-01 | M7 | done | 0f5f928 | 2026-12-19 | merged into m7; verify --full OK |
-| T-SHOP-02 | M7 | todo |  |  |  |
-| T-SHOP-03 | M7 | todo |  |  |  |
+| T-SHOP-02 | M7 | done | a38326a | 2026-12-20 | merged into m7 (migration renumbered 0046), verify ok |
+| T-SHOP-03 | M7 | done | 9a2322e | 2026-12-20 | merged into m7, verify ok |
 | T-LEND-01 | M8 | todo |  |  |  |
 | T-LEND-02 | M8 | todo |  |  |  |
 | T-LEND-03 | M8 | todo |  |  |  |
@@ -248,7 +248,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-WEB-15 | M2 | done | 4dffccbca | 2026-11-13 |  |
 | T-WEB-16 | M2 | done | d58018a | 2026-11-13 |  |
 | T-WEB-17 | M2 | done | 28618b878 | 2026-11-13 |  |
-| T-WEB-18 | M7 | todo |  |  |  |
+| T-WEB-18 | M7 | done | 82b8564 | 2026-12-20 | merged into m7, verify ok |
 | T-WEB-19 | M2 | done | f9b7d9e78 | 2026-11-13 |  |
 | T-WEB-20 | M2 | done | 6b6e1527a | 2026-11-13 |  |
 | T-WEB-21 | M2 | done | eaddc9c38 | 2026-11-13 |  |
