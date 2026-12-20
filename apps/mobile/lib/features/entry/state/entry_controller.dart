@@ -292,7 +292,8 @@ class EntryController extends StateNotifier<EntryState> {
       if (d.pendingId != null) {
         await _ref.read(entryRepositoryProvider).discard(d);
       }
-      _ruleOffer = ruleOfferFor(d, i < _suggested.length ? _suggested[i] : null);
+      _ruleOffer =
+          ruleOfferFor(d, i < _suggested.length ? _suggested[i] : null);
       _remove(i);
       unawaited(_ref.read(entryAfterSaveProvider)());
       return true;

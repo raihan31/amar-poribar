@@ -1,6 +1,5 @@
 import 'dart:async';
 
-
 import 'package:amar_poribar/data/api/api_exception.dart';
 import 'package:amar_poribar/data/api/api_transport.dart';
 import 'package:amar_poribar/data/database/database.dart';
@@ -339,14 +338,20 @@ void main() {
 
   group('splitter', () {
     test('name and quantity words', () {
-      expect(splitShoppingText('চাল দুই কেজি'),
-          const SplitItem('চাল', 'দুই কেজি'),);
+      expect(
+        splitShoppingText('চাল দুই কেজি'),
+        const SplitItem('চাল', 'দুই কেজি'),
+      );
       expect(splitShoppingText('ডাল ২ কেজি'), const SplitItem('ডাল', '২ কেজি'));
       expect(splitShoppingText('২ কেজি আলু'), const SplitItem('আলু', '২ কেজি'));
-      expect(splitShoppingText('তেল এক লিটার'),
-          const SplitItem('তেল', 'এক লিটার'),);
-      expect(splitShoppingText('কাঁচা মরিচ আধা কেজি'),
-          const SplitItem('কাঁচা মরিচ', 'আধা কেজি'),);
+      expect(
+        splitShoppingText('তেল এক লিটার'),
+        const SplitItem('তেল', 'এক লিটার'),
+      );
+      expect(
+        splitShoppingText('কাঁচা মরিচ আধা কেজি'),
+        const SplitItem('কাঁচা মরিচ', 'আধা কেজি'),
+      );
       expect(splitShoppingText('ডিম ১ ডজন'), const SplitItem('ডিম', '১ ডজন'));
       expect(splitShoppingText('চিনি কেজি'), const SplitItem('চিনি', 'কেজি'));
       expect(splitShoppingText('লবণ'), const SplitItem('লবণ', null));

@@ -13,8 +13,13 @@ final askRepositoryProvider = Provider<AskRepository>(
 
 /// One line of the thread: my question or the answer.
 class AskTurn {
-  const AskTurn.question(this.text) : answer = null, mine = true;
-  const AskTurn.reply(AskAnswer a) : text = '', answer = a, mine = false;
+  const AskTurn.question(this.text)
+      : answer = null,
+        mine = true;
+  const AskTurn.reply(AskAnswer a)
+      : text = '',
+        answer = a,
+        mine = false;
 
   final String text;
   final AskAnswer? answer;

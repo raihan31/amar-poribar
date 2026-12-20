@@ -123,9 +123,11 @@ void main() {
 
   testWidgets('expense button is off with nothing bought and for a viewer',
       (t) async {
-    final repo = FakeShoppingRepository(items: [
-      bazaarItem('i3', 'ইলিশ', '২ কেজি', 280000, 'u-abbu'),
-    ],);
+    final repo = FakeShoppingRepository(
+      items: [
+        bazaarItem('i3', 'ইলিশ', '২ কেজি', 280000, 'u-abbu'),
+      ],
+    );
     await pumpApp(t, const BazaarScreen(), overrides: bazaarOverrides(repo));
     await _settle(t);
     final ink = t.widget<InkWell>(find.byKey(const Key('shop-write-expense')));

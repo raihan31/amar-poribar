@@ -14,16 +14,16 @@ class AskAnswer {
   final List<String> figures;
 
   factory AskAnswer.fromJson(Map<String, dynamic> j) => AskAnswer(
-    answer: '${j['answer'] ?? ''}',
-    speechText: '${j['speechText'] ?? j['answer'] ?? ''}',
-    figures: [
-      for (final f in (j['figures'] as List? ?? const []))
-        if (f is Map)
-          '${f['text'] ?? f['label'] ?? f['value'] ?? ''}'
-        else
-          '$f',
-    ].where((f) => f.isNotEmpty).toList(),
-  );
+        answer: '${j['answer'] ?? ''}',
+        speechText: '${j['speechText'] ?? j['answer'] ?? ''}',
+        figures: [
+          for (final f in (j['figures'] as List? ?? const []))
+            if (f is Map)
+              '${f['text'] ?? f['label'] ?? f['value'] ?? ''}'
+            else
+              '$f',
+        ].where((f) => f.isNotEmpty).toList(),
+      );
 }
 
 /// Ask the family's own figures a question (B5). Throws `ApiException` with code `plan_required`
@@ -52,11 +52,13 @@ class ApiAskRepository implements AskRepository {
 /// In-memory answers for tests: the board's sample, or the scripted [error].
 class FakeAskRepository implements AskRepository {
   FakeAskRepository({this.error, AskAnswer? answer})
-    : answer = answer ?? sample;
+      : answer = answer ?? sample;
 
   static const sample = AskAnswer(
-    answer: 'এ মাসে বাজারে খরচ হয়েছে ৳ ১৬,৮০০। গত মাসে ছিল ৳ ১৫,২০০। তাই ৳ ১,৬০০ বেশি।',
-    speechText: 'এ মাসে বাজারে খরচ হয়েছে ষোল হাজার আটশো টাকা। গত মাসের চেয়ে এক হাজার ছয়শো টাকা বেশি।',
+    answer:
+        'এ মাসে বাজারে খরচ হয়েছে ৳ ১৬,৮০০। গত মাসে ছিল ৳ ১৫,২০০। তাই ৳ ১,৬০০ বেশি।',
+    speechText:
+        'এ মাসে বাজারে খরচ হয়েছে ষোল হাজার আটশো টাকা। গত মাসের চেয়ে এক হাজার ছয়শো টাকা বেশি।',
     figures: ['৳ ১৬,৮০০'],
   );
 

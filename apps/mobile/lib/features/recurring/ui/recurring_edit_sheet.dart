@@ -162,9 +162,9 @@ class _RecurringEditSheetState extends ConsumerState<RecurringEditSheet> {
                           ? l10n.rec_newTitle
                           : l10n.rec_editTitle,
                       style: const TextStyle(
-                          fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
@@ -187,10 +187,10 @@ class _RecurringEditSheetState extends ConsumerState<RecurringEditSheet> {
                     ),
                     const SizedBox(height: 8),
                     AmountKeypad(
-                        style: style,
-                    onDigits: _type,
-                    onBackspace: _back,
-                  ),
+                      style: style,
+                      onDigits: _type,
+                      onBackspace: _back,
+                    ),
                     label(l10n.rec_day),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

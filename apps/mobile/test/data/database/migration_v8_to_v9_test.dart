@@ -52,7 +52,9 @@ void main() {
     expect(item.estPricePaisa, isNull);
     expect(item.checkedAt, isNull);
     expect(
-        (await db2.select(db2.shoppingLists).get()).single.archivedAt, isNull,);
+      (await db2.select(db2.shoppingLists).get()).single.archivedAt,
+      isNull,
+    );
   });
 
   test('a fresh database has the shopping tables', () async {

@@ -13,8 +13,11 @@ class _Camera implements ReceiptImagePlatform {
   @override
   Future<String?> pick(ReceiptSource source) async => null;
   @override
-  Future<String?> compress(String path,
-          {required int quality, required int maxEdge,}) async =>
+  Future<String?> compress(
+    String path, {
+    required int quality,
+    required int maxEdge,
+  }) async =>
       null;
 }
 

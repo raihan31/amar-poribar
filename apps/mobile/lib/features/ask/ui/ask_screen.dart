@@ -104,9 +104,8 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                         : _AnswerCard(
                             key: const Key('ask_answer'),
                             answer: t.answer!,
-                            label: simple
-                                ? l10n.ask_listenAgain
-                                : l10n.ask_listen,
+                            label:
+                                simple ? l10n.ask_listenAgain : l10n.ask_listen,
                             onListen: () => _speak(t.answer!.speechText),
                           ),
                   if (s.busy)
@@ -318,30 +317,30 @@ class _QuestionBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerRight,
-    child: Container(
-      margin: const EdgeInsets.only(top: 18),
-      constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: AppTokens.green,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(6),
+        alignment: Alignment.centerRight,
+        child: Container(
+          margin: const EdgeInsets.only(top: 18),
+          constraints: const BoxConstraints(maxWidth: 300),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: const BoxDecoration(
+            color: AppTokens.green,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(6),
+            ),
+          ),
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 20,
+              height: 1.35,
+              color: AppTokens.white,
+            ),
+          ),
         ),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 20,
-          height: 1.35,
-          color: AppTokens.white,
-        ),
-      ),
-    ),
-  );
+      );
 }
 
 class _AnswerCard extends StatelessWidget {
@@ -476,33 +475,33 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppTokens.white,
-    shape: const StadiumBorder(
-      side: BorderSide(color: AppTokens.inputBorder, width: 2),
-    ),
-    child: InkWell(
-      customBorder: const StadiumBorder(),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AskScreen.chipHeight),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+        color: AppTokens.white,
+        shape: const StadiumBorder(
+          side: BorderSide(color: AppTokens.inputBorder, width: 2),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AskScreen.chipHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

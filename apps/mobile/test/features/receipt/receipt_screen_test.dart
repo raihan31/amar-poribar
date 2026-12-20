@@ -138,9 +138,15 @@ void main() {
           result: const ReceiptResult(
             lines: [
               ReceiptLine(
-                  text: 'চাল', amountPaisa: 30000, categoryKey: 'bazaar',),
+                text: 'চাল',
+                amountPaisa: 30000,
+                categoryKey: 'bazaar',
+              ),
               ReceiptLine(
-                  text: 'ডাল', amountPaisa: 10000, categoryKey: 'bazaar',),
+                text: 'ডাল',
+                amountPaisa: 10000,
+                categoryKey: 'bazaar',
+              ),
             ],
             totalPaisa: 40000,
           ),
@@ -169,9 +175,15 @@ void main() {
           result: const ReceiptResult(
             lines: [
               ReceiptLine(
-                  text: 'চাল', amountPaisa: 30000, categoryKey: 'bazaar',),
+                text: 'চাল',
+                amountPaisa: 30000,
+                categoryKey: 'bazaar',
+              ),
               ReceiptLine(
-                  text: 'নাপা', amountPaisa: 10000, categoryKey: 'medical',),
+                text: 'নাপা',
+                amountPaisa: 10000,
+                categoryKey: 'medical',
+              ),
             ],
             totalPaisa: 45000,
           ),
@@ -249,8 +261,10 @@ void main() {
     );
     await _scan(t);
     expect(receipts.queued, hasLength(1));
-    expect(find.text('ইন্টারনেট নেই। ছবি রেখে দিয়েছি, পরে পড়ে দেখাব।'),
-        findsOneWidget,);
+    expect(
+      find.text('ইন্টারনেট নেই। ছবি রেখে দিয়েছি, পরে পড়ে দেখাব।'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('quota exhausted shows the limit note', (t) async {

@@ -68,8 +68,10 @@ List<Override> _overrides() {
 }
 
 void main() {
-  goldenScreen('E3_recurring', const RecurringScreen(),
-      overrides: _overrides(),
+  goldenScreen(
+    'E3_recurring',
+    const RecurringScreen(),
+    overrides: _overrides(),
   );
   goldenScreen(
     'E3_recurring',

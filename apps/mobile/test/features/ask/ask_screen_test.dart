@@ -17,11 +17,12 @@ List<Override> _over(
   FakeAskRepository repo, {
   FakeVoiceService? voice,
   bool simple = false,
-}) => [
-  askRepositoryProvider.overrideWithValue(repo),
-  if (voice != null) voiceServiceProvider.overrideWithValue(voice),
-  if (simple) uiModeProvider.overrideWithValue(UiScale.simple),
-];
+}) =>
+    [
+      askRepositoryProvider.overrideWithValue(repo),
+      if (voice != null) voiceServiceProvider.overrideWithValue(voice),
+      if (simple) uiModeProvider.overrideWithValue(UiScale.simple),
+    ];
 
 Future<void> _settle(WidgetTester t) async {
   await t.pump();

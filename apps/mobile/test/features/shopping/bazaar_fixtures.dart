@@ -28,10 +28,24 @@ ShoppingItem bazaarItem(
     );
 
 List<ShoppingItem> bazaarBoardItems() => [
-      bazaarItem('i1', 'চাল', '৫ কেজি', 35000, 'u-ammu',
-          checked: true, position: 0,),
-      bazaarItem('i2', 'ডাল', '২ কেজি', 26000, 'u-ammu',
-          checked: true, position: 1,),
+      bazaarItem(
+        'i1',
+        'চাল',
+        '৫ কেজি',
+        35000,
+        'u-ammu',
+        checked: true,
+        position: 0,
+      ),
+      bazaarItem(
+        'i2',
+        'ডাল',
+        '২ কেজি',
+        26000,
+        'u-ammu',
+        checked: true,
+        position: 1,
+      ),
       bazaarItem('i3', 'ইলিশ', '২ কেজি', 280000, 'u-abbu', position: 2),
       bazaarItem('i4', 'তেল', '১ লিটার', 18000, 'u-dadi', position: 3),
     ];
