@@ -31,6 +31,8 @@ export interface TenantCtx {
   /** A shopping list and one of its items, both family A's. */
   shoppingListId: string;
   shoppingItemId: string;
+  /** A dhar entry of family A, created by its owner. */
+  dharId: string;
   voiceClientId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
@@ -162,6 +164,17 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   "POST /v1/families/{familyId}/shopping-lists/{listId}/archive": (c) => ({
     params: { ...fam(c), listId: c.shoppingListId },
   }),
+  "GET /v1/families/{familyId}/dhar": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/dhar": (c) => ({
+    params: fam(c),
+    body: { direction: "to_give", personName: "Isolation", amountPaisa: 100, date: "2026-01-01" },
+  }),
+  "GET /v1/families/{familyId}/dhar/{dharId}": (c) => ({ params: { ...fam(c), dharId: c.dharId } }),
+  "PATCH /v1/families/{familyId}/dhar/{dharId}": (c) => ({
+    params: { ...fam(c), dharId: c.dharId },
+    body: { note: "x" },
+  }),
+  "DELETE /v1/families/{familyId}/dhar/{dharId}": (c) => ({ params: { ...fam(c), dharId: c.dharId } }),
   "GET /v1/calls/{callId}": (c) => ({ params: { callId: c.callId } }),
   "DELETE /v1/messages/{messageId}": (c) => ({ params: { messageId: c.messageId } }),
   "POST /v1/conversations/{conversationId}/voice-notes": (c) => ({
@@ -281,7 +294,14 @@ export async function seedFamilyA(
 ): Promise<
   Omit<
     TenantCtx,
-    "conversationId" | "messageId" | "voiceUploadId" | "voiceClientId" | "callId" | "shoppingListId" | "shoppingItemId"
+    | "conversationId"
+    | "messageId"
+    | "voiceUploadId"
+    | "voiceClientId"
+    | "callId"
+    | "shoppingListId"
+    | "shoppingItemId"
+    | "dharId"
   >
 > {
   const token = ownerToken;

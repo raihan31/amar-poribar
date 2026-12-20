@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { lendingRoutes } from "./http/routes.js";
 import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 export * from "./events.js";
 
@@ -24,7 +25,10 @@ declare module "../../platform/module.js" {
 export const lendingModule: ModuleDefinition<LendingFacade> = {
   name: "lending",
   dependsOn: ["families"],
-  register() {
+  register(app, ctx) {
+    const families = ctx.facades.families;
+    if (!families) throw new Error("lending: families must be registered first");
+    lendingRoutes(app, { db: ctx.db, families, clock: ctx.clock });
     return {
       name: "lending",
       getLendingCounts: () => Promise.resolve({ loans: 0, openLoans: 0 }),

@@ -9,6 +9,7 @@
     "ledger": "T-LED hooks (T-PRIV-04 table: ledger)",
     "notifications": "T-NOTIF hooks (T-PRIV-04 table: notifications)",
     "recurring": "T-REC hooks (T-PRIV-04 table: recurring)",
+    "lending": "T-LEND-03 adds the dhar export and erase hooks",
     "admin": "staff tables carry created_by for staff accounts, not family users; staff data is outside FR-PRIV-03/04 export and erase (T-ADM-01 decision)"
   }
 }

@@ -8,7 +8,8 @@
  * must stay usable (staff transfer, invites) while suspended; notifications are per-user; ai parse/ask/receipt
  * do not change family data; sync, billing and admin check the flag in their own app layer or are staff-only;
  * comms enforces suspension in its own app layer (comms/app/guards.ts, 423 family_suspended); shopping calls
- * `families.requireRole(..., { write: true })` in shopping/app/lists.ts so every caller of the use case is covered.
+ * `families.requireRole(..., { write: true })` in shopping/app/lists.ts so every caller of the use case is covered;
+ * lending does the same in lending/app/dhar.ts.
  */
 export const WRITE_FLAG_ALLOWLIST: ReadonlySet<string> = new Set([
   "identity",
@@ -21,6 +22,7 @@ export const WRITE_FLAG_ALLOWLIST: ReadonlySet<string> = new Set([
   "admin",
   "comms",
   "shopping",
+  "lending",
 ]);
 
 const ROUTE = /\bapp\.(get|post|put|patch|delete)\s*(?:<[^>]*(?:<[^>]*>[^>]*)*>)?\s*\(\s*(?:\n\s*)?(["'`])([^"'`]+)\2/g;

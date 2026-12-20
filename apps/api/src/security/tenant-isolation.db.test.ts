@@ -192,9 +192,15 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             insert into shopping.items (id, list_id, name, added_by, position)
             values (${shoppingItemId}, ${shoppingListId}, 'চাল', ${family.userId}, 0)
           `;
+          const dharId = randomUUID();
+          await sql`
+            insert into lending.dhar (id, family_id, direction, person_name, amount_paisa, date, created_by)
+            values (${dharId}, ${family.familyId}, 'to_receive', 'করিম', 10000, '2026-01-01', ${family.userId})
+          `;
           ctx = {
             ...family,
             callId,
+            dharId,
             shoppingListId,
             shoppingItemId,
             conversationId: group.id,
