@@ -40,6 +40,11 @@ export default function HomePage() {
     if (token) router.replace(`/join/${encodeURIComponent(token)}`);
   }, [router]);
 
+  // A viewer's home is the remittance screen (FR-FAM-05).
+  useEffect(() => {
+    if (viewer) router.replace("/remit");
+  }, [viewer, router]);
+
   const summary = useMonthSummary(family.id);
   const ai = useAiSummary(family.id, locale);
   const budgets = useBudgetRows(family.id);

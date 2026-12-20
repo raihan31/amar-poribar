@@ -127,10 +127,11 @@ describe("TransactionList", () => {
     expect(screen.getAllByRole("link", { name: "+ নতুন খরচ লিখুন" }).length).toBeGreaterThan(0);
   });
 
-  it("viewers see the read-only note instead of add", async () => {
+  it("viewers see the read-only note instead of add, and no individual entries (BR-13, T-WEB-26)", async () => {
     serve(1);
     setup("viewer");
-    await screen.findByText("আইটেম 0");
+    expect(await screen.findByText("আপনি শুধু দেখতে পারবেন।")).toBeInTheDocument();
+    expect(screen.queryByText("আইটেম 0")).toBeNull();
     expect(screen.getByText("আপনি শুধু দেখতে পারবেন।")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "+ নতুন খরচ লিখুন" })).toBeNull();
   });
