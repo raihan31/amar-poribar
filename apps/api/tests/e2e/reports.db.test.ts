@@ -45,8 +45,8 @@ describe("reports (e2e)", () => {
 
   it("remittance report is visible to a viewer", async () => {
     const rem = (await e.call("GET", `/v1/families/${s.F}/reports/remittances`, { token: s.C })).json;
-    expect(rem.totalRemittancePaisa).toBe(2000000);
-    expect(rem.bySender[0].name).toBe("Tanvir");
+    expect(rem.months.reduce((a: number, m: { remittancePaisa: number }) => a + m.remittancePaisa, 0)).toBe(2000000);
+    expect(rem.latestMonthByCategory).toBeDefined();
     expect(rem.months).toHaveLength(6);
   });
 
