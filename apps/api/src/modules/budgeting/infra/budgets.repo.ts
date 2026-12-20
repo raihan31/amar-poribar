@@ -1,9 +1,10 @@
-import { and, asc, eq, gt, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
-import { budgets, festivalBudgets } from "../schema.js";
+import { budgets, festivalBudgetLines, festivalBudgets } from "../schema.js";
 
 export type FestivalBudget = typeof festivalBudgets.$inferSelect;
+export type FestivalLine = typeof festivalBudgetLines.$inferSelect;
 export type NewFestivalBudget = typeof festivalBudgets.$inferInsert;
 
 export const budgetsRepo = {
@@ -72,7 +73,7 @@ export const budgetsRepo = {
     return db.select().from(festivalBudgets).where(eq(festivalBudgets.familyId, familyId));
   },
 
-  async getFestival(db: Db, familyId: string, id: string): Promise<FestivalBudget | null> {
+  async getFestival(db: Db | Tx, familyId: string, id: string): Promise<FestivalBudget | null> {
     const [row] = await db
       .select()
       .from(festivalBudgets)
@@ -80,13 +81,13 @@ export const budgetsRepo = {
     return row ?? null;
   },
 
-  async insertFestival(db: Db, values: NewFestivalBudget): Promise<FestivalBudget> {
+  async insertFestival(db: Db | Tx, values: NewFestivalBudget): Promise<FestivalBudget> {
     const [row] = await db.insert(festivalBudgets).values(values).returning();
     return row!;
   },
 
   async updateFestival(
-    db: Db,
+    db: Db | Tx,
     familyId: string,
     id: string,
     set: Partial<NewFestivalBudget>,
@@ -97,6 +98,23 @@ export const budgetsRepo = {
       .where(and(eq(festivalBudgets.id, id), eq(festivalBudgets.familyId, familyId)))
       .returning();
     return row ?? null;
+  },
+
+  listFestivalLines(db: Db, festivalIds: string[]): Promise<FestivalLine[]> {
+    if (festivalIds.length === 0) return Promise.resolve([]);
+    return db.select().from(festivalBudgetLines).where(inArray(festivalBudgetLines.festivalId, festivalIds));
+  },
+
+  /** Replaces all lines of a festival. */
+  async replaceFestivalLines(
+    db: Db | Tx,
+    festivalId: string,
+    lines: { categoryId: string; limitPaisa: number }[],
+  ): Promise<void> {
+    await db.delete(festivalBudgetLines).where(eq(festivalBudgetLines.festivalId, festivalId));
+    if (lines.length > 0) {
+      await db.insert(festivalBudgetLines).values(lines.map((l) => ({ ...l, festivalId })));
+    }
   },
 
   async deleteFestival(db: Db, familyId: string, id: string): Promise<boolean> {

@@ -96,6 +96,10 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
     params: { ...fam(c), ruleId: c.merchantRuleId },
   }),
   "GET /v1/families/{familyId}/festival-budgets": (c) => ({ params: fam(c) }),
+  "GET /v1/families/{familyId}/festival-budgets/suggest": (c) => ({
+    params: fam(c),
+    query: { limitPaisa: "10000", preset: "eid_adha" },
+  }),
   "POST /v1/families/{familyId}/festival-budgets": (c) => ({
     params: fam(c),
     body: { name: "Eid", startsOn: "2026-03-01", endsOn: "2026-03-10", limitPaisa: TAKA_100 },
