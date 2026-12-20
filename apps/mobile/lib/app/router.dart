@@ -9,7 +9,6 @@ import '../features/auth/ui/session_expired_screen.dart';
 import '../features/billing/ui/invoices_screen.dart';
 import '../features/billing/ui/plans_screen.dart';
 import '../features/dhar/ui/dhar_screen.dart';
-import '../features/budgets/ui/budgets_screen.dart';
 import '../features/budgets/ui/festival_new_screen.dart';
 import '../features/buzz/ui/buzz_screen.dart';
 import '../features/buzz/ui/incoming_buzz_screen.dart';
