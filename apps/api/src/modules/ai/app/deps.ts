@@ -68,7 +68,10 @@ export interface AiDeps {
   store: AiStore;
   families: Pick<FamiliesFacade, "requireRole">;
   entitlements: EntitlementsPort;
-  ledger: Pick<LedgerFacade, "listCategories" | "getMonthTotals" | "askQueries" | "countActiveFamilies">;
+  ledger: Pick<
+    LedgerFacade,
+    "listCategories" | "matchMerchantRule" | "getMonthTotals" | "askQueries" | "countActiveFamilies"
+  >;
   /** Not enabled when no API key is configured; only deterministic paths run then. */
   claude: ClaudeClient;
   clock: () => Date;

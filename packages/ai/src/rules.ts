@@ -100,3 +100,22 @@ export function quickParse(text: string, now: Date = new Date()): QuickParseResu
     },
   };
 }
+
+export interface MerchantRuleMatch {
+  ruleId: string;
+  pattern: string;
+  categoryKey: string;
+}
+
+export type MatchRule = (text: string) => Promise<MerchantRuleMatch | null>;
+
+/** Let a learned merchant rule choose the category of a draft; returns the draft unchanged when none matches. */
+export function applyRule(draft: TransactionDraft, rule: MerchantRuleMatch | null, confidence = 0.9): TransactionDraft {
+  if (!rule) return draft;
+  return {
+    ...draft,
+    categoryKey: rule.categoryKey,
+    confidence: Math.max(draft.confidence, confidence),
+    ruleApplied: { ruleId: rule.ruleId, pattern: rule.pattern },
+  };
+}
