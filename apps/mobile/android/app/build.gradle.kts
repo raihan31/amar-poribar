@@ -54,6 +54,15 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Store native libs compressed in the APK (extractNativeLibs=true).
+            // libjingle_peerconnection and libflutter are ~35 MB raw; this is
+            // what keeps the per-ABI release APK under the 35 MB NFR-22 limit.
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Signing: android/key.properties if present. Otherwise the debug
