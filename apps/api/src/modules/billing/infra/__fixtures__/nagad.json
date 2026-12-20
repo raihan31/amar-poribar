@@ -1,0 +1,19 @@
+{
+  "initializeSensitive": {
+    "paymentReferenceId": "NGD-REF-1",
+    "challenge": "chal-xyz",
+    "acceptDateTime": "20261220100000"
+  },
+  "complete": { "status": "Success", "callBackUrl": "https://sandbox-ssl.mynagad.com/check-out/NGD-REF-1" },
+  "completeFailed": { "status": "Failed", "message": "bad" },
+  "verifyPaid": { "status": "Success", "paymentRefId": "NGD-REF-1", "amount": "199.00", "orderId": "p1" },
+  "verifyPending": { "status": "Pending", "paymentRefId": "NGD-REF-1", "amount": "199.00" },
+  "verifyAborted": { "status": "Aborted", "paymentRefId": "NGD-REF-1", "amount": "199.00" },
+  "webhookPaid": {
+    "paymentRefId": "NGD-REF-1",
+    "issuerPaymentRefNo": "ISS-77",
+    "status": "Success",
+    "amount": "199.00",
+    "serverTime": "2026-12-20T04:05:00.000Z"
+  }
+}

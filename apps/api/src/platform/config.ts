@@ -22,6 +22,7 @@ const PAYMENT_KEYS = [
   "BKASH_USERNAME",
   "BKASH_PASSWORD",
   "BKASH_BASE_URL",
+  "BKASH_WEBHOOK_SECRET",
   "NAGAD_MERCHANT_ID",
   "NAGAD_PUBLIC_KEY",
   "NAGAD_PRIVATE_KEY",
@@ -30,6 +31,20 @@ const PAYMENT_KEYS = [
   "SSLCOMMERZ_STORE_PASSWORD",
   "SSLCOMMERZ_BASE_URL",
 ] as const;
+
+/** Required variables per live billing driver (kept in step with billing/infra/live-gateways.ts). */
+const LIVE_DRIVER_ENV: Record<string, readonly string[]> = {
+  BKASH: [
+    "BKASH_BASE_URL",
+    "BKASH_APP_KEY",
+    "BKASH_APP_SECRET",
+    "BKASH_USERNAME",
+    "BKASH_PASSWORD",
+    "BKASH_WEBHOOK_SECRET",
+  ],
+  NAGAD: ["NAGAD_BASE_URL", "NAGAD_MERCHANT_ID", "NAGAD_PUBLIC_KEY", "NAGAD_PRIVATE_KEY"],
+  SSLCOMMERZ: ["SSLCOMMERZ_STORE_ID", "SSLCOMMERZ_STORE_PASSWORD", "SSLCOMMERZ_BASE_URL"],
+};
 
 const paymentShape = Object.fromEntries(PAYMENT_KEYS.map((k) => [k, optStr()])) as Record<
   (typeof PAYMENT_KEYS)[number],
@@ -133,6 +148,11 @@ function crossChecks(env: Record<string, string | undefined>): z.core.$ZodIssue[
     issue("FCM_PROJECT_ID", "required when PUSH_PROVIDER=fcm");
   if (get("PUSH_DRIVER") === "fcm" && !get("FCM_CREDENTIALS_JSON"))
     issue("FCM_CREDENTIALS_JSON", "required (base64 service-account JSON) when PUSH_DRIVER=fcm");
+  for (const [p, keys] of Object.entries(LIVE_DRIVER_ENV)) {
+    const driver = get(`BILLING_${p}_DRIVER`) ?? get(`${p}_DRIVER`);
+    if (driver && driver !== "live" && driver !== "fake") issue(`${p}_DRIVER`, "must be live or fake");
+    if (driver === "live") for (const k of keys) if (!get(k)) issue(k, `required when ${p}_DRIVER=live`);
+  }
   if (get("PAYMENT_PROVIDER") === "real") {
     for (const k of PAYMENT_KEYS) if (!get(k)) issue(k, "required when PAYMENT_PROVIDER=real");
   }
