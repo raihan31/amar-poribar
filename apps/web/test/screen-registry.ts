@@ -23,6 +23,7 @@ export const implementedScreens: Record<string, string> = {
   ChatList: "app/(app)/chat/page.tsx",
   Chat: "app/(app)/chat/[conversationId]/page.tsx",
   VoiceNote: "app/(app)/voice-note/page.tsx",
+  Plans: "app/(app)/plans/page.tsx",
 };
 
 /** Design screens the web app does not implement (mobile only). */
