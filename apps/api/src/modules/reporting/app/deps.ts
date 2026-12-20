@@ -6,6 +6,7 @@ export interface ReportingDeps {
   ledger: Pick<
     LedgerFacade,
     | "getMonthTotals"
+    | "getLastActivity"
     | "getMonthlySeries"
     | "remittanceByMonth"
     | "listForExport"

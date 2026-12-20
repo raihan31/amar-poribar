@@ -27,6 +27,7 @@ export function reportsRoutes(app: FastifyInstance, deps: ReportingDeps, cache: 
         familyId,
         req.user.sub,
         month,
+        async () => (await deps.ledger.getLastActivity(familyId))?.getTime() ?? null,
       );
       void reply.header("X-Cache", hit ? "hit" : "miss");
       return summary;

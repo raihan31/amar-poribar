@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MonthSummary } from "@amar-poribar/shared";
-import { SummaryCache } from "./summary-cache.js";
+import { SummaryCache, cachedMonthSummary } from "./summary-cache.js";
 
 const s = (month: string): MonthSummary => ({
   month,
@@ -45,5 +45,18 @@ describe("SummaryCache", () => {
     c.invalidateFamily("f1");
     expect(c.get("f1", "a", "2026-01")).toBeUndefined();
     expect(c.get("f2", "a", "2026-01")).toBeDefined();
+  });
+
+  it("an entry computed against an older change marker is a miss (cross-process writes)", async () => {
+    const c = new SummaryCache();
+    let marker: number | null = 1;
+    const compute = async () => ({ ...s("2026-01"), expensePaisa: marker ?? 0 });
+    const read = () => cachedMonthSummary(c, compute, "f", "a", "2026-01", async () => marker);
+    expect((await read()).hit).toBe(false);
+    expect((await read()).hit).toBe(true);
+    marker = 2; // another process wrote; no in-process bust reached this cache
+    const after = await read();
+    expect(after.hit).toBe(false);
+    expect(after.summary.expensePaisa).toBe(2);
   });
 });
