@@ -1,0 +1,122 @@
+/* Recurring bills and festival budget (T-WEB-25); design: Recurring.dc.html, FestivalNew.dc.html. */
+.rec-page,
+.fest-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 20px 16px;
+}
+.rec-title,
+.fest-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green-700);
+}
+.rec-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--amber-500, #d99a00);
+  border-radius: 16px;
+}
+.rec-draft__title {
+  margin: 0;
+  font-size: 16px;
+}
+.rec-draft__q {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.rec-draft__meta {
+  margin: 0;
+  color: var(--muted);
+}
+.rec-draft__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rec-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #ddd);
+}
+.rec-row__text {
+  flex: 1 1 100%;
+  font-size: 17px;
+}
+.rec-form,
+.fest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fest-form__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fest-form__where {
+  margin: 0;
+  font-size: 17px;
+}
+.fest-split__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fest-split__row {
+  display: grid;
+  grid-template-columns: 56px 48px 1fr 72px 48px;
+  align-items: center;
+  gap: 6px;
+}
+.fest-split__step {
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #ccc);
+  background: var(--surface, #fff);
+}
+.fest-split__bar {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--line, #e5e5e5);
+  overflow: hidden;
+}
+.fest-split__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--green-700);
+}
+.fest-split__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--green-700);
+}
+.fest-split__status--bad {
+  color: var(--red-600, #c62828);
+}
