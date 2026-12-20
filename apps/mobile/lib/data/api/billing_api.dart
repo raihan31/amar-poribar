@@ -9,6 +9,15 @@ class BillingApi {
   Future<List<Plan>> plans() async =>
       decodeList(await _t.send('GET', '/v1/plans'), Plan.fromJson);
 
+  /// The same lists as raw maps, for the T-MOB-65 contract (monthly and yearly price, limits,
+  /// features), which the older [Plan] model does not carry.
+  Future<List<dynamic>> plansRaw() async =>
+      await _t.send('GET', '/v1/plans') as List<dynamic>;
+
+  Future<Map<String, dynamic>> subscriptionRaw(String familyId) async =>
+      await _t.send('GET', '/v1/families/$familyId/subscription')
+          as Map<String, dynamic>;
+
   Future<Subscription> subscription(String familyId) async =>
       Subscription.fromJson(
         await _t.send('GET', '/v1/families/$familyId/subscription')

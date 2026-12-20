@@ -49,6 +49,8 @@ class Routes {
   static const reports = '/reports';
   static const remit = '/remit';
   static const plans = '/plans';
+  static const invoices = '/plans/invoices';
+  static const billingReturn = '/billing/return';
   static const dhar = '/dhar';
   static const families = '/families';
   static const notifications = '/notifications';

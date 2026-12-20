@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:amar_poribar/app/buzz_wiring.dart';
 import 'package:amar_poribar/core/push/push_store.dart';
 import 'package:amar_poribar/core/vibration/vibration_engine.dart';
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
 import 'package:amar_poribar/data/realtime/realtime_providers.dart';
+import 'package:amar_poribar/features/billing/data/billing_repository.dart';
+import 'package:amar_poribar/features/billing/state/billing_providers.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
 import 'package:amar_poribar/features/buzz/state/buzz_providers.dart';
@@ -82,5 +86,9 @@ List<Override> defaultFakes({
       // Buzz receive (T-MOB-42): no SharedPreferences or notification plugin in widget tests.
       pushKeyValueStoreProvider.overrideWith((ref) => MemoryKeyValueStore()),
       notificationTapsProvider.overrideWithValue(const Stream.empty()),
+      // Billing (T-MOB-65): the three plans, the free plan active, nothing paid.
+      billingRepositoryProvider.overrideWithValue(FakeBillingRepository()),
+      // No database streams in widget tests; a test that needs a quota overrides this.
+      entitlementsProvider.overrideWith((ref) => Stream.value(null)),
       // <feature fakes go here>
     ];
