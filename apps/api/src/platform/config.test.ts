@@ -68,4 +68,22 @@ describe("config", () => {
     const c = loadConfig({ CORS_ORIGIN: "http://localhost:3000, https://app.example.com," });
     expect(c.corsOrigins).toEqual(["http://localhost:3000", "https://app.example.com"]);
   });
+
+  it("a live billing driver requires its provider variables, naming the missing one", () => {
+    expect(() => loadConfig({ ...prod, BKASH_DRIVER: "live" })).toThrow(/BKASH_APP_KEY/);
+    expect(() => loadConfig({ ...prod, BILLING_NAGAD_DRIVER: "live" })).toThrow(/NAGAD_MERCHANT_ID/);
+    expect(() => loadConfig({ ...prod, SSLCOMMERZ_DRIVER: "live" })).toThrow(/SSLCOMMERZ_STORE_ID/);
+    expect(() => loadConfig({ ...prod, BKASH_DRIVER: "bogus" })).toThrow(/BKASH_DRIVER/);
+    const ok = loadConfig({
+      ...prod,
+      BKASH_DRIVER: "live",
+      BKASH_BASE_URL: "https://x",
+      BKASH_APP_KEY: "k",
+      BKASH_APP_SECRET: "s",
+      BKASH_USERNAME: "u",
+      BKASH_PASSWORD: "p",
+      BKASH_WEBHOOK_SECRET: "w",
+    });
+    expect(ok.isProd).toBe(true);
+  });
 });

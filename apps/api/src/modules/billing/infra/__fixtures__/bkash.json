@@ -1,0 +1,43 @@
+{
+  "grant": {
+    "statusCode": "0000",
+    "statusMessage": "Successful",
+    "id_token": "tok-123",
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "refresh_token": "r"
+  },
+  "create": {
+    "statusCode": "0000",
+    "statusMessage": "Successful",
+    "paymentID": "TR0011AAA",
+    "bkashURL": "https://sandbox.pay.bka.sh/?paymentId=TR0011AAA",
+    "callbackURL": "https://app/billing/return",
+    "paymentCreateTime": "2026-12-20T10:00:00:000 GMT+0600",
+    "transactionStatus": "Initiated",
+    "merchantInvoiceNumber": "p1"
+  },
+  "statusCompleted": {
+    "statusCode": "0000",
+    "paymentID": "TR0011AAA",
+    "trxID": "BK1234",
+    "transactionStatus": "Completed",
+    "amount": "199.00",
+    "currency": "BDT",
+    "customerMsisdn": "01712345678"
+  },
+  "statusInitiated": {
+    "statusCode": "0000",
+    "paymentID": "TR0011AAA",
+    "transactionStatus": "Initiated",
+    "amount": "199.00"
+  },
+  "statusFailed": { "statusCode": "0000", "paymentID": "TR0011AAA", "transactionStatus": "Failed", "amount": "199.00" },
+  "webhookPaid": {
+    "paymentID": "TR0011AAA",
+    "trxID": "BK1234",
+    "transactionStatus": "Completed",
+    "amount": "199.00",
+    "completedTime": "2026-12-20T04:05:00.000Z"
+  }
+}

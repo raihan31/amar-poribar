@@ -1,0 +1,33 @@
+{
+  "session": {
+    "status": "SUCCESS",
+    "failedreason": "",
+    "sessionkey": "SK1",
+    "GatewayPageURL": "https://sandbox.sslcommerz.com/EasyCheckOut/testcdeSK1"
+  },
+  "sessionFailed": { "status": "FAILED", "failedreason": "Store Credential Error" },
+  "queryValid": {
+    "APIConnect": "DONE",
+    "no_of_trans_found": 1,
+    "element": [{ "tran_id": "p1", "status": "VALID", "amount": "199.00", "val_id": "VAL1" }]
+  },
+  "queryPending": {
+    "APIConnect": "DONE",
+    "no_of_trans_found": 1,
+    "element": [{ "tran_id": "p1", "status": "PENDING", "amount": "199.00" }]
+  },
+  "queryCancelled": {
+    "APIConnect": "DONE",
+    "no_of_trans_found": 1,
+    "element": [{ "tran_id": "p1", "status": "CANCELLED", "amount": "199.00" }]
+  },
+  "ipnPaid": {
+    "tran_id": "p1",
+    "val_id": "VAL1",
+    "amount": "199.00",
+    "status": "VALID",
+    "tran_date": "2026-12-20 10:05:00",
+    "currency": "BDT",
+    "card_type": "BKASH-BKash"
+  }
+}
