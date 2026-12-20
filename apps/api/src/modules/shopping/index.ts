@@ -1,5 +1,6 @@
 import type { ModuleDefinition } from "../../platform/module.js";
 import { registerShoppingPrivacyHooks } from "./app/privacy-hooks.js";
+import { createItemPublisher } from "./app/realtime.js";
 import { shoppingRoutes } from "./http/routes.js";
 import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 export * from "./events.js";
@@ -30,7 +31,14 @@ export const shoppingModule: ModuleDefinition<ShoppingFacade> = {
     const families = ctx.facades.families;
     if (!families) throw new Error("shopping: families must be registered first");
     registerShoppingPrivacyHooks({ db: ctx.db }, ctx.privacyHooks);
-    shoppingRoutes(app, { db: ctx.db, families, clock: ctx.clock });
+    shoppingRoutes(app, {
+      db: ctx.db,
+      families,
+      clock: ctx.clock,
+      ...(ctx.realtime
+        ? { publish: createItemPublisher(ctx.realtime, (e) => app.log.error({ err: String(e) }, "shopping realtime")) }
+        : {}),
+    });
     return {
       name: "shopping",
       getShoppingCounts: () => Promise.resolve({ lists: 0, openItems: 0 }),

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, index, integer, pgSchema, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, check, index, integer, jsonb, pgSchema, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const shoppingSchema = pgSchema("shopping");
 
@@ -35,9 +35,12 @@ export const items = shoppingSchema.table(
     position: integer("position").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // ISO time of the last accepted edit per field (name, qtyText, estPricePaisa, position, checked); DEC-14.
+    fieldUpdatedAt: jsonb("field_updated_at").$type<Record<string, string>>().notNull().default({}),
   },
   (t) => [
     index("items_list_position_idx").on(t.listId, t.position),
+    index("items_list_updated_idx").on(t.listId, t.updatedAt),
     check("items_name_len_check", sql`length(${t.name}) between 1 and 80`),
     check("items_qty_len_check", sql`${t.qtyText} is null or length(${t.qtyText}) <= 30`),
     check("items_price_check", sql`${t.estPricePaisa} is null or ${t.estPricePaisa} >= 0`),

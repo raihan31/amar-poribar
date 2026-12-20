@@ -21,6 +21,8 @@ export const ShoppingItemSchema = z.object({
   checkedAt: z.iso.datetime().nullable(),
   position: z.number().int(),
   updatedAt: z.iso.datetime(),
+  /** Set only on tombstones (`?since=` reads and `delete` frames). */
+  deletedAt: z.iso.datetime().nullish(),
 });
 export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 
@@ -60,5 +62,19 @@ export const UpdateShoppingItemSchema = z
     position: z.number().int().min(0).max(1_000_000_000),
   })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { message: "no fields to update" });
+  .extend({
+    /** Conflict rule (DEC-14): fields changed after this instant keep the server value; never a 409. */
+    ifUpdatedAt: z.iso.datetime().optional(),
+    /** Offline replay: the original edit time; a field edit older than the stored field time is ignored. */
+    clientUpdatedAt: z.iso.datetime().optional(),
+  })
+  .refine((v) => Object.keys(v).some((k) => k !== "ifUpdatedAt" && k !== "clientUpdatedAt"), {
+    message: "no fields to update",
+  });
 export type UpdateShoppingItem = z.infer<typeof UpdateShoppingItemSchema>;
+
+export const SHOPPING_ITEM_OPS = ["upsert", "delete"] as const;
+export type ShoppingItemOp = (typeof SHOPPING_ITEM_OPS)[number];
+
+/** `GET …/shopping-lists/:id?since=<iso>` returns only items changed after the instant, tombstones included. */
+export const ShoppingSinceQuerySchema = z.object({ since: z.iso.datetime().optional() });

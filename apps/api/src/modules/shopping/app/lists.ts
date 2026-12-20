@@ -10,12 +10,15 @@ import {
 import type { Db } from "../../../platform/db.js";
 import { conflict, notFound } from "../../../platform/errors.js";
 import type { FamiliesFacade } from "../../families/index.js";
+import { publishItem, type ItemPublisher } from "./realtime.js";
 import { listsRepo, toItem, toList, type ItemPatch } from "../infra/lists.repo.js";
 
 export interface ListsDeps {
   db: Db;
   families: Pick<FamiliesFacade, "requireRole">;
   clock: () => Date;
+  /** Pushes `shopping.item` frames to the family's other online members (T-SHOP-02); absent without a hub. */
+  publish?: ItemPublisher;
 }
 
 /** Viewers read; members and above write; a suspended family answers 423 on writes (FR-FAM-09). */
@@ -64,11 +67,14 @@ export async function getShoppingList(
   familyId: string,
   userId: string,
   listId: string,
+  since?: string,
 ): Promise<ShoppingListWithItems> {
   await read(deps, familyId, userId);
   const list = await listsRepo.find(deps.db, familyId, listId);
   if (!list) throw notFound("List not found");
-  const rows = await listsRepo.listItems(deps.db, listId);
+  const rows = since
+    ? await listsRepo.listItemsSince(deps.db, listId, new Date(since))
+    : await listsRepo.listItems(deps.db, listId);
   return { ...toList(list), items: rows.map(toItem) };
 }
 
@@ -88,7 +94,7 @@ export async function addShoppingItem(
   input: CreateShoppingItem,
 ): Promise<{ item: ShoppingItem; created: boolean }> {
   await writableList(deps, familyId, userId, listId);
-  return deps.db.transaction(async (tx) => {
+  const result = await deps.db.transaction(async (tx) => {
     if (input.id) {
       const existing = await listsRepo.findItem(tx, listId, input.id);
       if (existing) return { item: toItem(existing), created: false };
@@ -106,6 +112,8 @@ export async function addShoppingItem(
     });
     return { item: toItem(row), created: true };
   });
+  if (result.created) publishItem(deps.publish, familyId, userId, listId, result.item, "upsert");
+  return result;
 }
 
 export async function updateShoppingItem(
@@ -120,19 +128,42 @@ export async function updateShoppingItem(
   const current = await listsRepo.findItem(deps.db, listId, itemId);
   if (!current || current.deletedAt) throw notFound("Item not found");
   const now = deps.clock();
+  const nowIso = now.toISOString();
+  // Last write wins per field (DEC-14). The cutoff is the offline edit time, else the time the client last saw.
+  const cutoff = input.clientUpdatedAt ?? input.ifUpdatedAt;
+  const stamps = { ...current.fieldUpdatedAt };
+  const newer = (field: string) => {
+    const at = stamps[field];
+    return cutoff !== undefined && at !== undefined && at > cutoff;
+  };
+  const editedAt = input.clientUpdatedAt && input.clientUpdatedAt < nowIso ? input.clientUpdatedAt : nowIso;
   const patch: ItemPatch = { updatedAt: now };
-  if (input.name !== undefined) patch.name = input.name;
-  if (input.qtyText !== undefined) patch.qtyText = input.qtyText;
-  if (input.estPricePaisa !== undefined) patch.estPricePaisa = input.estPricePaisa;
-  if (input.position !== undefined) patch.position = input.position;
-  if (input.checked === true && !current.checkedAt) {
-    patch.checkedBy = userId;
-    patch.checkedAt = now;
-  } else if (input.checked === false) {
-    patch.checkedBy = null;
-    patch.checkedAt = null;
+  let changed = false;
+  const accept = (field: string) => {
+    if (newer(field)) return false;
+    stamps[field] = editedAt;
+    changed = true;
+    return true;
+  };
+  if (input.name !== undefined && accept("name")) patch.name = input.name;
+  if (input.qtyText !== undefined && accept("qtyText")) patch.qtyText = input.qtyText;
+  if (input.estPricePaisa !== undefined && accept("estPricePaisa")) patch.estPricePaisa = input.estPricePaisa;
+  if (input.position !== undefined && accept("position")) patch.position = input.position;
+  if (input.checked !== undefined && accept("checked")) {
+    if (input.checked && !current.checkedAt) {
+      patch.checkedBy = userId;
+      patch.checkedAt = now;
+    } else if (!input.checked) {
+      patch.checkedBy = null;
+      patch.checkedAt = null;
+    }
   }
-  return toItem(await listsRepo.updateItem(deps.db, itemId, patch));
+  // Every field lost the conflict: return the stored item unchanged, never 409.
+  if (!changed) return toItem(current);
+  patch.fieldUpdatedAt = stamps;
+  const item = toItem(await listsRepo.updateItem(deps.db, itemId, patch));
+  publishItem(deps.publish, familyId, userId, listId, item, "upsert");
+  return item;
 }
 
 /** Soft delete; deleting an already deleted item succeeds. */
@@ -146,5 +177,8 @@ export async function deleteShoppingItem(
   await writableList(deps, familyId, userId, listId);
   const current = await listsRepo.findItem(deps.db, listId, itemId);
   if (!current) throw notFound("Item not found");
-  if (!current.deletedAt) await listsRepo.softDeleteItem(deps.db, itemId, deps.clock());
+  if (current.deletedAt) return;
+  await listsRepo.softDeleteItem(deps.db, itemId, deps.clock());
+  const gone = await listsRepo.findItem(deps.db, listId, itemId);
+  if (gone) publishItem(deps.publish, familyId, userId, listId, toItem(gone), "delete");
 }

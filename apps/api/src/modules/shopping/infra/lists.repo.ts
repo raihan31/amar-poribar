@@ -1,5 +1,5 @@
 import type { ShoppingItem, ShoppingList } from "@amar-poribar/shared";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
 import { items, lists } from "../schema.js";
@@ -27,10 +27,14 @@ export const toItem = (r: ItemRow): ShoppingItem => ({
   checkedAt: r.checkedAt?.toISOString() ?? null,
   position: r.position,
   updatedAt: r.updatedAt.toISOString(),
+  ...(r.deletedAt ? { deletedAt: r.deletedAt.toISOString() } : {}),
 });
 
 export type ItemPatch = Partial<
-  Pick<ItemRow, "name" | "qtyText" | "estPricePaisa" | "position" | "checkedBy" | "checkedAt" | "updatedAt">
+  Pick<
+    ItemRow,
+    "name" | "qtyText" | "estPricePaisa" | "position" | "checkedBy" | "checkedAt" | "updatedAt" | "fieldUpdatedAt"
+  >
 >;
 
 export const listsRepo = {
@@ -70,6 +74,14 @@ export const listsRepo = {
       .from(lists)
       .where(and(eq(lists.id, listId), eq(lists.familyId, familyId)));
     return row ?? null;
+  },
+  /** Items changed after `since`, deleted ones included as tombstones, oldest change first. */
+  async listItemsSince(x: Executor, listId: string, since: Date): Promise<ItemRow[]> {
+    return x
+      .select()
+      .from(items)
+      .where(and(eq(items.listId, listId), gt(items.updatedAt, since)))
+      .orderBy(asc(items.updatedAt), asc(items.id));
   },
   async listItems(x: Executor, listId: string): Promise<ItemRow[]> {
     return x

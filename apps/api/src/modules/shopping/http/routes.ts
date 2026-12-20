@@ -5,6 +5,7 @@ import {
   ShoppingListSchema,
   ShoppingListsResponseSchema,
   ShoppingListWithItemsSchema,
+  ShoppingSinceQuerySchema,
   UpdateShoppingItemSchema,
 } from "@amar-poribar/shared";
 import type { FastifyInstance } from "fastify";
@@ -49,10 +50,18 @@ export function shoppingRoutes(app: FastifyInstance, deps: ListsDeps): void {
   );
   app.get(
     `${base}/:listId`,
-    { ...auth, schema: { params: listParams, response: { 200: ShoppingListWithItemsSchema } } },
+    {
+      ...auth,
+      schema: {
+        params: listParams,
+        querystring: ShoppingSinceQuerySchema,
+        response: { 200: ShoppingListWithItemsSchema },
+      },
+    },
     (req) => {
       const { familyId, listId } = parseOr400(listParams, req.params);
-      return getShoppingList(deps, familyId, req.user.sub, listId);
+      const { since } = parseOr400(ShoppingSinceQuerySchema, req.query);
+      return getShoppingList(deps, familyId, req.user.sub, listId, since);
     },
   );
   app.post(
