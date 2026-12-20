@@ -260,6 +260,18 @@ describe("notification event handlers", () => {
     expect(rows[0]!.body).toContain("পরিবার প্লাস");
   });
 
+  it("renewal due notifies the owner as plan_changed", async () => {
+    const s = setup();
+    await s.publish("billing.RenewalDue.v1", {
+      familyId: FAMILY,
+      planKey: "plus",
+      periodEnd: "2026-02-15T06:00:00.000Z",
+      reason: "renewal",
+    });
+    const rows = await inbox("plan_changed");
+    expect(rows.map((r) => r.user_id)).toEqual([OWNER]);
+  });
+
   it("dhar due notifies the creator only", async () => {
     const s = setup();
     await s.publish("lending.DharDue.v1", {

@@ -18,7 +18,8 @@ import { getSubscription } from "./infra/subscription-repo.js";
 import { billingRoutes } from "./http/routes.js";
 import { webhookRoutes } from "./http/webhook-routes.js";
 import { createWebhooks } from "./app/webhooks.js";
-import { reconcilePaymentsJob } from "./jobs.js";
+import { reconcilePaymentsJob, subscriptionSweepJob } from "./jobs.js";
+import { createSubscriptionSweep } from "./app/subscription-jobs.js";
 import { entitlementsRoutes } from "./http/entitlements-routes.js";
 import { planRoutes } from "./http/plan-routes.js";
 export * from "./events.js";
@@ -111,6 +112,14 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
       invalidate: (f) => service.invalidate(f),
     });
     ctx.jobs.register(reconcilePaymentsJob({ webhooks }));
+    const sweep = createSubscriptionSweep({
+      db: ctx.db,
+      bus: ctx.bus,
+      clock: ctx.clock,
+      invalidate: (f) => service.invalidate(f),
+      logger: ctx.logger,
+    });
+    ctx.jobs.register(subscriptionSweepJob({ sweep }));
     billingRoutes(app, billingApp);
     webhookRoutes(app, webhooks);
     planRoutes(app, { db: ctx.db });
