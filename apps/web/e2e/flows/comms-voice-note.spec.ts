@@ -79,8 +79,12 @@ test.describe("voice note flow", () => {
     // The storage notice was accepted in the first flow and is remembered for the session.
     const notice = a.getByRole("button", { name: "বুঝেছি" });
     if (await notice.isVisible({ timeout: 2000 }).catch(() => false)) await notice.click({ force: true });
-    await a.getByRole("button", { name: "রেকর্ড শুরু করুন" }).click({ force: true });
-    await expect(a.getByText("রেকর্ড হচ্ছে")).toBeVisible();
+    // The microphone permission is granted, so the recorder may auto-start and remove the start button.
+    const startButton = a.getByRole("button", { name: "রেকর্ড শুরু করুন" });
+    const recording = a.getByText("রেকর্ড হচ্ছে");
+    await expect(startButton.or(recording)).toBeVisible();
+    if (!(await recording.isVisible())) await startButton.click({ timeout: 3000 }).catch(() => {});
+    await expect(recording).toBeVisible();
 
     // The recorder stops itself at one minute and shows the finished note; it never records past it.
     await a.clock.fastForward(61_000);
