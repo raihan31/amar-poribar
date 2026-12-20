@@ -86,3 +86,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/HindSiliguri-Bold.ttf
           weight: 700
+
+dependency_overrides:
+  record_linux: ^1.2.1
+  workmanager: ^0.10.10
