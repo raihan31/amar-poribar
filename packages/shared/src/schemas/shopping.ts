@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_AMOUNT_PAISA, TransactionDraftSchema } from "../schemas.js";
 
 /** Limits for shared shopping lists (FR-SHOP-01, T-SHOP-01). */
 export const SHOPPING_LIST_NAME_MAX = 40;
@@ -72,9 +73,30 @@ export const UpdateShoppingItemSchema = z
     message: "no fields to update",
   });
 export type UpdateShoppingItem = z.infer<typeof UpdateShoppingItemSchema>;
+<<<<<<< ours
 
 export const SHOPPING_ITEM_OPS = ["upsert", "delete"] as const;
 export type ShoppingItemOp = (typeof SHOPPING_ITEM_OPS)[number];
 
 /** `GET …/shopping-lists/:id?since=<iso>` returns only items changed after the instant, tombstones included. */
 export const ShoppingSinceQuerySchema = z.object({ since: z.iso.datetime().optional() });
+||||||| base
+=======
+
+/** Archived lists kept per family (FR-SHOP-04, T-SHOP-03). */
+export const SHOPPING_KEEP_ARCHIVED = 10;
+export const SHOPPING_DRAFT_NOTE_MAX = 120;
+
+/** Same fields as `TransactionDraftSchema`, except the amount may be 0 ("the app asks for the amount"). */
+export const ShoppingExpenseDraftSchema = TransactionDraftSchema.extend({
+  amountPaisa: z.number().int().min(0).max(MAX_AMOUNT_PAISA),
+  categoryId: z.uuid().nullable(),
+});
+export type ShoppingExpenseDraft = z.infer<typeof ShoppingExpenseDraftSchema>;
+
+export const ShoppingToExpenseResponseSchema = z.object({
+  draft: ShoppingExpenseDraftSchema,
+  itemIds: z.array(z.uuid()),
+});
+export type ShoppingToExpenseResponse = z.infer<typeof ShoppingToExpenseResponseSchema>;
+>>>>>>> theirs

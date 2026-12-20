@@ -4,6 +4,7 @@ import {
   ShoppingItemSchema,
   ShoppingListSchema,
   ShoppingListsResponseSchema,
+  ShoppingToExpenseResponseSchema,
   ShoppingListWithItemsSchema,
   ShoppingSinceQuerySchema,
   UpdateShoppingItemSchema,
@@ -11,6 +12,8 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { parseOr400 } from "../../../platform/errors.js";
+import { archiveShoppingList, listArchivedShoppingLists } from "../app/archive.js";
+import { shoppingToExpense, type ToExpenseDeps } from "../app/to-expense.js";
 import {
   addShoppingItem,
   createShoppingList,
@@ -18,7 +21,6 @@ import {
   getShoppingList,
   listShoppingLists,
   updateShoppingItem,
-  type ListsDeps,
 } from "../app/lists.js";
 
 const base = "/v1/families/:familyId/shopping-lists";
@@ -26,13 +28,20 @@ const familyParams = z.object({ familyId: z.uuid() });
 const listParams = familyParams.extend({ listId: z.uuid() });
 const itemParams = listParams.extend({ itemId: z.uuid() });
 
-export function shoppingRoutes(app: FastifyInstance, deps: ListsDeps): void {
+const listQuery = z.object({ archived: z.enum(["true", "false"]).optional() });
+
+export function shoppingRoutes(app: FastifyInstance, deps: ToExpenseDeps): void {
   const auth = { preHandler: app.authenticate };
   app.get(
     base,
-    { ...auth, schema: { params: familyParams, response: { 200: ShoppingListsResponseSchema } } },
+    {
+      ...auth,
+      schema: { params: familyParams, querystring: listQuery, response: { 200: ShoppingListsResponseSchema } },
+    },
     async (req) => {
       const { familyId } = parseOr400(familyParams, req.params);
+      const query = parseOr400(listQuery, req.query);
+      if (query.archived === "true") return { items: await listArchivedShoppingLists(deps, familyId, req.user.sub) };
       return { items: await listShoppingLists(deps, familyId, req.user.sub) };
     },
   );
@@ -97,6 +106,22 @@ export function shoppingRoutes(app: FastifyInstance, deps: ListsDeps): void {
       const { familyId, listId, itemId } = parseOr400(itemParams, req.params);
       await deleteShoppingItem(deps, familyId, req.user.sub, listId, itemId);
       return reply.code(204).send();
+    },
+  );
+  app.post(
+    `${base}/:listId/to-expense`,
+    { ...auth, schema: { params: listParams, response: { 200: ShoppingToExpenseResponseSchema } } },
+    (req) => {
+      const { familyId, listId } = parseOr400(listParams, req.params);
+      return shoppingToExpense(deps, familyId, req.user.sub, listId);
+    },
+  );
+  app.post(
+    `${base}/:listId/archive`,
+    { ...auth, schema: { params: listParams, response: { 200: ShoppingListSchema } } },
+    (req) => {
+      const { familyId, listId } = parseOr400(listParams, req.params);
+      return archiveShoppingList(deps, familyId, req.user.sub, listId);
     },
   );
 }
