@@ -34,3 +34,25 @@ export const dhar = lendingSchema.table(
     check("dhar_note_len_check", sql`${t.note} is null or length(${t.note}) <= 200`),
   ],
 );
+
+/** A payment against a dhar entry (FR-LEND-02). The entry's paid total is the sum of its repayments. */
+export const dharRepayments = lendingSchema.table(
+  "dhar_repayments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // lending.dhar.id
+    dharId: uuid("dhar_id").notNull(),
+    amountPaisa: bigint("amount_paisa", { mode: "number" }).notNull(),
+    paidOn: date("paid_on", { mode: "string" }).notNull(),
+    note: text("note"),
+    // ledger.transactions.id; validated through the ledger facade, no foreign key (DEC-02).
+    linkedTransactionId: uuid("linked_transaction_id"),
+    // identity.users.id
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("dhar_repayments_dhar_idx").on(t.dharId),
+    check("dhar_repayments_amount_check", sql`${t.amountPaisa} > 0`),
+  ],
+);

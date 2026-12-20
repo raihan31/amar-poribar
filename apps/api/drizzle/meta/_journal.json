@@ -351,6 +351,13 @@
       "when": 1797733214344,
       "tag": "0049_billing_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797734409242,
+      "tag": "0050_lending_repayments",
+      "breakpoints": true
     }
   ]
 }

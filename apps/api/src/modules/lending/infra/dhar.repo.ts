@@ -1,25 +1,34 @@
 import type { Dhar, DharDirection } from "@amar-poribar/shared";
-import { and, asc, desc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
-import { dhar } from "../schema.js";
+import { deriveStatus } from "../domain/status.js";
+import { dhar, dharRepayments } from "../schema.js";
 
 export type Executor = Db | Tx;
 export type DharRow = typeof dhar.$inferSelect;
 
-/** Repayments land in T-LEND-02; until then nothing is paid. */
-export function toDhar(r: DharRow, today: string): Dhar {
+export type RepaymentRow = typeof dharRepayments.$inferSelect;
+
+/** `paid` is the sum of the entry's repayments; a settled entry always reads as fully paid. */
+export function toDhar(r: DharRow, today: string, paid = 0): Dhar {
   const settled = r.settledAt !== null;
-  const overdue = !settled && r.dueDate !== null && r.dueDate < today;
+  const paidPaisa = settled ? r.amountPaisa : Math.min(paid, r.amountPaisa);
   return {
     id: r.id,
     direction: r.direction as DharDirection,
     personName: r.personName,
     personPhone: r.personPhone,
     amountPaisa: r.amountPaisa,
-    paidPaisa: settled ? r.amountPaisa : 0,
-    remainingPaisa: settled ? 0 : r.amountPaisa,
-    status: settled ? "settled" : overdue ? "overdue" : "open",
+    paidPaisa,
+    remainingPaisa: r.amountPaisa - paidPaisa,
+    status: deriveStatus({
+      amount: r.amountPaisa,
+      paid: paidPaisa,
+      dueDate: r.dueDate,
+      settledAt: r.settledAt,
+      today,
+    }),
     date: r.date,
     dueDate: r.dueDate,
     note: r.note,
@@ -79,6 +88,36 @@ export const dharRepo = {
       .from(dhar)
       .where(and(...where))
       .orderBy(sql`${dhar.dueDate} asc nulls last`, desc(dhar.createdAt), asc(dhar.id));
+  },
+  /** Row lock so concurrent repayments cannot overshoot the amount. */
+  async lock(x: Executor, id: string): Promise<DharRow> {
+    const [row] = await x.select().from(dhar).where(eq(dhar.id, id)).for("update");
+    return row!;
+  },
+  async setSettled(x: Executor, id: string, at: Date): Promise<DharRow> {
+    const [row] = await x.update(dhar).set({ settledAt: at }).where(eq(dhar.id, id)).returning();
+    return row!;
+  },
+  /** Sum of repayments per entry; entries without any are absent. */
+  async paidTotals(x: Executor, ids: string[]): Promise<Map<string, number>> {
+    if (ids.length === 0) return new Map();
+    const rows = await x
+      .select({ id: dharRepayments.dharId, paid: sql<string>`sum(${dharRepayments.amountPaisa})` })
+      .from(dharRepayments)
+      .where(inArray(dharRepayments.dharId, ids))
+      .groupBy(dharRepayments.dharId);
+    return new Map(rows.map((r) => [r.id, Number(r.paid)]));
+  },
+  async insertRepayment(x: Executor, v: typeof dharRepayments.$inferInsert, createdAt: Date): Promise<RepaymentRow> {
+    const [row] = await x
+      .insert(dharRepayments)
+      .values({ ...v, createdAt })
+      .returning();
+    return row!;
+  },
+  async findRepayment(x: Executor, id: string): Promise<RepaymentRow | null> {
+    const [row] = await x.select().from(dharRepayments).where(eq(dharRepayments.id, id));
+    return row ?? null;
   },
   async update(x: Executor, id: string, patch: DharPatch): Promise<DharRow> {
     const [row] = await x.update(dhar).set(patch).where(eq(dhar.id, id)).returning();

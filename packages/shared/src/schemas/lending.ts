@@ -74,3 +74,32 @@ export const UpdateDharSchema = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
 export type UpdateDhar = z.infer<typeof UpdateDharSchema>;
+
+export const DHAR_REPAYMENT_NOTE_MAX = 200;
+
+/** `id` lets an offline client retry the same repayment (idempotent by id). */
+export const CreateDharRepaymentSchema = z.object({
+  id: z.uuid().optional(),
+  amountPaisa: Amount,
+  paidOn: IsoDate,
+  note: z.string().max(DHAR_REPAYMENT_NOTE_MAX).nullish(),
+  /** A ledger transaction of the same family; only linked repayments may be referenced by the ledger (FR-LEND-04). */
+  linkedTransactionId: z.uuid().nullish(),
+});
+export type CreateDharRepayment = z.infer<typeof CreateDharRepaymentSchema>;
+
+export const DharRepaymentSchema = z.object({
+  id: z.uuid(),
+  dharId: z.uuid(),
+  amountPaisa: z.number().int(),
+  paidOn: IsoDate,
+  note: z.string().nullable(),
+  linkedTransactionId: z.uuid().nullable(),
+  createdBy: z.uuid(),
+  createdAt: z.iso.datetime(),
+});
+export type DharRepayment = z.infer<typeof DharRepaymentSchema>;
+
+/** The stored repayment and the entry with its recomputed totals and status. */
+export const DharRepaymentResultSchema = z.object({ repayment: DharRepaymentSchema, dhar: DharSchema });
+export type DharRepaymentResult = z.infer<typeof DharRepaymentResultSchema>;
