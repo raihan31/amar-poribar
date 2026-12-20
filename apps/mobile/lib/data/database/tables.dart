@@ -292,3 +292,38 @@ class ShoppingItems extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// One dhar entry, money lent or borrowed in plain words (FR-LEND-01, T-MOB-66). [direction] is
+/// `lent` (আমি পাব) or `borrowed` (আমি দেব). [date] and [dueDate] are `YYYY-MM-DD`; [settledAt]
+/// and [updatedAt] are ISO 8601 UTC.
+@DataClassName('DharEntryRow')
+class DharEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId => text()();
+  TextColumn get direction => text()();
+  TextColumn get personName => text()();
+  TextColumn get personPhone => text().nullable()();
+  IntColumn get amountPaisa => integer()();
+  TextColumn get date => text()();
+  TextColumn get dueDate => text().nullable()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get isPrivate => boolean().withDefault(const Constant(false))();
+  TextColumn get createdBy => text()();
+  TextColumn get settledAt => text().nullable()();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A part payment of a dhar entry (FR-LEND-02). [date] is `YYYY-MM-DD`.
+@DataClassName('DharRepaymentRow')
+class DharRepayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get dharId => text()();
+  IntColumn get amountPaisa => integer()();
+  TextColumn get date => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
