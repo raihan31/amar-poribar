@@ -16,6 +16,9 @@ import { selectGateway } from "./infra/gateway-factory.js";
 import type { GatewayProvider, PaymentGateway } from "./infra/payment-gateway.js";
 import { getSubscription } from "./infra/subscription-repo.js";
 import { billingRoutes } from "./http/routes.js";
+import { webhookRoutes } from "./http/webhook-routes.js";
+import { createWebhooks } from "./app/webhooks.js";
+import { reconcilePaymentsJob } from "./jobs.js";
 import { entitlementsRoutes } from "./http/entitlements-routes.js";
 import { planRoutes } from "./http/plan-routes.js";
 export * from "./events.js";
@@ -99,7 +102,17 @@ export const billingModule: ModuleDefinition<BillingFacade> = {
       countFamilies: () => families.countFamilies(),
       setOverride: (f, input) => service.setOverride(f, input),
     });
+    const webhooks = createWebhooks({
+      db: ctx.db,
+      bus: ctx.bus,
+      clock: ctx.clock,
+      logger: ctx.logger,
+      gatewayFor,
+      invalidate: (f) => service.invalidate(f),
+    });
+    ctx.jobs.register(reconcilePaymentsJob({ webhooks }));
     billingRoutes(app, billingApp);
+    webhookRoutes(app, webhooks);
     planRoutes(app, { db: ctx.db });
     entitlementsRoutes(app, { service, requireRole: (f, u, r) => families.requireRole(f, u, r) });
     return {

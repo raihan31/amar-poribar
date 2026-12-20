@@ -5,6 +5,11 @@ export interface SubscriptionChangedPayload {
   memberLimit: number;
   aiQuotaMonth: number;
   historyMonths: number;
+  /** Added by T-BILL-06 (optional so staff plan changes keep their shape). */
+  planId?: string;
+  state?: string;
+  periodEnd?: string | null;
+  reason?: "payment" | "past_due" | "expired" | "canceled" | "staff";
 }
 
 declare module "../../platform/events/types.js" {

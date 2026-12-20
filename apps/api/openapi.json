@@ -10763,6 +10763,42 @@
         ]
       }
     },
+    "/v1/webhooks/bkash": {
+      "post": {
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/webhooks/nagad": {
+      "post": {
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/v1/webhooks/sms/{provider}": {
       "post": {
         "parameters": [
@@ -10775,6 +10811,24 @@
             }
           }
         ],
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/webhooks/sslcommerz": {
+      "post": {
         "responses": {
           "2XX": {
             "content": {
