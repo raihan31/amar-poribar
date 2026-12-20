@@ -1,0 +1,163 @@
+/* Bazaar list (F5), T-WEB-29. Layout from Bazaar.dc.html. */
+.shop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px 24px;
+  min-height: calc(100dvh - 120px);
+}
+.shop-subtitle {
+  margin: 0 0 4px 4px;
+  font-size: calc(15px * var(--text-scale));
+  color: var(--muted);
+}
+.shop-empty {
+  color: var(--muted);
+  text-align: center;
+  margin: 24px 0;
+}
+.shop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 64px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.shop-check {
+  appearance: none;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border-radius: 14px;
+  border: 3px solid var(--green-700);
+  background: var(--card);
+  display: grid;
+  place-content: center;
+}
+.shop-check:checked {
+  background: var(--green-700);
+}
+.shop-check:checked::after {
+  content: "✓";
+  color: var(--on-green);
+  font-size: 28px;
+  font-weight: 700;
+}
+.shop-check:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.shop-main {
+  flex: 1;
+  min-width: 0;
+}
+.shop-name {
+  font-size: calc(19px * var(--text-scale));
+  font-weight: 700;
+}
+.shop-row[data-bought] .shop-name {
+  text-decoration: line-through;
+}
+.shop-sub {
+  font-size: calc(14px * var(--text-scale));
+  color: var(--muted);
+}
+.shop-price {
+  font-size: calc(17px * var(--text-scale));
+  font-weight: 700;
+}
+.shop-summary {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--green-100);
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.shop-sum-label {
+  font-size: calc(14px * var(--text-scale));
+}
+.shop-sum-big {
+  font-size: calc(26px * var(--text-scale));
+  font-weight: 700;
+}
+.shop-sum-mid {
+  font-size: calc(20px * var(--text-scale));
+  font-weight: 700;
+}
+.shop-sum-end {
+  text-align: right;
+}
+.shop-spacer {
+  flex: 1;
+}
+.shop-add {
+  display: flex;
+  gap: 10px;
+}
+.shop-mic {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 36px;
+  background: var(--amber);
+  color: #2a2118;
+  display: grid;
+  place-items: center;
+}
+.shop-mic[aria-pressed="true"] {
+  outline: 4px solid var(--green-700);
+}
+.shop-input {
+  flex: 1;
+  min-width: 0;
+  height: 72px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 36px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(18px * var(--text-scale));
+}
+.shop-add-btn,
+.shop-expense {
+  height: 72px;
+  border: 0;
+  border-radius: 36px;
+  background: var(--green-700);
+  color: var(--on-green);
+  font: inherit;
+  font-size: calc(20px * var(--text-scale));
+  font-weight: 700;
+  padding: 0 24px;
+}
+.shop-expense {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.shop-expense:disabled {
+  opacity: 0.5;
+}
+.shop-help {
+  text-align: center;
+  font-size: calc(14px * var(--text-scale));
+  color: var(--muted);
+}
