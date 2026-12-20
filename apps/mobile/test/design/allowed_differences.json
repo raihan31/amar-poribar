@@ -58,5 +58,20 @@
     "screen": "Members",
     "design": "হোম",
     "reason": "Bottom tab label drawn by the shared AppBottomTabs (constants there, T-MOB-08), not by the family screen."
+  },
+  {
+    "screen": "Dhar",
+    "design": "রফিক ভাই",
+    "reason": "Sample person name on the board: a name the user types."
+  },
+  {
+    "screen": "Dhar",
+    "design": "সালমা খালা",
+    "reason": "Sample person name on the board: a name the user types."
+  },
+  {
+    "screen": "Dhar",
+    "design": "দেবে: ঈদের পরে",
+    "reason": "Sample row on the board: a free-text due date; the app uses a due date picker and words from dhar_dueLent."
   }
 ]

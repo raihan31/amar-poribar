@@ -16,6 +16,7 @@ import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_list_screen.dart';
 import '../features/chat/ui/video_message_screen.dart';
 import '../features/chat/ui/voice_note_screen.dart';
+import '../features/dhar/ui/dhar_screen.dart';
 import '../features/entry/domain/rule_candidate.dart';
 import '../features/entry/ui/category_picker_screen.dart';
 import '../features/entry/ui/learned_rules_screen.dart';
@@ -220,7 +221,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       simple(Routes.reports, (_) => const ReportsScreen()),
       simple(Routes.remit, (_) => const RemitScreen()),
       stub(Routes.plans),
-      stub(Routes.dhar),
+      simple(Routes.dhar, (_) => const DharScreen()),
       simple(Routes.families, (_) => const FamilySwitchScreen()),
       simple(Routes.notifications, (_) => const NotificationsScreen()),
       simple(Routes.sync, (_) => const SyncStatusScreen()),
