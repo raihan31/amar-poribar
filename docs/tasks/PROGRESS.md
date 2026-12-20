@@ -133,7 +133,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-BILL-05 | M8 | done | f4ceca2 | 2026-12-20 | merged into m8, verify --full passed |
 | T-BILL-06 | M8 | done | cb61cf6 | 2026-12-20 | merged m8; full verify only failure is pre-existing web lib/media/upload.test.ts (fails at base 5a5865f too) |
 | T-BILL-07 | M8 | done | fc34246 | 2026-12-20 | merged into m8; verify --full OK |
-| T-BILL-08 | M8 | todo |  |  |  |
+| T-BILL-08 | M8 | done | f4113da6d | 2026-12-20 | merged; verify ok (tenant fixture added) |
 | T-PRIV-01 | M1 | done | 60cca5053 | 2026-11-11 |  |
 | T-PRIV-02 | M5 | done | f0c5434 | 2026-12-04 | registry in platform layer (ctx.privacyHooks); URL 300s cap |
 | T-PRIV-03 | M5 | done | eccf995 | 2026-12-19 | merged into m5; verify --full OK |
