@@ -124,13 +124,13 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-SHOP-02 | M7 | done | a38326a | 2026-12-20 | merged into m7 (migration renumbered 0046), verify ok |
 | T-SHOP-03 | M7 | done | 9a2322e | 2026-12-20 | merged into m7, verify ok |
 | T-LEND-01 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
-| T-LEND-02 | M8 | todo |  |  |  |
+| T-LEND-02 | M8 | done | 66b81b0 | 2026-12-20 | merged into m8, verify --full passed |
 | T-LEND-03 | M8 | todo |  |  |  |
 | T-BILL-01 | M2 | done | 5ff5409 | 2026-11-11 |  |
 | T-BILL-02 | M2 | done | 9ac034c1c | 2026-11-11 |  |
 | T-BILL-03 | M8 | done | 56cef99 | 2026-12-20 | merged into m8, verify --full ok |
-| T-BILL-04 | M8 | todo |  |  |  |
-| T-BILL-05 | M8 | todo |  |  |  |
+| T-BILL-04 | M8 | done | 6c3f695 | 2026-12-20 | merged into m8, verify --full passed |
+| T-BILL-05 | M8 | done | f4ceca2 | 2026-12-20 | merged into m8, verify --full passed |
 | T-BILL-06 | M8 | todo |  |  |  |
 | T-BILL-07 | M8 | todo |  |  |  |
 | T-BILL-08 | M8 | todo |  |  |  |
