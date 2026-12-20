@@ -197,10 +197,20 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
             insert into lending.dhar (id, family_id, direction, person_name, amount_paisa, date, created_by)
             values (${dharId}, ${family.familyId}, 'to_receive', 'করিম', 10000, '2026-01-01', ${family.userId})
           `;
+          const paymentId = randomUUID();
+          await sql`
+            insert into billing.subscriptions (family_id, plan_id, interval, state, current_period_start, current_period_end)
+            values (${family.familyId}, 'plus', 'month', 'active', now(), now() + interval '30 days')
+          `;
+          await sql`
+            insert into billing.payments (id, family_id, plan_id, interval, provider, amount_paisa, currency, status, created_by)
+            values (${paymentId}, ${family.familyId}, 'plus', 'month', 'bkash', 9900, 'BDT', 'paid', ${family.userId})
+          `;
           ctx = {
             ...family,
             callId,
             dharId,
+            paymentId,
             shoppingListId,
             shoppingItemId,
             conversationId: group.id,

@@ -33,6 +33,8 @@ export interface TenantCtx {
   shoppingItemId: string;
   /** A dhar entry of family A, created by its owner. */
   dharId: string;
+  /** A checkout payment of family A, created by its owner (GET /v1/payments/{paymentId}). */
+  paymentId: string;
   voiceClientId: string;
   /** A data-export request of family A's owner (GET /v1/me/export/{requestId} is scoped to its requester). */
   exportRequestId: string;
@@ -187,6 +189,14 @@ export const ROUTE_FIXTURES: Record<string, RouteFixture> = {
   }),
   "GET /v1/media/{mediaId}": (c) => ({ params: { mediaId: c.voiceUploadId } }),
   "GET /v1/families/{familyId}/entitlements": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/subscription/checkout": (c) => ({
+    params: fam(c),
+    body: { planId: "plus", interval: "year", provider: "bkash" },
+  }),
+  "GET /v1/families/{familyId}/subscription": (c) => ({ params: fam(c) }),
+  "POST /v1/families/{familyId}/subscription/cancel": (c) => ({ params: fam(c) }),
+  "GET /v1/families/{familyId}/invoices": (c) => ({ params: fam(c) }),
+  "GET /v1/payments/{paymentId}": (c) => ({ params: { paymentId: c.paymentId } }),
   "POST /v1/families/{familyId}/transfer-ownership": (c) => ({ params: fam(c), body: { toUserId: c.userId } }),
   "DELETE /v1/families/{familyId}/members/{userId}": (c) => ({ params: { ...fam(c), userId: c.userId } }),
   "PATCH /v1/families/{familyId}/members/{userId}": (c) => ({
@@ -302,6 +312,7 @@ export async function seedFamilyA(
     | "shoppingListId"
     | "shoppingItemId"
     | "dharId"
+    | "paymentId"
   >
 > {
   const token = ownerToken;
