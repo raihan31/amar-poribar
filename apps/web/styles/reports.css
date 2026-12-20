@@ -1,0 +1,254 @@
+/* Reports and viewer remittance (T-WEB-26); designs: Reports.dc.html, Remit.dc.html. */
+.rep-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 8px 20px 24px;
+  gap: 10px;
+}
+.rep-tiles {
+  display: flex;
+  gap: 10px;
+}
+.rep-tile {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.rep-tile strong {
+  display: block;
+  font-size: 20px;
+  color: var(--ink);
+}
+.rep-tile .rep-tile--income {
+  color: var(--green-700);
+}
+.rep-tile .rep-tile--expense {
+  color: var(--danger);
+}
+.rep-delta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rep-delta--up {
+  color: var(--danger);
+}
+.rep-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rep-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.rep-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rep-bar {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 72px;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+}
+.rep-bar__track {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--border);
+}
+.rep-bar__track i {
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--green-700);
+}
+.rep-trend__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rep-trend__head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.rep-chart {
+  margin: 6px 0 0;
+}
+.rep-cols {
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.rep-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.rep-col i {
+  display: block;
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: #7db383;
+}
+.rep-col i[data-current="true"] {
+  background: var(--green-700);
+}
+.rep-months {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.rep-months span {
+  flex: 1;
+}
+.rep-months span[data-current="true"] {
+  font-weight: 700;
+  color: var(--green-700);
+}
+.rep-caption {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.rep-table summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.rep-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rep-table th,
+.rep-table td {
+  text-align: start;
+  padding: 6px 0;
+}
+.rep-grow {
+  flex: 1;
+}
+.rep-csv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  border: 3px solid var(--green-700);
+  border-radius: 30px;
+  background: var(--card);
+  color: var(--green-700);
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.rem-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+}
+.rem-head h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--green-700);
+}
+.rem-head__who {
+  font-size: 14px;
+  color: var(--muted);
+}
+.rem-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--green-100);
+  color: var(--green-700);
+  font-size: 14px;
+  font-weight: 700;
+}
+.rem-card {
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--green-700);
+  color: var(--on-green);
+}
+.rem-card__amount {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.rem-card__spent {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.rem-h {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.rem-accounts {
+  list-style: none;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.rem-accounts li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 16px;
+}
+.rem-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rem-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  gap: 10px;
+}
+.rem-buzz,
+.rem-call {
+  min-height: 64px;
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 700;
+}
+.rem-buzz {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+.rem-call {
+  background: var(--green-700);
+  color: var(--on-green);
+}
