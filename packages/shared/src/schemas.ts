@@ -523,6 +523,29 @@ export const TrendResponseSchema = z.object({
 });
 export type TrendResponse = z.infer<typeof TrendResponseSchema>;
 
+/**
+ * FR-REP-05 / BR-13: remittance received against spending, aggregates only (summary-only for viewers).
+ * `runningBalancePaisa` is the cumulative `remittance - expense` across the window, starting from zero.
+ */
+export const RemittanceReportSchema = z.object({
+  from: MonthSchema,
+  to: MonthSchema,
+  months: z.array(
+    z.object({
+      month: MonthSchema,
+      remittancePaisa: z.number().int(),
+      expensePaisa: z.number().int(),
+      netPaisa: z.number().int(),
+      runningBalancePaisa: z.number().int(),
+    }),
+  ),
+  /** Expense per category in the last month of the window (sums to that month's expense). */
+  latestMonthByCategory: z.array(
+    z.object({ categoryId: z.string().uuid(), nameBn: z.string(), nameEn: z.string(), totalPaisa: z.number().int() }),
+  ),
+});
+export type RemittanceReport = z.infer<typeof RemittanceReportSchema>;
+
 export const LocaleSchema = z.enum(["bn", "en"]);
 
 export const NumeralStyleSchema = z.enum(["bn", "latin"]);

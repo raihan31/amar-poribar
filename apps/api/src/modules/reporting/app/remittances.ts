@@ -1,16 +1,12 @@
+import type { RemittanceReport } from "@amar-poribar/shared";
 import { HttpError } from "../../../platform/errors.js";
 import { currentDhakaMonth, monthsBetween, previousMonth } from "../../../platform/time/month.js";
 import type { ReportingDeps } from "./deps.js";
 
-export interface RemittanceReport {
-  from: string;
-  to: string;
-  months: { month: string; remittancePaisa: number; expensePaisa: number; leftOverPaisa: number }[];
-  totalRemittancePaisa: number;
-  bySender: { name: string | null; totalPaisa: number }[];
-}
-
-/** BR-13: remittance received vs. spending by month. The default window is the six months ending at `to`. */
+/**
+ * FR-REP-05 / BR-13: remittance received vs. spending by month, with running balance. Built only from aggregates, so no
+ * entry-level field can leak to a viewer. The default window is the six months ending at `to`.
+ */
 export async function remittances(
   deps: Pick<ReportingDeps, "ledger">,
   familyId: string,
@@ -24,25 +20,27 @@ export async function remittances(
   if (to < from) throw new HttpError(400, "invalid_request", "`to` must not be before `from`");
   if (monthsBetween(from, to).length > 24) throw new HttpError(400, "invalid_request", "Range is limited to 24 months");
 
-  // Month figures come from the series; the sender split (current shape, dropped by T-REP-03) is not a series.
-  const [series, r] = await Promise.all([
+  const [series, categories] = await Promise.all([
     deps.ledger.getMonthlySeries(familyId, { userId }, from, to),
-    deps.ledger.remittanceByMonth(familyId, userId, from, to),
+    deps.ledger.listCategories(familyId, { includeHidden: true }),
   ]);
+  let running = 0;
   const months = series.map((m) => {
     const remittancePaisa = m.byCategoryKey["remittance"]?.incomePaisa ?? 0;
-    return {
-      month: m.month,
-      remittancePaisa,
-      expensePaisa: m.expensePaisa,
-      leftOverPaisa: remittancePaisa - m.expensePaisa,
-    };
+    const netPaisa = remittancePaisa - m.expensePaisa;
+    running += netPaisa;
+    return { month: m.month, remittancePaisa, expensePaisa: m.expensePaisa, netPaisa, runningBalancePaisa: running };
   });
-  return {
-    from,
-    to,
-    months,
-    totalRemittancePaisa: months.reduce((a, m) => a + m.remittancePaisa, 0),
-    bySender: r.bySender.map((s) => ({ name: s.name || null, totalPaisa: s.totalPaisa })),
-  };
+  const latest = series.find((m) => m.month === to);
+  const latestMonthByCategory = categories
+    .filter((c) => c.kind === "expense")
+    .map((c) => ({
+      categoryId: c.id,
+      nameBn: c.nameBn,
+      nameEn: c.nameEn,
+      totalPaisa: latest?.byCategoryKey[c.key]?.expensePaisa ?? 0,
+    }))
+    .filter((c) => c.totalPaisa > 0)
+    .sort((a, b) => b.totalPaisa - a.totalPaisa || a.categoryId.localeCompare(b.categoryId));
+  return { from, to, months, latestMonthByCategory };
 }

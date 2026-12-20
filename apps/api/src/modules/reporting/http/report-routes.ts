@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { MonthSchema, type MonthSummary } from "@amar-poribar/shared";
+import { MonthSchema, type MonthSummary, type RemittanceReport } from "@amar-poribar/shared";
 import { parseOr400 } from "../../../platform/errors.js";
 import { currentDhakaMonth } from "../../../platform/time/month.js";
 import type { ReportingDeps } from "../app/deps.js";
@@ -33,10 +33,14 @@ export function reportsRoutes(app: FastifyInstance, deps: ReportingDeps, cache: 
     },
   );
 
-  app.get<FamilyParams>("/v1/families/:familyId/reports/remittances", { ...opts, schema: docs.object }, async (req) => {
-    const { familyId } = req.params;
-    await deps.families.requireRole(familyId, req.user.sub, "viewer");
-    const q = parseOr400(z.object({ from: MonthSchema.optional(), to: MonthSchema.optional() }), req.query);
-    return remittances(deps, familyId, req.user.sub, q);
-  });
+  app.get<FamilyParams>(
+    "/v1/families/:familyId/reports/remittances",
+    { ...opts, schema: docs.object },
+    async (req): Promise<RemittanceReport> => {
+      const { familyId } = req.params;
+      await deps.families.requireRole(familyId, req.user.sub, "viewer");
+      const q = parseOr400(z.object({ from: MonthSchema.optional(), to: MonthSchema.optional() }), req.query);
+      return remittances(deps, familyId, req.user.sub, q);
+    },
+  );
 }
