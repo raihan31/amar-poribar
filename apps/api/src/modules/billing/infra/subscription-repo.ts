@@ -109,3 +109,19 @@ export async function eventExists(db: Db, id: string): Promise<boolean> {
   const rows = await db.select({ id: outbox.id }).from(outbox).where(eq(outbox.id, id)).limit(1);
   return rows.length > 0;
 }
+
+/** One invoice of the family with the payment it settles (provider and reference); null when absent. */
+export async function getInvoiceWithPayment(
+  db: Db,
+  familyId: string,
+  invoiceId: string,
+): Promise<{ invoice: InvoiceRow; payment: PaymentRow | null } | null> {
+  const [inv] = await db
+    .select()
+    .from(invoices)
+    .where(and(eq(invoices.id, invoiceId), eq(invoices.familyId, familyId)))
+    .limit(1);
+  if (!inv) return null;
+  const [payment] = await db.select().from(payments).where(eq(payments.id, inv.paymentId)).limit(1);
+  return { invoice: inv, payment: payment ?? null };
+}
