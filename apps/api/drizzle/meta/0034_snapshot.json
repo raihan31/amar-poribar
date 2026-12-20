@@ -481,12 +481,7 @@
       "compositePrimaryKeys": {
         "ai_summaries_family_id_month_locale_facts_hash_pk": {
           "name": "ai_summaries_family_id_month_locale_facts_hash_pk",
-          "columns": [
-            "family_id",
-            "month",
-            "locale",
-            "facts_hash"
-          ]
+          "columns": ["family_id", "month", "locale", "facts_hash"]
         }
       },
       "uniqueConstraints": {},
@@ -558,11 +553,7 @@
       "compositePrimaryKeys": {
         "ai_usage_family_id_month_feature_pk": {
           "name": "ai_usage_family_id_month_feature_pk",
-          "columns": [
-            "family_id",
-            "month",
-            "feature"
-          ]
+          "columns": ["family_id", "month", "feature"]
         }
       },
       "uniqueConstraints": {},
@@ -654,10 +645,7 @@
       "compositePrimaryKeys": {
         "plan_limits_plan_id_key_pk": {
           "name": "plan_limits_plan_id_key_pk",
-          "columns": [
-            "plan_id",
-            "key"
-          ]
+          "columns": ["plan_id", "key"]
         }
       },
       "uniqueConstraints": {},
@@ -1040,10 +1028,7 @@
       "compositePrimaryKeys": {
         "call_participants_call_id_user_id_pk": {
           "name": "call_participants_call_id_user_id_pk",
-          "columns": [
-            "call_id",
-            "user_id"
-          ]
+          "columns": ["call_id", "user_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1187,10 +1172,7 @@
       "compositePrimaryKeys": {
         "conversation_members_conversation_id_user_id_pk": {
           "name": "conversation_members_conversation_id_user_id_pk",
-          "columns": [
-            "conversation_id",
-            "user_id"
-          ]
+          "columns": ["conversation_id", "user_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1478,12 +1460,8 @@
           "tableFrom": "message_delivery",
           "tableTo": "messages",
           "schemaTo": "comms",
-          "columnsFrom": [
-            "message_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["message_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1491,10 +1469,7 @@
       "compositePrimaryKeys": {
         "message_delivery_message_id_user_id_pk": {
           "name": "message_delivery_message_id_user_id_pk",
-          "columns": [
-            "message_id",
-            "user_id"
-          ]
+          "columns": ["message_id", "user_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2075,12 +2050,8 @@
           "tableFrom": "family_invites",
           "tableTo": "families",
           "schemaTo": "families",
-          "columnsFrom": [
-            "family_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["family_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2090,9 +2061,7 @@
         "family_invites_token_unique": {
           "name": "family_invites_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -2138,12 +2107,8 @@
           "tableFrom": "family_members",
           "tableTo": "families",
           "schemaTo": "families",
-          "columnsFrom": [
-            "family_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["family_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2151,10 +2116,7 @@
       "compositePrimaryKeys": {
         "family_members_family_id_user_id_pk": {
           "name": "family_members_family_id_user_id_pk",
-          "columns": [
-            "family_id",
-            "user_id"
-          ]
+          "columns": ["family_id", "user_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2323,10 +2285,7 @@
       "compositePrimaryKeys": {
         "devices_user_id_device_id_pk": {
           "name": "devices_user_id_device_id_pk",
-          "columns": [
-            "user_id",
-            "device_id"
-          ]
+          "columns": ["user_id", "device_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2543,9 +2502,7 @@
         "sessions_refresh_hash_unique": {
           "name": "sessions_refresh_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "refresh_hash"
-          ]
+          "columns": ["refresh_hash"]
         }
       },
       "policies": {},
@@ -2688,9 +2645,7 @@
         "users_phone_unique": {
           "name": "users_phone_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "phone"
-          ]
+          "columns": ["phone"]
         }
       },
       "policies": {},
@@ -3113,12 +3068,8 @@
           "tableFrom": "transactions",
           "tableTo": "categories",
           "schemaTo": "ledger",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3127,12 +3078,8 @@
           "tableFrom": "transactions",
           "tableTo": "accounts",
           "schemaTo": "ledger",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3141,12 +3088,8 @@
           "tableFrom": "transactions",
           "tableTo": "accounts",
           "schemaTo": "ledger",
-          "columnsFrom": [
-            "to_account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["to_account_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3204,11 +3147,7 @@
       "compositePrimaryKeys": {
         "delivery_stats_day_channel_kind_pk": {
           "name": "delivery_stats_day_channel_kind_pk",
-          "columns": [
-            "day",
-            "channel",
-            "kind"
-          ]
+          "columns": ["day", "channel", "kind"]
         }
       },
       "uniqueConstraints": {},
@@ -3520,10 +3459,7 @@
       "compositePrimaryKeys": {
         "erase_progress_request_id_module_pk": {
           "name": "erase_progress_request_id_module_pk",
-          "columns": [
-            "request_id",
-            "module"
-          ]
+          "columns": ["request_id", "module"]
         }
       },
       "uniqueConstraints": {},
@@ -3932,10 +3868,7 @@
       "compositePrimaryKeys": {
         "health_samples_key_at_pk": {
           "name": "health_samples_key_at_pk",
-          "columns": [
-            "key",
-            "at"
-          ]
+          "columns": ["key", "at"]
         }
       },
       "uniqueConstraints": {},
@@ -4016,10 +3949,7 @@
       "compositePrimaryKeys": {
         "rate_limits_key_window_start_pk": {
           "name": "rate_limits_key_window_start_pk",
-          "columns": [
-            "key",
-            "window_start"
-          ]
+          "columns": ["key", "window_start"]
         }
       },
       "uniqueConstraints": {},
@@ -4196,12 +4126,8 @@
           "tableFrom": "outbox_deliveries",
           "tableTo": "outbox",
           "schemaTo": "platform",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4209,10 +4135,7 @@
       "compositePrimaryKeys": {
         "outbox_deliveries_event_id_handler_pk": {
           "name": "outbox_deliveries_event_id_handler_pk",
-          "columns": [
-            "event_id",
-            "handler"
-          ]
+          "columns": ["event_id", "handler"]
         }
       },
       "uniqueConstraints": {},
@@ -4225,54 +4148,27 @@
     "families.role": {
       "name": "role",
       "schema": "families",
-      "values": [
-        "owner",
-        "admin",
-        "member",
-        "viewer"
-      ]
+      "values": ["owner", "admin", "member", "viewer"]
     },
     "ledger.account_type": {
       "name": "account_type",
       "schema": "ledger",
-      "values": [
-        "cash",
-        "bkash",
-        "nagad",
-        "rocket",
-        "upay",
-        "bank",
-        "card",
-        "other"
-      ]
+      "values": ["cash", "bkash", "nagad", "rocket", "upay", "bank", "card", "other"]
     },
     "ledger.category_kind": {
       "name": "category_kind",
       "schema": "ledger",
-      "values": [
-        "expense",
-        "income"
-      ]
+      "values": ["expense", "income"]
     },
     "ledger.txn_source": {
       "name": "txn_source",
       "schema": "ledger",
-      "values": [
-        "manual",
-        "ai_text",
-        "sms",
-        "voice",
-        "receipt"
-      ]
+      "values": ["manual", "ai_text", "sms", "voice", "receipt"]
     },
     "ledger.txn_type": {
       "name": "txn_type",
       "schema": "ledger",
-      "values": [
-        "expense",
-        "income",
-        "transfer"
-      ]
+      "values": ["expense", "income", "transfer"]
     }
   },
   "schemas": {

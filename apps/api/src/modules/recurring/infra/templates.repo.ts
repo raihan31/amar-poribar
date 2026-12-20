@@ -1,7 +1,7 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { Tx } from "../../../platform/events/bus.js";
-import { recurringSkips, recurringTemplates } from "../schema.js";
+import { recurringSkips, recurringTemplates, remindersSent } from "../schema.js";
 
 export type Template = typeof recurringTemplates.$inferSelect;
 export type NewTemplate = typeof recurringTemplates.$inferInsert;
@@ -14,6 +14,17 @@ export const templatesRepo = {
 
   listActive(x: Executor): Promise<Template[]> {
     return x.select().from(recurringTemplates).where(eq(recurringTemplates.active, true));
+  },
+
+  /** Active templates in id order after the cursor; the keyset page for the reminder job. */
+  listActivePage(x: Executor, after: string | null, limit: number): Promise<Template[]> {
+    const active = eq(recurringTemplates.active, true);
+    return x
+      .select()
+      .from(recurringTemplates)
+      .where(after ? and(active, gt(recurringTemplates.id, after)) : active)
+      .orderBy(asc(recurringTemplates.id))
+      .limit(limit);
   },
 
   async insert(x: Executor, values: NewTemplate): Promise<Template> {
@@ -72,5 +83,17 @@ export const templatesRepo = {
     await x
       .delete(recurringSkips)
       .where(and(eq(recurringSkips.templateId, templateId), eq(recurringSkips.month, month)));
+  },
+};
+
+export const remindersSentRepo = {
+  /** Records one sent reminder; true only for the caller that inserted it (others lose the race and send nothing). */
+  async tryInsert(x: Executor, templateId: string, month: string, kind: "before" | "due"): Promise<boolean> {
+    const rows = await x
+      .insert(remindersSent)
+      .values({ templateId, month, kind })
+      .onConflictDoNothing()
+      .returning({ templateId: remindersSent.templateId });
+    return rows.length > 0;
   },
 };
