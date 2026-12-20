@@ -85,7 +85,7 @@ Maintained by `tools/orchestrate/progress.mjs`. Status: todo, doing, done (accep
 | T-AI-07 | M5 | done | d800a43 | 2026-12-19 | merged into m5; verify --full OK |
 | T-REP-01 | M2 | done | 2c3538f | 2026-11-11 |  |
 | T-REP-02 | M7 | done | f5f0b23a6 | 2026-12-20 | merged into m7; verify --full ok |
-| T-REP-03 | M7 | todo |  |  |  |
+| T-REP-03 | M7 | done | 5b29334a0 | 2026-12-20 | merged into m7; verify --full ok |
 | T-REP-04 | M7 | done | 3ee2ab1 | 2026-12-19 | merged into m7; verify --full ok |
 | T-REP-05 | M7 | done | 0ca2af3 | 2026-12-20 | merged into m7, verify ok |
 | T-SYNC-01 | M4 | done | 6b67889 | 2026-12-19 | merged into m4; verify --full ok |
