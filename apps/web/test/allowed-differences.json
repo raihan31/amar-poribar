@@ -88,5 +88,15 @@
     "screen": "Chat",
     "string": "হ্যাঁ, দুই কেজি নিন",
     "reason": "Sample message text; real bubbles show what family members wrote."
+  },
+  {
+    "screen": "Plans",
+    "string": "পরিবার প্লাস",
+    "reason": "Plan names come from GET /v1/plans (nameBn), editable by staff."
+  },
+  {
+    "screen": "Plans",
+    "string": "প্রবাসী",
+    "reason": "Plan names come from GET /v1/plans (nameBn), editable by staff."
   }
 ]
