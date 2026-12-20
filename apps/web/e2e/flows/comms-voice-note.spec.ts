@@ -25,8 +25,13 @@ test.describe("voice note flow", () => {
     await a.goto(`/voice-note?cid=${t.conversationId}`);
     // First use: the storage notice, then the recorder.
     await a.getByRole("button", { name: "বুঝেছি" }).click();
-    await a.getByRole("button", { name: "রেকর্ড শুরু করুন" }).click();
-    await expect(a.getByText("রেকর্ড হচ্ছে")).toBeVisible();
+    // The microphone permission is already granted, so the recorder may start by itself (useAutoStart) and take the
+    // start button away mid-click; either way recording must be running afterwards.
+    const startButton = a.getByRole("button", { name: "রেকর্ড শুরু করুন" });
+    const recording = a.getByText("রেকর্ড হচ্ছে");
+    await expect(startButton.or(recording)).toBeVisible();
+    if (!(await recording.isVisible())) await startButton.click({ timeout: 3000 }).catch(() => {});
+    await expect(recording).toBeVisible();
     await expect(a.getByRole("timer")).toHaveText(/[১-৯1-9]/, { timeout: 10_000 });
     await checkA11y(a);
     await a.getByRole("button", { name: "থামুন, শুনুন" }).click();
