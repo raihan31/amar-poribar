@@ -316,6 +316,13 @@
       "when": 1797723050626,
       "tag": "0044_merchant_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797724567239,
+      "tag": "0045_shopping_realtime",
+      "breakpoints": true
     }
   ]
 }

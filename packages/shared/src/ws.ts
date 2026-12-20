@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ShoppingItemSchema } from "./schemas/shopping.js";
 
 /**
  * WebSocket frames of `GET /v1/ws` (SRS §5.4). The API validates client frames with these schemas;
@@ -86,7 +87,11 @@ export const WsPresenceFrameSchema = frame("presence", { userId: Uuid, online: z
 /** Same type in both directions: the client sends `conversationId`, the server adds `userId`. */
 export const WsTypingFrameSchema = frame("typing", { conversationId: Uuid, userId: Uuid });
 export const WsInboxFrameSchema = frame("inbox", { item: z.record(z.string(), z.unknown()) });
-export const WsShoppingItemFrameSchema = frame("shopping.item", { item: z.record(z.string(), z.unknown()) });
+export const WsShoppingItemFrameSchema = frame("shopping.item", {
+  listId: Uuid,
+  item: ShoppingItemSchema,
+  op: z.enum(["upsert", "delete"]),
+});
 
 // ----- client to server -----
 
