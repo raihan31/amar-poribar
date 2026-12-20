@@ -5,22 +5,31 @@ import { parseOr400 } from "../../../platform/errors.js";
 import { currentDhakaMonth } from "../../../platform/time/month.js";
 import type { ReportingDeps } from "../app/deps.js";
 import { monthSummary } from "../app/month-summary.js";
+import { cachedMonthSummary, type SummaryCache } from "../app/summary-cache.js";
 import { remittances } from "../app/remittances.js";
 import { docs } from "../../../platform/http/responses.js";
 
 type FamilyParams = { Params: { familyId: string } };
 
-export function reportsRoutes(app: FastifyInstance, deps: ReportingDeps) {
+export function reportsRoutes(app: FastifyInstance, deps: ReportingDeps, cache: SummaryCache) {
   const opts = { preHandler: app.authenticate };
 
   app.get<FamilyParams>(
     "/v1/families/:familyId/reports/summary",
     { ...opts, schema: docs.object },
-    async (req): Promise<MonthSummary> => {
+    async (req, reply): Promise<MonthSummary> => {
       const { familyId } = req.params;
       await deps.families.requireRole(familyId, req.user.sub, "viewer");
       const { month = currentDhakaMonth() } = parseOr400(z.object({ month: MonthSchema.optional() }), req.query);
-      return monthSummary(deps, familyId, req.user.sub, month);
+      const { summary, hit } = await cachedMonthSummary(
+        cache,
+        () => monthSummary(deps, familyId, req.user.sub, month),
+        familyId,
+        req.user.sub,
+        month,
+      );
+      void reply.header("X-Cache", hit ? "hit" : "miss");
+      return summary;
     },
   );
 

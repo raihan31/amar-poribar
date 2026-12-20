@@ -3,6 +3,8 @@ import { registerProcessing } from "../../platform/processing-registry.js";
 import type { ModuleDefinition } from "../../platform/module.js";
 import type { ReportingDeps } from "./app/deps.js";
 import { monthSummary } from "./app/month-summary.js";
+import { registerSummaryBusting } from "./app/on-ledger-changed.js";
+import { SummaryCache } from "./app/summary-cache.js";
 import { exportRoutes } from "./http/export-routes.js";
 import { reportsRoutes } from "./http/report-routes.js";
 export * from "./events.js";
@@ -27,7 +29,9 @@ export const reportingModule: ModuleDefinition<ReportingFacade> = {
     const { families, ledger } = ctx.facades;
     if (!families || !ledger) throw new Error("reporting: families and ledger must be registered first");
     const deps: ReportingDeps = { families, ledger };
-    reportsRoutes(app, deps);
+    const cache = new SummaryCache(() => ctx.clock().getTime());
+    registerSummaryBusting(ctx.bus, cache);
+    reportsRoutes(app, deps, cache);
     exportRoutes(app, deps, ctx.flags);
     return {
       name: "reporting",
