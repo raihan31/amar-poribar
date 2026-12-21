@@ -150,6 +150,7 @@ jobs:
   mobile-emulator:
     name: mobile-emulator
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Runs on pushes to main, and on pull requests only when apps/mobile changed.
     steps:
       - uses: actions/checkout@v4
@@ -202,7 +203,7 @@ jobs:
           working-directory: apps/mobile
           # No integration_test folder exists until the first flow lands.
           script: |
-            if [ -d integration_test ]; then flutter test integration_test; else echo "no integration_test yet"; fi
+            tool/run_integration.sh
 
   mobile-size:
     name: mobile-size

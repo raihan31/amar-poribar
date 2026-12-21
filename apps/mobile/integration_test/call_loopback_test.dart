@@ -59,8 +59,13 @@ void main() {
       }
     });
 
-    await caller.start(video: true, servers: servers);
-    await callee.start(video: true, servers: servers);
+    // Fail fast when the camera or microphone permission is missing (the system dialog would block forever).
+    await caller
+        .start(video: true, servers: servers)
+        .timeout(const Duration(seconds: 30));
+    await callee
+        .start(video: true, servers: servers)
+        .timeout(const Duration(seconds: 30));
     final offer = await caller.createOffer();
     final answer = await callee.createAnswer(offer);
     await caller.setRemoteAnswer(answer);

@@ -63,7 +63,7 @@ step flutter test --coverage
 step dart run tool/check_coverage.dart 70 lib/domain lib/data lib/core coverage/lcov.info
 
 if [ "$with_integration" = 1 ]; then
-  step flutter test integration_test -d emulator
+  step tool/run_integration.sh emulator
 fi
 
 if [ "$with_size" = 1 ]; then
