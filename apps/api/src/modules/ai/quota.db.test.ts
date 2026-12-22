@@ -74,6 +74,7 @@ async function harness(
     db,
     config: undefined,
     clock: () => clock.now,
+    jobs: { register() {} },
     flags: { isOn: async (n: string) => n === "billing" && !!opts.flagsOn },
     facades: {
       families: {
@@ -81,7 +82,12 @@ async function harness(
         getAiQuota: async () => ({ quotaMonth: opts.quota, plan: "free" }),
       },
       billing: { entitlements: async () => ({ features: opts.billingFeatures ?? {} }) },
-      ledger: { listCategories: async () => [], getMonthTotals: async () => ({}), askQueries: () => ({}) },
+      ledger: {
+        listCategories: async () => [],
+        matchMerchantRule: async () => null,
+        getMonthTotals: async () => ({}),
+        askQueries: () => ({}),
+      },
     },
   } as unknown as ModuleContext;
   await createAiModule({ client }).register(app, ctx);
@@ -201,12 +207,18 @@ describe("ai quota usage (db)", () => {
         db,
         config: undefined,
         clock: () => NOW,
+        jobs: { register() {} },
         facades: {
           families: {
             requireRole: async () => ({ role: "owner", family: { id: "f", name: "f", role: "owner" } }),
             getAiQuota: async () => ({ quotaMonth: 2, plan: "free" }),
           },
-          ledger: { listCategories: async () => [], getMonthTotals: async () => ({}), askQueries: () => ({}) },
+          ledger: {
+            listCategories: async () => [],
+            matchMerchantRule: async () => null,
+            getMonthTotals: async () => ({}),
+            askQueries: () => ({}),
+          },
         },
       } as unknown as ModuleContext;
       const facade = await createAiModule({ client: fakeClient }).register(app, ctx);

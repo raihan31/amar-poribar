@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import { useT } from "@/lib/i18n/useT";
+import { unregisterPush } from "@/lib/push/messaging";
 import { FamilyHome } from "../family/FamilyHome";
 import { LoginForm } from "./LoginForm";
 
@@ -16,7 +17,9 @@ export function AuthGate() {
   }, []);
 
   const onLogout = () => {
-    api("/api/auth/logout", { method: "POST", body: {} })
+    // The device is removed while the session is still valid (FR-AUTH-11).
+    unregisterPush()
+      .then(() => api("/api/auth/logout", { method: "POST", body: {} }))
       .catch(() => undefined)
       .finally(() => setAuthed(false));
   };

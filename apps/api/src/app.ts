@@ -20,6 +20,7 @@ import type { ModuleContext } from "./platform/module.js";
 import { registerOpenApi } from "./platform/openapi/plugin.js";
 import { apiVersion } from "./platform/openapi/version.js";
 import { createPorts, type Ports } from "./platform/ports/index.js";
+import { createPrivacyHooks, type PrivacyHooks } from "./platform/privacy-hooks.js";
 import { DbLimiter, MemoryLimiter, type Limiter } from "./platform/rate-limit/limiter.js";
 import { rateLimitPlugin } from "./platform/rate-limit/plugin.js";
 import { PgFanout, type Fanout } from "./platform/realtime/fanout.js";
@@ -47,6 +48,8 @@ export interface AppDeps {
   clock?: () => Date;
   /** Drain the outbox continuously (ROLE=worker|all in the server). Needs `sql`. */
   outboxLoop?: boolean;
+  /** Pre-filled privacy hook registry (tests add stub hooks); the app creates an empty one when absent. */
+  privacyHooks?: PrivacyHooks;
   /** Share an event bus the caller can drain (tests); the app creates its own when absent. */
   bus?: EventBus;
 }
@@ -103,7 +106,10 @@ export async function buildApp({ config, db, deps = {} }: BuildAppOptions) {
   const ports = createPorts(config, deps.ports);
 
   const allowed = config.corsOrigins;
-  await app.register(cors, { origin: config.isProd ? (allowed.length ? allowed : false) : true });
+  await app.register(cors, {
+    origin: config.isProd ? (allowed.length ? allowed : false) : true,
+    exposedHeaders: ["x-staff-token"],
+  });
   // Swagger must come before any route so its onRoute hook sees them all.
   await registerOpenApi(app, { version: apiVersion(), expose: !config.isProd || config.openapiPublic });
   await app.register(rateLimitPlugin, { limiter });
@@ -119,8 +125,16 @@ export async function buildApp({ config, db, deps = {} }: BuildAppOptions) {
     db,
     config: {
       ...config,
-      metrics: { ledgerPurged: (n: number) => metrics.ledgerPurged.inc(n) },
-      ai: { client: deps.anthropic ?? aiClientFor(config), model: config.aiModel },
+      metrics: {
+        ledgerPurged: (n: number) => metrics.ledgerPurged.inc(n),
+        aiCeilingHit: () => metrics.aiDailyCeilingHits.inc(),
+      },
+      ai: {
+        client: deps.anthropic ?? aiClientFor(config),
+        model: config.aiModel,
+        priceInPerMtokBdt: config.aiPriceInPerMtokBdt,
+        priceOutPerMtokBdt: config.aiPriceOutPerMtokBdt,
+      },
     },
     logger,
     bus,
@@ -130,6 +144,7 @@ export async function buildApp({ config, db, deps = {} }: BuildAppOptions) {
     limiter,
     realtime: undefined,
     ports,
+    privacyHooks: deps.privacyHooks ?? createPrivacyHooks(),
     clock: deps.clock ?? (() => new Date()),
     facades: {},
   };

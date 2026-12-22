@@ -36,6 +36,33 @@ export const familiesRepo = {
     return before.status;
   },
 
+  async setScheduledDeletion(x: Executor, familyId: string, at: Date | null): Promise<void> {
+    await x.update(families).set({ scheduledDeletionAt: at }).where(eq(families.id, familyId));
+  },
+
+  /** Memberless families whose deletion date has passed. */
+  async dueForDeletion(x: Executor, now: Date): Promise<string[]> {
+    const rows = await x
+      .select({ id: families.id })
+      .from(families)
+      .where(
+        and(
+          lt(families.scheduledDeletionAt, now),
+          notExists(
+            x
+              .select({ one: sql`1` })
+              .from(familyMembers)
+              .where(eq(familyMembers.familyId, families.id)),
+          ),
+        ),
+      );
+    return rows.map((r) => r.id);
+  },
+
+  async deleteFamily(x: Executor, familyId: string): Promise<void> {
+    await x.delete(families).where(eq(families.id, familyId));
+  },
+
   async aiQuota(x: Executor, familyId: string): Promise<{ quotaMonth: number; plan: string } | null> {
     const [row] = await x
       .select({ quotaMonth: families.aiQuotaMonth, plan: families.plan })
@@ -155,6 +182,8 @@ export const familiesRepo = {
     x: Executor,
     f: {
       query?: string | undefined;
+      /** Users whose phone matched the query; a family matches when one of them is its owner. */
+      ownerUserIds?: string[] | undefined;
       status?: string | undefined;
       plan?: string | undefined;
       cursor?: { createdAt: Date; id: string } | undefined;
@@ -163,7 +192,16 @@ export const familiesRepo = {
   ) {
     const created = sql`date_trunc('milliseconds', ${families.createdAt})`;
     const conds: SQL[] = [];
-    if (f.query) conds.push(ilike(families.name, `%${f.query.replace(/[\\%_]/g, "\\$&")}%`));
+    if (f.query) {
+      const byName = ilike(families.name, `%${f.query.replace(/[\\%_]/g, "\\$&")}%`);
+      const owned = f.ownerUserIds?.length
+        ? sql`exists (select 1 from ${familyMembers} m where m.family_id = ${families.id} and m.role = 'owner' and m.user_id in (${sql.join(
+            f.ownerUserIds.map((id) => sql`${id}::uuid`),
+            sql`, `,
+          )}))`
+        : undefined;
+      conds.push((owned ? or(byName, owned) : byName)!);
+    }
     if (f.status) conds.push(eq(families.status, f.status));
     if (f.plan) conds.push(eq(families.plan, f.plan));
     if (f.cursor)
@@ -187,6 +225,24 @@ export const familiesRepo = {
   async countFamilies(x: Executor): Promise<number> {
     const [row] = await x.select({ n: count() }).from(families);
     return row?.n ?? 0;
+  },
+
+  /** Totals and per-week creation counts (Dhaka weeks, Monday start) since `since`; counts only (FR-ADM-02). */
+  async overviewStats(
+    x: Executor,
+    since: Date,
+  ): Promise<{ families: number; members: number; weekly: { weekStart: string; count: number }[] }> {
+    const week = sql<string>`to_char(date_trunc('week', "families"."families"."created_at" + interval '6 hours'), 'YYYY-MM-DD')`;
+    const [weekly, fam, mem] = await Promise.all([
+      x
+        .select({ weekStart: sql<string>`${week}`.as("week_start"), count: count() })
+        .from(families)
+        .where(sql`${families.createdAt} >= ${since.toISOString()}::timestamptz`)
+        .groupBy(sql`week_start`),
+      x.select({ n: count() }).from(families),
+      x.select({ n: count() }).from(familyMembers),
+    ]);
+    return { families: fam[0]?.n ?? 0, members: mem[0]?.n ?? 0, weekly };
   },
 
   /** Families that have no member with the owner role. */

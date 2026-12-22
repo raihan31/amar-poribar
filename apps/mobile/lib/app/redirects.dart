@@ -27,6 +27,7 @@ class Routes {
   static const buzzIncoming = '/buzz/incoming/:nudgeId';
   static const conversation = '/talk/:conversationId';
   static const voiceNote = '/voice-note/:conversationId';
+  static const videoMessage = '/talk/:conversationId/video';
   static const call = '/call/:callId';
   static const add = '/add';
   static const addVoice = '/add/voice';
@@ -48,6 +49,8 @@ class Routes {
   static const reports = '/reports';
   static const remit = '/remit';
   static const plans = '/plans';
+  static const invoices = '/plans/invoices';
+  static const billingReturn = '/billing/return';
   static const dhar = '/dhar';
   static const families = '/families';
   static const notifications = '/notifications';
@@ -141,14 +144,14 @@ String? redirect(Ref ref, GoRouterState state) {
 
   final onEntryPage = _signedOutPages.contains(path) ||
       path == Routes.sessionExpired ||
-      path == Routes.consent;
+      (path == Routes.consent && uri.queryParameters['mode'] != 'create');
   if (onEntryPage) {
     if (!ref.read(tutorialDoneProvider)) return Routes.tutorial;
     return _safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
 
   // A Viewer cannot write to the ledger (FR-FAM-03); the screen checks again when the role loads.
-  if (path == Routes.add) {
+  if (path == Routes.add || path.startsWith('${Routes.add}/')) {
     final role = ref.read(currentRoleFutureProvider).valueOrNull;
     if (role != null && !role.canWriteLedger) return Routes.home;
   }

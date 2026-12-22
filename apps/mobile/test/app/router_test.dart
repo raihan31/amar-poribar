@@ -8,7 +8,11 @@ import 'package:amar_poribar/data/auth/session_manager.dart';
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:amar_poribar/data/database/database.dart';
 import 'package:amar_poribar/data/database/local_store.dart';
+import 'package:amar_poribar/domain/models/role.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
+import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
+import 'package:amar_poribar/features/chat/state/chat_providers.dart';
+import 'package:amar_poribar/features/family/state/family_providers.dart';
 import 'package:amar_poribar/presentation/providers/auth_provider.dart';
 import 'package:amar_poribar/presentation/providers/providers.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +20,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../helpers/fake_realtime_server.dart';
 
 class _Api extends Mock implements ApiClient {}
 
@@ -56,10 +62,24 @@ Widget _scrolling(String name) => Scaffold(
       ),
     );
 
+final _manyConversations = [
+  for (var i = 0; i < 30; i++)
+    ConversationSummary(
+      id: 'c$i',
+      familyId: 'f1',
+      kind: 'direct',
+      title: 'সদস্য $i',
+      otherUserId: 'u$i',
+      lastPreview: 'বার্তা $i',
+      lastAt: DateTime.utc(2026, 11, 1, 0, i).toIso8601String(),
+    ),
+];
+
 Future<(GoRouter, FakeAuth, ProviderContainer)> _pump(
   WidgetTester tester, {
   AuthState auth = _signedOut,
   bool welcomeDone = false,
+  List<Override> overrides = const [],
 }) async {
   final store = await LocalStore.open(AppDatabase.memory());
   final fake = FakeAuth()..set(auth);
@@ -69,9 +89,16 @@ Future<(GoRouter, FakeAuth, ProviderContainer)> _pump(
       authProvider.overrideWith((ref) => fake),
       tokenStoreProvider.overrideWithValue(_MemoryTokens()),
       welcomeDoneProvider.overrideWith((ref) => welcomeDone),
+      ...overrides,
       placeholderBuilderProvider.overrideWithValue(_scrolling),
       // No database streams in widget tests (see defaultFakes).
       spokenAlertWiringProvider.overrideWith((ref) {}),
+      // The app opens the realtime socket while signed in (T-MOB-44 wiring).
+      ...realtimeFakes(FakeRealtimeServer()),
+      // The কথা tab (T-MOB-38) with enough conversations to scroll.
+      chatRepositoryProvider.overrideWithValue(
+        FakeChatRepository(conversations: _manyConversations),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -88,6 +115,24 @@ Future<(GoRouter, FakeAuth, ProviderContainer)> _pump(
 String _loc(GoRouter r) => r.routerDelegate.currentConfiguration.uri.toString();
 
 void main() {
+  testWidgets('a viewer is sent home from every /add route (T-MOB-59)',
+      (tester) async {
+    final (router, _, _) = await _pump(
+      tester,
+      auth: _signedIn,
+      overrides: [
+        currentRoleFutureProvider
+            .overrideWith((ref) async => FamilyRole.viewer),
+      ],
+    );
+    await tester.pumpAndSettle();
+    for (final path in ['/add', '/add/voice', '/add/sms', '/add/category']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/home', reason: path);
+    }
+  });
+
   testWidgets('signed out goes to /welcome, or /login once welcome is done',
       (tester) async {
     final (router, _, _) = await _pump(tester);

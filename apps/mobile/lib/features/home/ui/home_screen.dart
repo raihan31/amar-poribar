@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../../core/money/numeral_style_provider.dart';
 import '../../../core/speech/bangla_words.dart';
 import '../../../core/theme/dark_tokens.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../data/sync/sync_state.dart';
 import '../../../domain/models/member.dart';
 import '../../../domain/models/role.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -17,8 +20,11 @@ import '../../../ui/banner_strip.dart';
 import '../../../ui/big_button.dart';
 import '../../../ui/listen_button.dart';
 import '../../../ui/member_avatar.dart';
+import '../../buzz/ui/full_screen_guide.dart';
+import '../../call/ui/call_picker_sheet.dart';
 import '../../family/state/family_providers.dart';
 import '../../notifications/state/inbox_providers.dart';
+import '../../privacy/ui/delete_account_screen.dart';
 import '../data/home_repository.dart';
 import '../state/home_providers.dart';
 import 'simple_home_screen.dart';
@@ -140,6 +146,7 @@ class _NormalHome extends ConsumerWidget {
     final isViewer = role == FamilyRole.viewer &&
         ref.watch(currentRoleFutureProvider).hasValue;
     final offline = ref.watch(homeOfflineProvider);
+    final pending = ref.watch(syncStateProvider).pendingCount;
     final members = ref.watch(membersProvider).valueOrNull ?? const <Member>[];
     final me = ref.watch(myUserIdProvider).valueOrNull;
     final myName = members
@@ -155,7 +162,20 @@ class _NormalHome extends ConsumerWidget {
         child: Column(
           children: [
             if (offline)
-              BannerStrip(kind: BannerKind.warn, text: l10n.home_offline),
+              BannerStrip(
+                kind: BannerKind.warn,
+                text: pending > 0
+                    ? l10n.home_offlinePending(
+                        ref.watch(numeralStyleProvider) == NumeralStyle.bangla
+                            ? toBanglaDigits('$pending')
+                            : '$pending',
+                      )
+                    : l10n.home_offline,
+                actionLabel: l10n.sync_title,
+                onAction: () => context.push(Routes.sync),
+              ),
+            const FullScreenGuideStrip(),
+            const PendingErasureBanner(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => ref.read(homeRefreshProvider)(),
@@ -216,7 +236,8 @@ class _NormalHome extends ConsumerWidget {
                               icon: Icons.videocam_outlined,
                               bg: pal.tileBg,
                               fg: pal.onTile,
-                              onTap: () => context.push(_callPicker()),
+                              onTap: () =>
+                                  unawaited(showCallPicker(context, ref)),
                             ),
                           ),
                         ],
@@ -236,11 +257,6 @@ class _NormalHome extends ConsumerWidget {
     );
   }
 }
-
-String _callPicker([String? to]) => Uri(
-      path: '/call/new',
-      queryParameters: to == null ? null : {'to': to},
-    ).toString();
 
 class _Header extends ConsumerWidget {
   const _Header({required this.greeting, required this.pal});
@@ -645,14 +661,14 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _AvatarRow extends StatelessWidget {
+class _AvatarRow extends ConsumerWidget {
   const _AvatarRow({required this.members, required this.scheme});
 
   final List<Member> members;
   final ColorScheme scheme;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -667,12 +683,12 @@ class _AvatarRow extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 10),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => _openMemberSheet(context, m),
+                      onTap: () => _openMemberSheet(context, ref, m),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minWidth: 56),
                         child: Column(
                           children: [
-                            MemberAvatar(m: m, online: m.online),
+                            MemberAvatar(m: m, live: true),
                             const SizedBox(height: 2),
                             Text(
                               m.name,
@@ -708,7 +724,7 @@ class _AvatarRow extends StatelessWidget {
   }
 }
 
-void _openMemberSheet(BuildContext context, Member m) {
+void _openMemberSheet(BuildContext context, WidgetRef ref, Member m) {
   final l10n = context.l10n;
   showModalBottomSheet<void>(
     context: context,
@@ -754,7 +770,7 @@ void _openMemberSheet(BuildContext context, Member m) {
               height: 56,
               onPressed: () {
                 Navigator.of(sheet).pop();
-                context.push(_callPicker(m.userId));
+                unawaited(startCallAndOpen(context, ref, m.userId));
               },
             ),
           ],

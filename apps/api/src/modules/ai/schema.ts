@@ -1,4 +1,4 @@
-import { bigint, boolean, integer, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, integer, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const aiSchema = pgSchema("ai");
 
@@ -35,4 +35,16 @@ export const aiSummaries = aiSchema.table(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.familyId, t.month, t.locale, t.factsHash] })],
+);
+
+/** Requests per family and Dhaka day: the daily cost ceiling (FR-AI-15). Purged after 40 days. */
+export const aiUsageDaily = aiSchema.table(
+  "ai_usage_daily",
+  {
+    // families.families.id
+    familyId: uuid("family_id").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    requests: integer("requests").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.familyId, t.day] })],
 );

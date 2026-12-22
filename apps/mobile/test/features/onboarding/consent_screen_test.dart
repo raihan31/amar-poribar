@@ -20,6 +20,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_realtime_server.dart';
+
 import '../../helpers/fake_voice_service.dart';
 import '../../helpers/pump_app.dart';
 
@@ -235,6 +237,8 @@ void main() {
           placeholderBuilderProvider.overrideWithValue(
             (n) => Scaffold(body: Text('PLACEHOLDER $n')),
           ),
+          // The app opens the realtime socket while signed in (T-MOB-44 wiring).
+          ...realtimeFakes(FakeRealtimeServer()),
         ],
       );
       addTearDown(container.dispose);

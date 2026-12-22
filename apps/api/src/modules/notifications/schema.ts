@@ -64,6 +64,12 @@ export const preferences = notificationsSchema.table("preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Last run of each scheduled sweep, so a run covers exactly the window since the previous one (T-NOTIF-08). */
+export const jobState = notificationsSchema.table("job_state", {
+  name: text("name").primaryKey(),
+  lastRunAt: timestamp("last_run_at", { withTimezone: true }).notNull(),
+});
+
 /** Per-day delivery counters by channel and kind, read by the admin dashboard (T-ADM-12). */
 export const deliveryStats = notificationsSchema.table(
   "delivery_stats",

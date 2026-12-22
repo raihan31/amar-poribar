@@ -1,5 +1,17 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, index, pgSchema, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  pgSchema,
+  real,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { ACCOUNT_TYPES } from "@amar-poribar/shared";
 
 export const ledgerSchema = pgSchema("ledger");
@@ -71,6 +83,10 @@ export const transactions = ledgerSchema.table(
     trxId: text("trx_id"),
     source: txnSourceEnum("source").notNull().default("manual"),
     aiConfidence: real("ai_confidence"),
+    /** Object key of the receipt photo (T-LED-09); not synced, so changing it never stamps a change. */
+    attachmentKey: text("attachment_key"),
+    /** Children of one split receipt share this id; there is no parent row (T-LED-10). */
+    splitGroupId: uuid("split_group_id"),
     isPrivate: boolean("is_private").notNull().default(false),
     // identity.users.id
     createdBy: uuid("created_by").notNull(),
@@ -85,6 +101,7 @@ export const transactions = ledgerSchema.table(
   },
   (t) => [
     check("transfer_needs_destination", sql`(${t.type} = 'transfer') = (${t.toAccountId} is not null)`),
+    index("txn_family_split_idx").on(t.familyId, t.splitGroupId),
     index("txn_family_seq_idx").on(t.familyId, t.syncSeq),
     index("txn_family_time_idx")
       .on(t.familyId, t.occurredAt.desc(), t.id.desc())
@@ -98,3 +115,32 @@ export const transactions = ledgerSchema.table(
 
 /** Use in every UPDATE of `transactions` so sync clients see the change. */
 export const bumpSyncSeq = sql`nextval('ledger.txn_sync_seq')`;
+
+/**
+ * Per family, the highest `sync_seq` the purge job has hard-deleted (T-SYNC-03). A device whose sync cursor is
+ * below it may hold rows whose tombstones are gone, so it must do a full resync.
+ */
+export const purgeMarks = ledgerSchema.table("purge_marks", {
+  familyId: uuid("family_id").primaryKey(),
+  purgedThroughSeq: bigint("purged_through_seq", { mode: "number" }).notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const merchantRules = ledgerSchema.table(
+  "merchant_rules",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // families.families.id
+    familyId: uuid("family_id").notNull(),
+    pattern: text("pattern").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
+    // identity.users.id
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    hits: integer("hits").notNull().default(0),
+    lastHitAt: timestamp("last_hit_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("merchant_rules_family_pattern_uidx").on(t.familyId, t.pattern)],
+);

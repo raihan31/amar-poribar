@@ -55,6 +55,11 @@ function setup() {
 }
 
 describe("settings page", () => {
+  it("links to the notification inbox", () => {
+    setup();
+    expect(screen.getByRole("link", { name: T("inbox.title") })).toHaveAttribute("href", "/notifications");
+  });
+
   it("simple mode toggles data-simple and persists", async () => {
     setup();
     await screen.findByRole("checkbox", { name: T("set.reminder") });

@@ -46,13 +46,17 @@ class SyncResponse {
   final int applied;
   final List<SyncRejected> rejected;
   final List<Map<String, dynamic>> changes;
+
+  /// True when the server answered a full download (request cursor null).
+  final bool snapshot;
   const SyncResponse(
     this.cursor,
     this.more,
     this.applied,
     this.rejected,
-    this.changes,
-  );
+    this.changes, {
+    this.snapshot = false,
+  });
 
   factory SyncResponse.fromJson(Map<String, dynamic> j) => SyncResponse(
         j['cursor'] as String,
@@ -68,6 +72,7 @@ class SyncResponse {
           ).transactions)
             c.toJson(),
         ],
+        snapshot: (j['snapshot'] as bool?) ?? false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -76,5 +81,6 @@ class SyncResponse {
         'cursor': cursor,
         'more': more,
         'rejected': [for (final r in rejected) r.toJson()],
+        'snapshot': snapshot,
       };
 }

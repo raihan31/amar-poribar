@@ -1,4 +1,5 @@
 import { isUnavailablePort } from "../../platform/ports/index.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT, RETENTION_TEXT } from "../../platform/processing-registry.js";
 import type { SmsGateway as SmsPort } from "../../platform/ports/sms-gateway.js";
 import type { SmsGateway as ProviderGateway } from "./infra/sms/sms-gateway.js";
 import { randomUUID } from "node:crypto";
@@ -26,13 +27,20 @@ import { createSessionService } from "./app/session-service.js";
 import { createSessionRepo } from "./infra/session-repo.js";
 import { registerAuthenticate } from "./http/authenticate.js";
 import { registerJwt } from "./infra/jwt.js";
+import { registerIdentityEraseHook } from "./app/privacy-hooks.js";
+import { eraseUser } from "./app/erase-user.js";
+import { revokeAllSessions } from "./infra/revoke-all-sessions.js";
+import { cancelErasure, markErasureRequested } from "./app/erasure-state.js";
+import { getOtpHealth, type OtpHealth } from "./infra/otp-health.js";
+import { findUserIdsByPhoneSuffix } from "./infra/phone-suffix.js";
+import { createErasureRepo } from "./infra/erasure-repo.js";
 import { createUserRepo } from "./infra/user-repo.js";
 export * from "./events.js";
 
-export type { UserBasics };
+export type { UserBasics, OtpHealth };
 export type { UserId, UserSummary, UserWithPhone } from "./app/get-user.js";
 export type { DeviceToken };
-export { maskPhone, POLICY_VERSION };
+export { maskPhone, POLICY_VERSION, revokeAllSessions };
 
 /** Public surface of the identity module. Other modules may import only this file (SRS R1). */
 export interface IdentityFacade {
@@ -40,6 +48,8 @@ export interface IdentityFacade {
   getUserBasics(userId: string): Promise<UserBasics | null>;
   getUser(id: q.UserId): Promise<q.UserSummary | null>;
   getUsers(ids: readonly q.UserId[]): Promise<Map<string, q.UserSummary>>;
+  /** Names or masked phone numbers, fetched together for a member list. */
+  getUserDisplayNames(ids: readonly string[]): Promise<Map<string, string>>;
   getUserWithPhone(id: q.UserId): Promise<q.UserWithPhone | null>;
   findUserByPhone(phone: string): Promise<q.UserWithPhone | null>;
   /** Throws `HttpError(401, "unauthorized")` when the user is missing or erased. */
@@ -47,6 +57,8 @@ export interface IdentityFacade {
   maskPhone(phone: string): string;
   /** Whether the user accepted `policyVersion` of the privacy policy (identity.consents). */
   hasAcceptedCurrentPolicy(userId: string, policyVersion: string): Promise<boolean>;
+  /** Whether the current voice storage notice has been accepted. */
+  hasAcceptedVoiceNotes(userId: string): Promise<boolean>;
   /** The current policy version (`POLICY_VERSION`). */
   getPolicyVersion(): string;
   getUsersBasics(ids: readonly string[]): Promise<Map<string, { id: string; name: string | null }>>;
@@ -58,6 +70,27 @@ export interface IdentityFacade {
   removeToken(token: string): Promise<void>;
   /** Marks a device as seen now (used by the WebSocket hub). */
   touchDevice(userId: string, deviceId: string): Promise<void>;
+  /**
+   * Erasure grace start (FR-PRIV-04): marks the user as pending erasure and revokes every session. Sign-in still
+   * works but yields tokens limited to the cancel path.
+   */
+  disableUser(userId: string): Promise<void>;
+  /** Cancels the erasure mark; the next token refresh or sign-in is a normal one. */
+  enableUser(userId: string): Promise<void>;
+  /** Records that the user asked for erasure (FR-PRIV-04). No-op once erased. */
+  markErasureRequested(userId: string, at: Date): Promise<void>;
+  /** Clears the erasure request. No-op once erased. */
+  cancelErasure(userId: string): Promise<void>;
+  /** Anonymises the user and publishes `identity.UserErased.v1`; idempotent. */
+  eraseUser(userId: string): Promise<void>;
+  /** Deletes OTP challenges created before `before`; returns the count (FR-PRIV-06). */
+  purgeOtpChallenges(before: Date): Promise<number>;
+  /** Sign-in codes issued and verified in `[from, to)`; counts only (FR-ADM-10). @staff-safe */
+  getOtpHealth(range: { from: Date; to: Date }): Promise<OtpHealth>;
+  /** User ids whose phone ends with the 3 to 6 digits given; ids only (FR-ADM-03). @staff-safe */
+  findUserIdsByPhoneSuffix(digits: string): Promise<string[]>;
+  /** Revokes every active family session (breach response, `admin:cli revoke-all-sessions`); returns the count. */
+  revokeAllSessions(): Promise<number>;
   /** Used only inside identity. */
   createUserIfMissing(phone: string): Promise<{ id: string }>;
 }
@@ -118,10 +151,16 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       clock: ctx.clock,
       pepper: config.otpPepper,
     });
-    const sessions = createSessionService({ repo: createSessionRepo(ctx.db), tokens, clock: ctx.clock });
+    const sessions = createSessionService({
+      repo: createSessionRepo(ctx.db),
+      tokens,
+      clock: ctx.clock,
+      erasurePending: (id) => users.isErasurePending(id),
+    });
     registerAuthenticate(app, (sid) => sessions.isSessionRevoked(sid));
     ctx.jobs.register(purgeOtpJob({ db: ctx.db, clock: ctx.clock }));
     ctx.jobs.register(purgeSessionsJob({ db: ctx.db, clock: ctx.clock }));
+    const erasure = createErasureRepo(ctx.db);
     const devices = createDeviceRepo(ctx.db);
     ctx.jobs.register(purgeDevicesJob({ db: ctx.db, clock: ctx.clock }));
     deviceRoutes(app, { devices, clock: ctx.clock });
@@ -150,16 +189,27 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
         ...(sms.isProd ? {} : { fake: new FakeSmsGateway() }),
       },
     });
+    // Some unit fixtures build a partial context without the registry.
+    if ((ctx as Partial<ModuleContext>).privacyHooks) {
+      registerIdentityEraseHook({ db: ctx.db, bus: ctx.bus, pepper: config.otpPepper }, ctx.privacyHooks);
+    }
     return {
       name: "identity",
+      purgeOtpChallenges: (before) => createOtpRepo(ctx.db).purgeCreatedBefore(before),
+      getOtpHealth: (range) => getOtpHealth(ctx.db, range),
+      findUserIdsByPhoneSuffix: (digits) => findUserIdsByPhoneSuffix(ctx.db, digits),
       getUserBasics: (id) => users.getBasics(id),
       getUser: (id) => q.getUser(users, id),
       getUsers: (ids) => q.getUsers(users, ids),
+      async getUserDisplayNames(ids) {
+        return new Map((await users.getManyBasics(ids)).map((user) => [user.id, user.name ?? maskPhone(user.phone)]));
+      },
       getUserWithPhone: (id) => q.getUserWithPhone(users, id),
       findUserByPhone: (phone) => q.findUserByPhone(users, phone),
       requireUser: (id) => q.requireUser(users, id),
       maskPhone,
       hasAcceptedCurrentPolicy: (userId, version) => consents.hasAccepted(userId, "privacy_policy", version),
+      hasAcceptedVoiceNotes: (userId) => consents.hasAccepted(userId, "voice_notes", POLICY_VERSION),
       getPolicyVersion: () => POLICY_VERSION,
       getUsersBasics: (ids) => users.getManyNames(ids),
       verifyAccessToken(token) {
@@ -175,7 +225,32 @@ export const identityModule: ModuleDefinition<IdentityFacade> = {
       listDeviceTokens: (ids) => devices.listTokens(ids),
       removeToken: (token) => devices.removeToken(token),
       touchDevice: (userId, deviceId) => devices.touch(userId, deviceId, ctx.clock()),
+      async disableUser(userId) {
+        await users.setErasureRequested(userId, ctx.clock());
+        await sessions.logoutAll(userId);
+      },
+      enableUser: (userId) => users.setErasureRequested(userId, null),
+      async markErasureRequested(userId, at) {
+        await markErasureRequested(erasure, userId, at);
+      },
+      async cancelErasure(userId) {
+        await cancelErasure(erasure, userId);
+      },
+      async eraseUser(userId) {
+        await eraseUser({ repo: erasure, bus: ctx.bus, clock: ctx.clock }, userId);
+      },
+      revokeAllSessions: () => revokeAllSessions(ctx.db, ctx.clock()),
       createUserIfMissing: (phone) => users.upsertByPhone(phone),
     };
   },
 };
+
+registerProcessing({
+  module: "identity",
+  dataTypes: ["phone number", "name", "password hash", "session and device data", "consent records", "OTP challenges"],
+  purpose: "Account sign-in and identity",
+  legalBasis: "Contract (providing the service); consent for the privacy policy",
+  retention: `${RETENTION_TEXT.otp} for OTP challenges; otherwise ${RETENTION_LIFE_OF_ACCOUNT}`,
+  processors: ["sms", "hosting"],
+  crossBorder: false,
+});

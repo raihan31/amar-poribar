@@ -13,3 +13,5 @@ apps/api/openapi.json
 coverage
 apps/web/lib/api/schema.d.ts
 apps/admin/lib/api/schema.d.ts
+.claude
+docs/privacy/record-of-processing.md

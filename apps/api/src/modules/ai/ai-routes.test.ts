@@ -18,10 +18,16 @@ class MemoryStore implements AiStore {
   };
   reserve = async (familyId: string, month: string, _feature: string, limit: number) => {
     const used = await this.requestsUsed(familyId, month);
-    if (used >= limit) return false;
+    if (used >= limit) return "monthly" as const;
     this.used.set(`${familyId}:${month}`, used + 1);
-    return true;
+    return "ok" as const;
   };
+  purgeDaily = async () => 0;
+  requestsByFeature = async () => ({});
+  dailyUsed = async () => 0;
+  tokenSums = async () => ({ inputTokens: 0, outputTokens: 0 });
+  listUsage = async () => [];
+  errorsByFeature = async () => ({});
   release = async (familyId: string, month: string) => {
     this.used.set(`${familyId}:${month}`, Math.max(0, (await this.requestsUsed(familyId, month)) - 1));
   };
@@ -63,6 +69,7 @@ async function build(opts: { client?: AiClient; quota?: number; store?: MemorySt
     db: {},
     config: undefined,
     clock: () => NOW,
+    jobs: { register() {} },
     facades: {
       families: {
         requireRole: async () => ({ role: "owner", family: { id: "f", name: "f", role: "owner" } }),
@@ -70,6 +77,7 @@ async function build(opts: { client?: AiClient; quota?: number; store?: MemorySt
       },
       ledger: {
         listCategories: async () => [],
+        matchMerchantRule: async () => null,
         getMonthTotals: async () => totals(250_000),
         askQueries: () => ({}),
       },
@@ -156,6 +164,7 @@ describe("ai routes (fake model)", () => {
       db: {},
       config: undefined,
       clock: () => NOW,
+      jobs: { register() {} },
       facades: {
         families: {
           requireRole: async () => ({ role: "owner", family: { id: "f", name: "f", role: "owner" } }),

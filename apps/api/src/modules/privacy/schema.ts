@@ -1,5 +1,16 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, index, jsonb, pgSchema, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  check,
+  index,
+  jsonb,
+  pgSchema,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const privacySchema = pgSchema("privacy");
 
@@ -42,4 +53,30 @@ export const exportFiles = privacySchema.table("export_files", {
   bytes: bigint("bytes", { mode: "number" }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Per-module progress of one erasure request (T-PRIV-03 step 4c). `report` holds counts only. Rows are written
+ * by `privacy.reportEraseDone`; `status` is `done` or `failed`.
+ */
+export const eraseProgress = privacySchema.table(
+  "erase_progress",
+  {
+    // privacy.requests.id
+    requestId: uuid("request_id").notNull(),
+    module: text("module").notNull(),
+    status: text("status").notNull(),
+    report: jsonb("report").notNull().default({}),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.requestId, t.module] }),
+    check("erase_progress_status_check", sql`${t.status} in ('done', 'failed')`),
+  ],
+);
+/** One row per daily retention run; `results` holds counts and errors per purge, never content (T-PRIV-05). */
+export const retentionRuns = privacySchema.table("retention_runs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ranAt: timestamp("ran_at", { withTimezone: true }).notNull(),
+  results: jsonb("results").notNull(),
 });

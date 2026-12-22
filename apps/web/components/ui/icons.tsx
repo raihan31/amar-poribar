@@ -22,6 +22,7 @@ const PATHS = {
     </>
   ),
   play: <path d="M7 4v16l13-8L7 4Z" />,
+  pause: <path d="M8 5v14M16 5v14" />,
   speaker: <path d="M4 9v6h4l5 4V5L8 9H4Zm13 0c2 2 2 4 0 6" />,
   check: <path d="m4 12 5 5L20 6" />,
   close: <path d="M5 5l14 14M19 5 5 19" />,
@@ -43,6 +44,12 @@ const PATHS = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v6m0 3v.5" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </>
   ),
   info: (

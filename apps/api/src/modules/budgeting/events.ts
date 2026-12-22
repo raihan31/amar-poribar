@@ -5,6 +5,8 @@
 export interface BudgetThresholdCrossedV1 {
   familyId: string;
   budgetKey: string;
+  /** Effective budget record id. Older outbox events may only have the category or overall key. */
+  budgetId?: string;
   categoryId: string | null;
   categoryNameBn: string;
   categoryNameEn: string;

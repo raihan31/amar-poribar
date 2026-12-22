@@ -162,6 +162,209 @@
       "when": 1794572377655,
       "tag": "0022_account_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796419860022,
+      "tag": "0023_comms_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796421485384,
+      "tag": "0024_comms_seed_phrases",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796462855312,
+      "tag": "0025_notifications_job_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796466791108,
+      "tag": "0026_comms_job_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796495437127,
+      "tag": "0027_comms_presence",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796579556781,
+      "tag": "0028_comms_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796598798098,
+      "tag": "0029_comms_system_card_dedupe",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796608896152,
+      "tag": "0030_comms_upload_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796695296152,
+      "tag": "0031_comms_family_media_bytes",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797698197463,
+      "tag": "0032_worried_harpoon",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797701780791,
+      "tag": "0033_admin_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797703058305,
+      "tag": "0034_privacy_erase_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797703095595,
+      "tag": "0035_ai_usage_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797703128770,
+      "tag": "0036_privacy_retention_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797703828464,
+      "tag": "0037_admin_staff_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797705538434,
+      "tag": "0038_absurd_stryfe",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797706359259,
+      "tag": "0039_health_incidents",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797718490598,
+      "tag": "0040_attachment_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797720002157,
+      "tag": "0041_recurring_skips",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797720015185,
+      "tag": "0042_shopping_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797720555363,
+      "tag": "0043_split_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797723050626,
+      "tag": "0044_merchant_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797724606873,
+      "tag": "0045_recurring_reminders_sent",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797725540509,
+      "tag": "0046_shopping_realtime",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797726421999,
+      "tag": "0047_festival_budget_lines",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797730797510,
+      "tag": "0048_lending_dhar",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797733214344,
+      "tag": "0049_billing_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797734409242,
+      "tag": "0050_lending_repayments",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797735422210,
+      "tag": "0051_billing_webhook_events",
+      "breakpoints": true
     }
   ]
 }

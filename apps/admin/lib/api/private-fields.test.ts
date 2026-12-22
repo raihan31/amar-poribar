@@ -24,7 +24,8 @@ function adminPropertyNames(schema: string): Set<string> {
     }
     if (current) blocks[blocks.length - 1] += `${line}\n`;
   }
-  const body = blocks.join("\n");
+  // Only response types are in scope (a staff sign-in request legitimately carries an email, password or MFA token).
+  const body = blocks.join("\n").replace(/^ {12}requestBody: \{[\s\S]*?^ {12}\};\n/gm, "");
   for (const m of body.matchAll(PROP)) names.add(m[1]!);
   const refs = new Set([...body.matchAll(/components\["schemas"\]\["(\w+)"\]/g)].map((m) => m[1]!));
   for (const ref of refs) {

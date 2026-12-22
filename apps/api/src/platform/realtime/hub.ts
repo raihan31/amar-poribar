@@ -18,7 +18,20 @@ import {
 export interface Connection extends ClientIdentity {
   socket: WebSocket;
   lastPingAt: number;
+  pendingDeliveries: Map<string, Frame>;
 }
+
+type DeliveryHandler = (session: ClientIdentity, frame: Frame) => Promise<void>;
+
+/** A user's first socket opened (`online: true`) or last socket closed (`online: false`) on this instance. */
+export interface PresenceChange {
+  userId: string;
+  /** The family of the socket that caused the change. */
+  familyId: string;
+  online: boolean;
+}
+
+export type PresenceListener = (change: PresenceChange) => void;
 
 export interface HubOptions {
   /** Identity's `verifyAccessToken`; may throw for an invalid token. */
@@ -44,7 +57,9 @@ export class Hub {
   private readonly byUser = new Map<string, Set<Connection>>();
   private readonly byFamily = new Map<string, Set<string>>();
   private readonly handlers = new Map<string, FrameHandler[]>();
+  private readonly deliveryHandlers = new Map<string, DeliveryHandler>();
   private readonly seen = new Set<string>();
+  private readonly presenceListeners: PresenceListener[] = [];
   private readonly o: Required<Omit<HubOptions, "bus" | "isMember">> & Pick<HubOptions, "bus" | "isMember">;
   private sweeper: NodeJS.Timeout | undefined;
   private started = false;
@@ -94,11 +109,11 @@ export class Hub {
 
   // ----- public API used by modules (ctx.realtime) -----
 
-  async sendToUser(userId: string, input: FrameInput): Promise<Frame> {
+  async sendToUser(userId: string, input: FrameInput, familyId?: string): Promise<Frame> {
     const frame = this.stamp(input);
     this.seen.add(frame.id);
-    this.deliverToUser(userId, frame);
-    await this.publish({ kind: "user", origin: this.instanceId, userId, frame });
+    this.deliverToUser(userId, frame, familyId);
+    await this.publish({ kind: "user", origin: this.instanceId, userId, frame, ...(familyId ? { familyId } : {}) });
     return frame;
   }
 
@@ -137,6 +152,19 @@ export class Hub {
     const list = this.handlers.get(type) ?? [];
     list.push(handler);
     this.handlers.set(type, list);
+  }
+
+  /**
+   * Hands presence changes to a module (comms, T-COMM-12) that applies privacy and debouncing. Once a listener is
+   * registered the hub no longer sends its own `presence` frames.
+   */
+  onPresence(listener: PresenceListener): void {
+    this.presenceListeners.push(listener);
+  }
+
+  /** Register a handler for confirmed live socket delivery or an acknowledgement of that frame. */
+  onDelivery(type: string, handler: DeliveryHandler): void {
+    this.deliveryHandlers.set(type, handler);
   }
 
   // ----- authorisation re-check -----
@@ -222,7 +250,14 @@ export class Hub {
       return undefined;
     }
     if (socket.readyState !== OPEN) return undefined;
-    const conn: Connection = { socket, userId, deviceId, familyId, lastPingAt: this.o.now() };
+    const conn: Connection = {
+      socket,
+      userId,
+      deviceId,
+      familyId,
+      lastPingAt: this.o.now(),
+      pendingDeliveries: new Map(),
+    };
     this.addConnection(conn);
     this.sendRaw(socket, { t: "ack", id: frame.id, ts: new Date().toISOString() });
     return conn;
@@ -231,6 +266,13 @@ export class Hub {
   private async handle(conn: Connection, frame: Frame): Promise<void> {
     conn.lastPingAt = this.o.now();
     switch (frame.t) {
+      case "ack": {
+        const delivered = conn.pendingDeliveries.get(frame.id);
+        if (delivered) {
+          await this.confirmDelivery(conn, delivered);
+        }
+        return;
+      }
       case "ping":
         this.sendRaw(conn.socket, this.stamp({ t: "pong" }));
         return;
@@ -287,6 +329,16 @@ export class Hub {
 
   private announce(userId: string, familyId: string, online: boolean): void {
     this.o.bus?.publishInProcess("realtime.presence", { userId, familyId, online });
+    if (this.presenceListeners.length > 0) {
+      for (const listener of this.presenceListeners) {
+        try {
+          listener({ userId, familyId, online });
+        } catch (e) {
+          this.o.onError(e);
+        }
+      }
+      return;
+    }
     this.sendToFamily(familyId, { t: "presence", userId, online }, { exceptUserId: userId }).catch(this.o.onError);
   }
 
@@ -312,8 +364,42 @@ export class Hub {
     if (socket.readyState === OPEN) socket.send(JSON.stringify(frame));
   }
 
-  private deliverToUser(userId: string, frame: Frame): void {
-    for (const c of this.byUser.get(userId) ?? []) this.sendRaw(c.socket, frame);
+  private async confirmDelivery(conn: Connection, frame: Frame): Promise<void> {
+    if (!conn.pendingDeliveries.delete(frame.id)) return;
+    const { userId, deviceId, familyId } = conn;
+    try {
+      await this.deliveryHandlers.get(frame.t)?.({ userId, deviceId, familyId }, frame);
+    } catch (err) {
+      this.o.onError(err);
+      // A client acknowledgement can still trigger a retry if a socket write got here first.
+      if (conn.socket.readyState === OPEN) this.trackDelivery(conn, frame);
+    }
+  }
+
+  private trackDelivery(conn: Connection, frame: Frame): void {
+    const pending = conn.pendingDeliveries;
+    pending.set(frame.id, frame);
+    if (pending.size > SEEN_LIMIT) pending.delete(pending.keys().next().value!);
+  }
+
+  private deliverToUser(userId: string, frame: Frame, familyId?: string): void {
+    for (const c of this.byUser.get(userId) ?? []) {
+      if (familyId && c.familyId !== familyId) continue;
+      if (c.socket.readyState !== OPEN) continue;
+      if (!this.deliveryHandlers.has(frame.t)) {
+        this.sendRaw(c.socket, frame);
+        continue;
+      }
+      this.trackDelivery(c, frame);
+      c.socket.send(JSON.stringify(frame), (err) => {
+        if (err) {
+          c.pendingDeliveries.delete(frame.id);
+          this.o.onError(err);
+        } else {
+          void this.confirmDelivery(c, frame);
+        }
+      });
+    }
   }
 
   private deliverToFamily(familyId: string, frame: Frame, exceptUserId?: string): void {
@@ -352,7 +438,7 @@ export class Hub {
     }
     switch (msg.kind) {
       case "user":
-        this.deliverToUser(msg.userId, msg.frame);
+        this.deliverToUser(msg.userId, msg.frame, msg.familyId);
         return;
       case "family":
         this.deliverToFamily(msg.familyId, msg.frame, msg.exceptUserId);

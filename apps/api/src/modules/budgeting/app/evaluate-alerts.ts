@@ -2,7 +2,7 @@ import { currentDhakaMonth } from "../../../platform/time/month.js";
 import { levelOf, reachedThresholds } from "../domain/thresholds.js";
 import { alertsRepo } from "../infra/alerts.repo.js";
 import type { AlertDeps } from "./deps.js";
-import { getEffectiveBudgets } from "./get-budgets.js";
+import { getEffectiveBudgetRows } from "./get-budgets.js";
 
 export const OVERALL = "overall";
 
@@ -18,7 +18,7 @@ export async function evaluateAlerts(
   keys: ReadonlySet<string>,
 ): Promise<void> {
   if (month !== currentDhakaMonth(deps.clock())) return;
-  const effective = await getEffectiveBudgets(deps, familyId, month);
+  const effective = await getEffectiveBudgetRows(deps, familyId, month);
   const wanted = effective.filter((b) => keys.has(b.categoryId ?? OVERALL) && b.limitPaisa > 0);
   if (wanted.length === 0) return;
   const totals = await deps.ledger.getMonthTotals(familyId, "family", month);
@@ -46,6 +46,7 @@ export async function evaluateAlerts(
           {
             familyId,
             budgetKey,
+            budgetId: b.id,
             categoryId: b.categoryId,
             categoryNameBn: b.categoryId ? (cat?.nameBn ?? "") : "মোট",
             categoryNameEn: b.categoryId ? (cat?.nameEn ?? "") : "Overall",

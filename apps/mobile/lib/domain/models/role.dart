@@ -22,4 +22,22 @@ enum FamilyRole {
   bool get canManageMembers => rank >= FamilyRole.admin.rank;
   bool get canEditAll => rank >= FamilyRole.admin.rank;
   bool get canWriteLedger => rank >= FamilyRole.member.rank;
+
+  // B4 member management (T-MOB-47), ported from apps/api `families/domain/roles.ts`.
+
+  /// Whether this role may give [target] to someone: only an Owner creates Admins, Owner/Admin
+  /// assign Member and Viewer, and nobody assigns Owner (that is a transfer, FR-FAM-07).
+  bool canAssignRole(FamilyRole target) => switch (target) {
+        FamilyRole.owner => false,
+        FamilyRole.admin => this == FamilyRole.owner,
+        _ => rank >= FamilyRole.admin.rank,
+      };
+
+  /// Whether this role may change or remove a member who now holds [current]: the Owner is
+  /// never managed, Admins only by the Owner, everyone else by Owner/Admin.
+  bool canManageMember(FamilyRole current) => switch (current) {
+        FamilyRole.owner => false,
+        FamilyRole.admin => this == FamilyRole.owner,
+        _ => rank >= FamilyRole.admin.rank,
+      };
 }

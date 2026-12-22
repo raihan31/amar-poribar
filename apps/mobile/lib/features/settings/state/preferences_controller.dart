@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/money/numeral_style_provider.dart';
+import '../../../core/push/push_store.dart';
+import '../../../core/push/quiet_hours.dart';
 import '../../../core/theme/ui_scale.dart';
 import '../../../data/api/api_providers.dart';
 import '../../../domain/models/api/engage.dart' as api;
@@ -20,6 +22,7 @@ class Preferences {
     this.hidePresence = false,
     this.quietStart = '22:00',
     this.quietEnd = '06:00',
+    this.wifiMediaAutoDownload = true,
   });
 
   /// `bn` or `en`.
@@ -37,6 +40,8 @@ class Preferences {
   final String quietStart;
   final String quietEnd;
 
+  final bool wifiMediaAutoDownload;
+
   Preferences copyWith({
     Locale? locale,
     NumeralStyle? numeralStyle,
@@ -45,6 +50,7 @@ class Preferences {
     bool? hidePresence,
     String? quietStart,
     String? quietEnd,
+    bool? wifiMediaAutoDownload,
   }) =>
       Preferences(
         locale: locale ?? this.locale,
@@ -54,6 +60,8 @@ class Preferences {
         hidePresence: hidePresence ?? this.hidePresence,
         quietStart: quietStart ?? this.quietStart,
         quietEnd: quietEnd ?? this.quietEnd,
+        wifiMediaAutoDownload:
+            wifiMediaAutoDownload ?? this.wifiMediaAutoDownload,
       );
 }
 
@@ -67,6 +75,7 @@ class PrefKeys {
   static const hidePresence = 'pref_hide_presence';
   static const quietStart = 'pref_quiet_start';
   static const quietEnd = 'pref_quiet_end';
+  static const wifiMediaAutoDownload = 'pref_wifi_media_auto_download';
 }
 
 /// Sends changed fields to the server, or queues them (see `ProfileSync`). False when the server
@@ -132,6 +141,7 @@ class PreferencesController extends StateNotifier<Preferences> {
     final hide = await store.getMeta(PrefKeys.hidePresence);
     final qs = await store.getMeta(PrefKeys.quietStart);
     final qe = await store.getMeta(PrefKeys.quietEnd);
+    final autoDownload = await store.getMeta(PrefKeys.wifiMediaAutoDownload);
     if (!mounted) return;
     final saved = Preferences(
       locale: loc == 'en' || loc == 'bn' ? Locale(loc!) : state.locale,
@@ -143,9 +153,29 @@ class PreferencesController extends StateNotifier<Preferences> {
       hidePresence: hide == '1',
       quietStart: qs ?? state.quietStart,
       quietEnd: qe ?? state.quietEnd,
+      wifiMediaAutoDownload: autoDownload == null
+          ? state.wifiMediaAutoDownload
+          : autoDownload == '1',
     );
     state = saved;
     _apply(saved);
+    await _mirror(saved);
+  }
+
+  /// Copies quiet hours (and the language) to `SharedPreferences('quiet_prefs')` for the FCM
+  /// background isolate, which cannot open the encrypted store (T-MOB-42). Never throws.
+  Future<void> _mirror(Preferences p) async {
+    try {
+      await writeQuietHours(
+        _ref.read(pushKeyValueStoreProvider),
+        QuietHours(
+          start: p.quietStart,
+          end: p.quietEnd,
+          enabled: p.quietStart != p.quietEnd,
+          locale: p.locale.languageCode,
+        ),
+      );
+    } catch (_) {}
   }
 
   void _apply(Preferences p) {
@@ -165,7 +195,7 @@ class PreferencesController extends StateNotifier<Preferences> {
   }
 
   Future<void> _set(Preferences p) async {
-    state = p;
+    state = p.copyWith(wifiMediaAutoDownload: state.wifiMediaAutoDownload);
     _apply(p);
     final store = _ref.read(localStoreProvider);
     await _ref.read(localeProvider.notifier).setLocale(p.locale);
@@ -179,6 +209,7 @@ class PreferencesController extends StateNotifier<Preferences> {
     await store.setMeta(PrefKeys.hidePresence, p.hidePresence ? '1' : '0');
     await store.setMeta(PrefKeys.quietStart, p.quietStart);
     await store.setMeta(PrefKeys.quietEnd, p.quietEnd);
+    await _mirror(p);
   }
 
   Future<bool> setLocale(Locale locale) async {
@@ -211,9 +242,30 @@ class PreferencesController extends StateNotifier<Preferences> {
 
   Future<bool> setHidePresence(bool hide) =>
       _commit(state.copyWith(hidePresence: hide), {'hidePresence': hide});
+
+  /// Media downloads are a device setting, independent of the server profile.
+  Future<bool> setWifiMediaAutoDownload(bool on) async {
+    await loaded;
+    if (!mounted) return false;
+    try {
+      await _ref.read(localStoreProvider).setMeta(
+            PrefKeys.wifiMediaAutoDownload,
+            on ? '1' : '0',
+          );
+    } catch (_) {
+      return false;
+    }
+    if (mounted) state = state.copyWith(wifiMediaAutoDownload: on);
+    return true;
+  }
 }
 
 final preferencesProvider =
     StateNotifierProvider<PreferencesController, Preferences>(
   (ref) => PreferencesController(ref),
+);
+
+final wifiMediaAutoDownloadProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(preferencesProvider.select((p) => p.wifiMediaAutoDownload)),
 );

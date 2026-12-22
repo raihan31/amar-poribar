@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/ui_scale.dart';
 import '../../../data/database/database.dart' show CachedBudget;
+import '../../../data/sync/sync_state.dart';
 import '../../../domain/models/member.dart';
 import '../../../presentation/providers/auth_provider.dart';
 import '../../../presentation/providers/providers.dart';
@@ -166,7 +167,9 @@ final homeVariantProvider = Provider<HomeVariant>(
 );
 
 /// True while the device has no connection (T-MOB-73 provides the real signal).
-final homeOfflineProvider = Provider<bool>((_) => false);
+final homeOfflineProvider = Provider<bool>(
+  (ref) => ref.watch(syncStateProvider).status == SyncStatus.offline,
+);
 
 /// Pull to refresh: runs a sync of the active family (T-MOB-48 replaces this with the sync engine).
 final homeRefreshProvider = Provider<Future<void> Function()>((ref) {
@@ -174,7 +177,7 @@ final homeRefreshProvider = Provider<Future<void> Function()>((ref) {
     final family = ref.read(activeFamilyProvider);
     if (family == null) return;
     try {
-      await ref.read(syncServiceProvider).sync(family.id);
+      await ref.read(syncServiceProvider).run(family.id);
     } catch (_) {
       // Offline or server trouble: the screen keeps showing local data.
     }

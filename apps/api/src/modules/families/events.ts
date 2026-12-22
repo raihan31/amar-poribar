@@ -37,12 +37,23 @@ export interface InviteCreatedPayload {
   expiresAt: string;
 }
 
+/** The family and its rows are gone (last member erased, FR-FAM-08); modules delete what they hold for it. */
+export interface FamilyDeletedPayload {
+  familyId: string;
+}
+
 export interface FamilySuspendedPayload {
   familyId: string;
   reason: string;
 }
 export interface FamilyUnsuspendedPayload {
   familyId: string;
+}
+
+export interface FamilyScheduledForDeletionPayload {
+  familyId: string;
+  /** ISO-8601 */
+  scheduledDeletionAt: string;
 }
 
 declare module "../../platform/events/types.js" {
@@ -52,7 +63,9 @@ declare module "../../platform/events/types.js" {
     "families.MemberRemoved.v1": MemberRemovedPayload;
     "families.InviteCreated.v1": InviteCreatedPayload;
     "families.OwnershipTransferred.v1": OwnershipTransferredPayload;
+    "families.FamilyDeleted.v1": FamilyDeletedPayload;
     "families.FamilySuspended.v1": FamilySuspendedPayload;
     "families.FamilyUnsuspended.v1": FamilyUnsuspendedPayload;
+    "families.FamilyScheduledForDeletion.v1": FamilyScheduledForDeletionPayload;
   }
 }

@@ -24,7 +24,7 @@ export class MemoryObjectStorage implements ObjectStorage {
     const exp = this.expiry(clampPutExpiry(opts.expiresSeconds));
     return {
       url: `memory://${this.bucket}/${key}?exp=${exp}`,
-      headers: { "Content-Type": opts.contentType },
+      headers: { "Content-Type": opts.contentType, ...(opts.createOnly ? { "If-None-Match": "*" } : {}) },
     };
   }
 

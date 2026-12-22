@@ -6,7 +6,13 @@ export function testConfig(over: Record<string, string | undefined> = {}): Confi
   return loadConfig({
     NODE_ENV: "test",
     JWT_SECRET: production ? "p".repeat(40) : "test-secret",
-    ...(production ? { OTP_PEPPER: "o".repeat(40) } : {}),
+    ...(production
+      ? {
+          OTP_PEPPER: "o".repeat(40),
+          STAFF_JWT_SECRET: "t".repeat(40),
+          STAFF_TOTP_ENC_KEY: Buffer.alloc(32, 1).toString("base64"),
+        }
+      : {}),
     LOG_LEVEL: "silent",
     SMS_WEBHOOK_SECRET: "test-sms-secret",
     ...(production ? { SMS_GATEWAY: "alphasms", ALPHA_SMS_API_KEY: "test-alpha-key" } : {}),

@@ -76,6 +76,7 @@ describe.skipIf(!url)("DbLimiter", () => {
   contract("DbLimiter contract", () => new DbLimiter(sql), sleep);
 
   it("cleanup deletes windows older than 2 days", async () => {
+    await sql`delete from platform.rate_limits where key in ('old|60', 'new|60')`;
     await sql`insert into platform.rate_limits (key, window_start, count) values ('old|60', now() - interval '3 days', 1), ('new|60', now(), 1)`;
     expect(await cleanupRateLimits(sql)).toBeGreaterThanOrEqual(1);
     const rows = await sql`select key from platform.rate_limits where key in ('old|60', 'new|60')`;

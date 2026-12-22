@@ -51,7 +51,7 @@ export async function summary(
         return { value, usedAi: value.usedAi };
       })
     : null;
-  const result = reserved ? reserved.value : await run(undefined);
+  const result = reserved?.ok ? reserved.value : await run(undefined);
   // Only AI summaries are cached; the template is free to rebuild and shouldn't block a later AI version.
   if (result.usedAi) {
     await deps.store.saveSummary(key, { text: result.text, speechText: result.speechText, usedAi: true });

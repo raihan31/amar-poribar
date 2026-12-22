@@ -41,22 +41,23 @@ describe("parseReceipt", () => {
       type: "image",
       source: { media_type: "image/jpeg", data: "AAAA" },
     });
-    expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({
+    const o = out.drafts;
+    expect(o).toHaveLength(1);
+    expect(o[0]).toMatchObject({
       amountPaisa: 125050,
       source: "receipt",
       categoryKey: "bazaar",
       counterparty: "Shwapno",
       trxId: null,
     });
-    expect(out[0].occurredAt).toBe("2026-11-08T12:00:00+06:00");
+    expect(o[0].occurredAt).toBe("2026-11-08T12:00:00+06:00");
   });
 
   it("drops unreadable totals and unknown categories", async () => {
     const { c } = client({ drafts: [draft({ amountTaka: 0 }), draft({ categoryKey: "made_up" })] });
     const out = await parseReceipt({ base64: "AAAA", mediaType: "image/png" }, { client: c, categories, now });
-    expect(out).toHaveLength(1);
-    expect(out[0].categoryKey).toBeNull();
+    expect(out.drafts).toHaveLength(1);
+    expect(out.drafts[0].categoryKey).toBeNull();
   });
 
   it("fails cleanly when the model refuses", async () => {

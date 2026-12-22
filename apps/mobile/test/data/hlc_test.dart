@@ -66,10 +66,9 @@ void main() {
   test('rejects a remote clock more than 24h ahead', () {
     for (final c in (v['reject_drift'] as List).cast<Map<String, dynamic>>()) {
       expect(
-        () => Hlc.parse((c['clock'] as String)).receive(
-          Hlc.parse((c['remote'] as String)),
-          t((c['now'] as String)),
-        ),
+        () => Hlc.parse(
+          (c['clock'] as String),
+        ).receive(Hlc.parse((c['remote'] as String)), t((c['now'] as String))),
         throwsA(isA<ClockDriftException>()),
       );
     }
@@ -77,5 +76,39 @@ void main() {
 
   test('rejects text that is not an HLC', () {
     expect(() => Hlc.parse('nope'), throwsFormatException);
+  });
+
+  test('accepts a remote clock exactly 24h ahead', () {
+    for (final c in (v['accept_drift'] as List).cast<Map<String, dynamic>>()) {
+      expect(
+        Hlc.parse((c['clock'] as String))
+            .receive(
+              Hlc.parse((c['remote'] as String)),
+              t((c['now'] as String)),
+            )
+            .toString(),
+        (c['result'] as String),
+      );
+    }
+  });
+
+  test('equal time and counter order by node id', () {
+    for (final c in (v['tie_break'] as List).cast<Map<String, dynamic>>()) {
+      final a = c['a'] as String;
+      final b = c['b'] as String;
+      final winner = Hlc.parse(a).compareTo(Hlc.parse(b)) > 0 ? a : b;
+      expect(winner, c['winner']);
+    }
+  });
+
+  test('every shared parse failure throws', () {
+    for (final c
+        in (v['parse_failures'] as List).cast<Map<String, dynamic>>()) {
+      expect(
+        () => Hlc.parse(c['input'] as String),
+        throwsFormatException,
+        reason: c['input'] as String,
+      );
+    }
   });
 }

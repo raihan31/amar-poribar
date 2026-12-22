@@ -29,7 +29,9 @@ class Family {
 @JsonSerializable(explicitToJson: true)
 class ApiMember {
   final String? name;
-  final String phone;
+
+  /// Null for callers below Admin (the server hides phones inside families).
+  final String? phone;
   final String role;
   final String userId;
   const ApiMember({

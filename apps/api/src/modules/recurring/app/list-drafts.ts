@@ -1,4 +1,4 @@
-import { dueDateIn, isDueIn } from "../domain/schedule.js";
+import { dueDateIn, isDueIn } from "../domain/due.js";
 import { templatesRepo, type Template } from "../infra/templates.repo.js";
 import type { RecurringDeps } from "./deps.js";
 
@@ -9,8 +9,14 @@ export async function listDrafts(
   month: string,
 ): Promise<{ month: string; drafts: (Template & { dueOn: string })[] }> {
   const rows = await templatesRepo.listByFamily(deps.db, familyId);
+  const skips = await templatesRepo.skipsFor(
+    deps.db,
+    rows.map((t) => t.id),
+  );
   return {
     month,
-    drafts: rows.filter((t) => isDueIn(t, month)).map((t) => ({ ...t, dueOn: dueDateIn(month, t.dayOfMonth) })),
+    drafts: rows
+      .filter((t) => isDueIn(t, month, skips.get(t.id)))
+      .map((t) => ({ ...t, dueOn: dueDateIn(month, t.dayOfMonth) })),
   };
 }

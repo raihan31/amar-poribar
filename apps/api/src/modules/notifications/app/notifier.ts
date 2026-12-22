@@ -191,6 +191,12 @@ export function createNotifier(deps: NotifierDeps) {
       }
 
       if (hub?.isOnline(userId)) {
+        if (input.skipInbox) {
+          // Chat uses its own message frame. A reconnect must not create a synthetic inbox item.
+          delivered[userId] = "socket";
+          count("socket", true);
+          continue;
+        }
         try {
           await hub.sendToUser(userId, { t: "inbox", id: item.id, item });
           delivered[userId] = "socket";

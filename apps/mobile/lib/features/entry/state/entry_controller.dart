@@ -13,6 +13,8 @@ import '../../family/state/family_providers.dart';
 import '../../transactions/state/add_expense_controller.dart';
 import '../../voice/state/voice_capability_provider.dart';
 import '../data/entry_repository.dart';
+import '../domain/rule_candidate.dart';
+import 'rule_learn_controller.dart';
 
 /// The real repository; tests override it with `FakeEntryRepository`.
 final entryRepositoryProvider = Provider<EntryRepository>((ref) {
@@ -48,7 +50,7 @@ final entryAfterSaveProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     try {
       final family = await ref.read(currentFamilyProvider.future);
-      await ref.read(syncServiceProvider).sync(family.id);
+      await ref.read(syncServiceProvider).run(family.id);
       await _speakBudgetAlerts(ref);
     } catch (_) {
       // Offline is fine: the next sync catches up.
@@ -138,10 +140,24 @@ class EntryController extends StateNotifier<EntryState> {
 
   final Ref _ref;
 
+  /// The category the app suggested for each draft, parallel to `state.drafts` (FR-AI-07).
+  List<String?> _suggested = [];
+
+  /// Set by [save] when the person changed the suggested category; see [takeRuleOffer].
+  RuleOffer? _ruleOffer;
+
+  /// The "remember this merchant?" question raised by the last [save], once.
+  RuleOffer? takeRuleOffer() {
+    final o = _ref.read(ruleLearnControllerProvider).unanswered(_ruleOffer);
+    _ruleOffer = null;
+    return o;
+  }
+
   /// Shows entries the AI already understood while the phone was offline (FR-SYNC-03).
   Future<void> loadQueued() async {
     final ready = await _ref.read(entryRepositoryProvider).readyDrafts();
     if (!mounted || ready.isEmpty || state.phase != EntryPhase.idle) return;
+    _suggested = [for (final d in ready) d.categoryKey];
     state = state.copyWith(phase: EntryPhase.drafts, drafts: ready);
   }
 
@@ -178,6 +194,7 @@ class EntryController extends StateNotifier<EntryState> {
       final drafts =
           await _ref.read(entryRepositoryProvider).parse(text, source: source);
       if (!mounted) return;
+      _suggested = [for (final d in drafts) d.categoryKey];
       state = state.copyWith(
         phase: drafts.isEmpty ? EntryPhase.idle : EntryPhase.drafts,
         drafts: drafts,
@@ -241,6 +258,7 @@ class EntryController extends StateNotifier<EntryState> {
   void _remove(int i) {
     if (!mounted) return;
     final drafts = [...state.drafts]..removeAt(i);
+    if (i < _suggested.length) _suggested.removeAt(i);
     state = state.copyWith(
       phase: drafts.isEmpty ? EntryPhase.idle : EntryPhase.drafts,
       drafts: drafts,
@@ -274,6 +292,8 @@ class EntryController extends StateNotifier<EntryState> {
       if (d.pendingId != null) {
         await _ref.read(entryRepositoryProvider).discard(d);
       }
+      _ruleOffer =
+          ruleOfferFor(d, i < _suggested.length ? _suggested[i] : null);
       _remove(i);
       unawaited(_ref.read(entryAfterSaveProvider)());
       return true;

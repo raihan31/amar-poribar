@@ -3,7 +3,7 @@ import { HttpError } from "../../../platform/errors.js";
 import { buildAskTools } from "../infra/ask-tools.js";
 import type { AiDeps } from "./deps.js";
 import { withMetering } from "./metering.js";
-import { assertFeature, checkQuota, quotaError, withReservation } from "./quota.js";
+import { assertFeature, denialError, withReservation } from "./quota.js";
 
 /** Ask a question about the family's data, typed or spoken (FR-AI-10, FR-VOICE-08). */
 export async function ask(
@@ -28,7 +28,7 @@ export async function ask(
       );
       return { value: answer, usedAi: true };
     });
-    if (!reserved) throw quotaError(await checkQuota(deps, familyId));
+    if (!reserved.ok) throw await denialError(deps, familyId, reserved.reason);
     return { answer: reserved.value, usedAi: true };
   } catch (err) {
     if (err instanceof AiUnavailableError)

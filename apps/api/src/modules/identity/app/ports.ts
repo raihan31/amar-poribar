@@ -1,3 +1,4 @@
+import type { Tx } from "../../../platform/events/bus.js";
 import type { SessionRow } from "../domain/session.js";
 
 export type NewSession = Omit<SessionRow, "rotatedAt" | "revokedAt">;
@@ -39,9 +40,9 @@ export interface OtpRepo {
 
 export interface TokenService {
   /** Access JWT `{ sub, sid, typ: "access" }`, 15 minutes. */
-  sign(userId: string, sessionId: string): string;
+  sign(userId: string, sessionId: string, scope?: "erasure_cancel"): string;
   /** Throws when the signature or expiry is invalid. */
-  verify(token: string): { sub: string; typ: string; sid?: string };
+  verify(token: string): { sub: string; typ: string; sid?: string; scope?: string };
 }
 
 export interface UserBasics {
@@ -73,9 +74,21 @@ export interface UserRepo {
   getBasics(userId: string): Promise<UserBasics | null>;
   getManyBasics(ids: readonly string[]): Promise<UserBasics[]>;
   getManyNames(ids: readonly string[]): Promise<Map<string, { id: string; name: string | null }>>;
+  /** Sets (`at`) or clears (null) the erasure-requested mark (T-PRIV-03). */
+  setErasureRequested(userId: string, at: Date | null): Promise<void>;
+  /** True while the user has an open erasure request and has not been erased. */
+  isErasurePending(userId: string): Promise<boolean>;
 }
 
 /** The slice of the device registry that logout needs (the full registry is T-ID-09). */
 export interface DeviceRemover {
   removeDevice(userId: string, deviceId: string): Promise<void>;
+}
+
+/** Erasure state changes (T-ID-10). */
+export interface ErasureRepo {
+  markRequested(userId: string, at: Date): Promise<boolean>;
+  cancel(userId: string): Promise<boolean>;
+  /** One transaction: anonymises the user, revokes sessions, deletes devices and consents, then runs `publish`. False when already erased. */
+  eraseInTx(userId: string, now: Date, publish: (tx: Tx) => Promise<void>): Promise<boolean>;
 }

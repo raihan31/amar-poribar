@@ -2,6 +2,7 @@ import type { Role, TransactionDetail } from "@amar-poribar/shared";
 import { HttpError } from "../../../platform/errors.js";
 import { transactionsRepo } from "../infra/transactions.repo.js";
 import type { LedgerDeps } from "./deps.js";
+import { attachmentUrl } from "./attachments.js";
 import { toListItems } from "./list-transactions.js";
 import { RESTORE_WINDOW_MS } from "./restore-transaction.js";
 
@@ -31,10 +32,8 @@ export async function getTransaction(
     ...item!,
     trxId: row.trxId,
     aiConfidence: row.aiConfidence,
-    // Split groups, transfers and attachments arrive with T-LED-08/09 and later; the columns do not exist yet.
-    splitGroupId: null,
     toAccountId: row.toAccountId,
-    attachmentUrl: null,
+    attachmentUrl: await attachmentUrl(deps, row.attachmentKey),
     canEdit,
     canDelete: canEdit,
     createdAt: row.createdAt.toISOString(),

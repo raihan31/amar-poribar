@@ -46,7 +46,7 @@ export class FrameError extends Error {
 
 /** Message exchanged between hub instances through LISTEN/NOTIFY. */
 export type FanoutMessage =
-  | { kind: "user"; origin: string; userId: string; frame: Frame }
+  | { kind: "user"; origin: string; userId: string; familyId?: string; frame: Frame }
   | { kind: "family"; origin: string; familyId: string; exceptUserId?: string; frame: Frame }
   | { kind: "close"; origin: string; userId: string; code: number; familyId?: string }
   | { kind: "dropFamily"; origin: string; familyId: string; code: number };

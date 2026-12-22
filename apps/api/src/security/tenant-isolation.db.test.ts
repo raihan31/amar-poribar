@@ -1,7 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { VoiceNoteUpload } from "@amar-poribar/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp } from "../../tests/support/app-test.js";
 import { withTestDb } from "../../tests/support/db-test.js";
+import { POLICY_VERSION } from "../modules/identity/index.js";
+import { MemoryObjectStorage } from "../platform/storage/memory.js";
 import {
   ROUTE_FIXTURES,
   seedFamilyA,
@@ -42,13 +46,17 @@ function scopedParams(path: string): string[] {
   return ids.length === 1 && (ids[0] === "userId" || ids[0] === "deviceId") ? [] : ids;
 }
 
-const operations: Operation[] = Object.entries(openapi.paths).flatMap(([path, item]) =>
-  METHODS.filter((m) => item[m] && scopedParams(path).length > 0).map((method) => ({
-    key: `${method.toUpperCase()} ${path}`,
-    method,
-    path,
-  })),
-);
+// Staff routes (`/admin/v1`) cross families by design and reject family tokens outright; the staff boundary
+// crawler (T-ADM-13) and each admin route test cover them.
+const operations: Operation[] = Object.entries(openapi.paths)
+  .filter(([path]) => !path.startsWith("/admin/v1/"))
+  .flatMap(([path, item]) =>
+    METHODS.filter((m) => item[m] && scopedParams(path).length > 0).map((method) => ({
+      key: `${method.toUpperCase()} ${path}`,
+      method,
+      path,
+    })),
+  );
 const cases = operations.map((o) => [o.key, o] as const);
 
 function buildUrl(op: Operation, req: RouteRequest): string {
@@ -105,12 +113,17 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
   beforeAll(async () => {
     await new Promise<void>((ready, fail) => {
       closed = withTestDb(async ({ db, sql }) => {
-        const t = await buildTestApp({ db, sql });
+        const storage = new MemoryObjectStorage();
+        const t = await buildTestApp({ db, sql, storage });
         try {
+          // Unauthenticated requests share a 60/min per-IP bucket; give each its own address so the number of
+          // routes under test never trips the limiter.
+          let anon = 0;
           call = async (method, url, opts) => {
             const res = await t.app.inject({
               method,
               url,
+              remoteAddress: opts?.token ? undefined : `10.1.${Math.floor(++anon / 250)}.${(anon % 250) + 1}`,
               payload: opts?.body as Record<string, unknown> | undefined,
               headers: opts?.token ? { authorization: `Bearer ${opts.token}` } : undefined,
             });
@@ -125,8 +138,92 @@ describe.skipIf(!hasAppTables)("tenant isolation: outsider", () => {
           const a = await t.login("01712345678");
           const b = await t.login("01812345678");
           const m = await t.login("01912345678");
+          const recipient = await t.login("01612345678");
           ownerA = a.accessToken;
-          ctx = await seedFamilyA(call, a.accessToken);
+          const family = await seedFamilyA(call, a.accessToken, recipient.accessToken);
+          await t.drain();
+          const [group] = await sql<{ id: string }[]>`
+            select id from comms.conversations where family_id = ${family.familyId} and kind = 'group'
+          `;
+          if (!group) throw new Error("family A has no group conversation");
+          const message = await call("POST", `/v1/conversations/${group.id}/messages`, {
+            token: a.accessToken,
+            body: { id: "e8b9838e-262b-49da-84a7-2bee85adb859", body: "Family A only" },
+          });
+          if (message.status !== 201) throw new Error("could not seed family A message");
+          const consent = await call("POST", "/v1/me/consents", {
+            token: ownerA,
+            body: { kind: "voice_notes", version: POLICY_VERSION, locale: "bn" },
+          });
+          if (consent.status !== 201) throw new Error("voice-note consent fixture failed");
+          const voiceClientId = randomUUID();
+          const voice = await call("POST", `/v1/conversations/${group.id}/voice-notes`, {
+            token: ownerA,
+            body: { clientId: voiceClientId, durationMs: 500, bytes: 200, mime: "audio/mp4" },
+          });
+          if (voice.status !== 201) throw new Error("voice-note upload fixture failed");
+          const { mediaId } = voice.body as VoiceNoteUpload;
+          const [upload] = await sql<{ storage_key: string }[]>`
+            select storage_key from comms.media where id = ${mediaId}
+          `;
+          if (!upload) throw new Error("voice-note storage fixture was not recorded");
+          await storage.putObject(upload.storage_key, new Uint8Array(200), "audio/mp4");
+          const confirmed = await call("POST", `/v1/voice-notes/${mediaId}/confirm`, {
+            token: ownerA,
+            body: { clientId: voiceClientId },
+          });
+          if (confirmed.status !== 201) throw new Error("voice-note confirmation fixture failed");
+          const callId = randomUUID();
+          await sql`
+            insert into comms.call_sessions (id, family_id, initiator_id, mode)
+            values (${callId}, ${family.familyId}, ${family.userId}, 'video')
+          `;
+          await sql`
+            insert into comms.call_participants (call_id, user_id, state)
+            values (${callId}, ${family.userId}, 'joined')
+          `;
+          const shoppingListId = randomUUID();
+          const shoppingItemId = randomUUID();
+          await sql`
+            insert into shopping.lists (id, family_id, name, created_by)
+            values (${shoppingListId}, ${family.familyId}, 'বাজার', ${family.userId})
+          `;
+          await sql`
+            insert into shopping.items (id, list_id, name, added_by, position)
+            values (${shoppingItemId}, ${shoppingListId}, 'চাল', ${family.userId}, 0)
+          `;
+          const dharId = randomUUID();
+          await sql`
+            insert into lending.dhar (id, family_id, direction, person_name, amount_paisa, date, created_by)
+            values (${dharId}, ${family.familyId}, 'to_receive', 'করিম', 10000, '2026-01-01', ${family.userId})
+          `;
+          const paymentId = randomUUID();
+          await sql`
+            insert into billing.subscriptions (family_id, plan_id, interval, state, current_period_start, current_period_end)
+            values (${family.familyId}, 'plus', 'month', 'active', now(), now() + interval '30 days')
+          `;
+          await sql`
+            insert into billing.payments (id, family_id, plan_id, interval, provider, amount_paisa, currency, status, created_by)
+            values (${paymentId}, ${family.familyId}, 'plus', 'month', 'bkash', 9900, 'BDT', 'paid', ${family.userId})
+          `;
+          const invoiceId = randomUUID();
+          await sql`
+            insert into billing.invoices (id, number, family_id, payment_id, plan_id, period_start, period_end, amount_paisa)
+            values (${invoiceId}, 'APB-2026-900001', ${family.familyId}, ${paymentId}, 'plus', now(), now() + interval '30 days', 9900)
+          `;
+          ctx = {
+            ...family,
+            invoiceId,
+            callId,
+            dharId,
+            paymentId,
+            shoppingListId,
+            shoppingItemId,
+            conversationId: group.id,
+            messageId: (message.body as { id: string }).id,
+            voiceUploadId: mediaId,
+            voiceClientId,
+          };
           await seedOutsiderMember(call, b.accessToken, m.accessToken);
           outsider = m.accessToken;
           ready();

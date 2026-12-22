@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/redirects.dart';
 import '../../../core/l10n/l10n_x.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/theme/ui_scale.dart';
 import '../../../data/database/database.dart';
 import '../../../domain/models/api/draft.dart';
 import '../../../ui/big_button.dart';
@@ -17,6 +18,7 @@ import '../data/entry_repository.dart';
 import '../state/entry_controller.dart';
 import 'category_picker_screen.dart';
 import 'draft_card.dart';
+import 'rule_learn_sheet.dart';
 
 /// A3 · say it, hear it, confirm it (route `/add/voice`). Board: VoiceEntry.dc.html.
 ///
@@ -109,6 +111,8 @@ class _VoiceEntryState extends ConsumerState<VoiceEntryScreen> {
       }
       return;
     }
+    final offer = mounted ? c.takeRuleOffer() : null;
+    if (offer != null && mounted) await showRuleLearnSheet(context, offer);
     if (mounted && ref.read(entryControllerProvider).drafts.isEmpty) _leave();
   }
 
@@ -231,7 +235,12 @@ class _VoiceEntryState extends ConsumerState<VoiceEntryScreen> {
         Center(
           child: TextButton(
             key: const Key('entry_change'),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 52)),
+            style: TextButton.styleFrom(
+              minimumSize: Size(
+                72,
+                ref.watch(uiScaleProvider) == UiScale.simple ? 72 : 52,
+              ),
+            ),
             onPressed: busy ? null : () => _change(0),
             child: Text(
               l10n.entry_change,
@@ -368,14 +377,14 @@ class _Idle extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
+class _Pill extends ConsumerWidget {
   const _Pill({super.key, required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context, WidgetRef ref) => Semantics(
         button: true,
         label: label,
         excludeSemantics: true,
@@ -387,7 +396,7 @@ class _Pill extends StatelessWidget {
             customBorder: const StadiumBorder(),
             onTap: onTap,
             child: SizedBox(
-              height: 64,
+              height: ref.watch(uiScaleProvider) == UiScale.simple ? 72 : 64,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

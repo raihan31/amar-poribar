@@ -11,17 +11,27 @@ class IconTile extends ConsumerWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.iconSize = defaultIconSize,
+    this.labelSize = defaultLabelSize,
+    this.color = AppTokens.greenTint,
+    this.foreground = AppTokens.deepGreen,
   });
 
   static const double radius = 22;
-  static const double iconSize = 30;
-  static const double labelSize = 17;
+  static const double defaultIconSize = 30;
+  static const double defaultLabelSize = 17;
   static const double normalHeight = 84;
   static const double simpleHeight = 112;
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
+
+  /// Simple mode home uses 48 dp icons and 20 sp labels.
+  final double iconSize;
+  final double labelSize;
+  final Color color;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,27 +43,34 @@ class IconTile extends ConsumerWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: AppTokens.greenTint,
+        color: color,
         borderRadius: BorderRadius.circular(radius),
         child: InkWell(
           borderRadius: BorderRadius.circular(radius),
           onTap: onTap,
-          child: SizedBox(
-            height: simple ? simpleHeight : normalHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: iconSize, color: AppTokens.deepGreen),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: labelSize,
-                    fontWeight: FontWeight.w700,
-                    color: AppTokens.deepGreen,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: simple ? simpleHeight : normalHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: iconSize, color: foreground),
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: labelSize,
+                      fontWeight: FontWeight.w700,
+                      color: foreground,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

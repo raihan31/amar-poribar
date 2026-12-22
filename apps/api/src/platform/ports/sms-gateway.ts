@@ -1,4 +1,4 @@
-export type SmsKind = "otp" | "invite";
+export type SmsKind = "otp" | "invite" | "notice";
 
 export interface SmsMessage {
   to: string;

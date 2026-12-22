@@ -154,3 +154,176 @@ class InboxItems extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Chat conversations (T-MOB-37, FR-CHAT-01, -04). Server-authoritative and not HLC-synced
+/// (DEC-14): filled from `GET /v1/families/:id/conversations` and realtime events.
+@DataClassName('ConversationRow')
+class Conversations extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId => text()();
+  TextColumn get kind => text()(); // group | direct
+  TextColumn get title => text()(); // "সবাই" or the other person's name
+  TextColumn get otherUserId => text().nullable()();
+  TextColumn get lastMessageId => text().nullable()();
+  TextColumn get lastPreview => text().withDefault(const Constant(''))();
+  // text | voice | video | nudge | expense | call | system
+  TextColumn get lastKind => text().withDefault(const Constant('text'))();
+  TextColumn get lastAt => text().nullable()();
+  IntColumn get unread => integer().withDefault(const Constant(0))();
+  TextColumn get lastReadMessageId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The last 500 messages per conversation (FR-CHAT-06). A message still in [OutboxMessages] has
+/// `id == clientId` and receipt `sending` until the server's copy replaces it.
+@DataClassName('MessageRow')
+@TableIndex.sql(
+  'CREATE INDEX msg_conv_time ON messages (conversation_id, created_at DESC)',
+)
+class Messages extends Table {
+  TextColumn get id => text()();
+  TextColumn get conversationId => text()();
+  TextColumn get clientId => text().nullable()();
+  TextColumn get senderId => text()();
+  TextColumn get kind => text()();
+  TextColumn get body => text().nullable()();
+  TextColumn get mediaId => text().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  TextColumn get metaJson => text().withDefault(const Constant('{}'))();
+  TextColumn get createdAt => text()();
+  TextColumn get deletedAt => text().nullable()();
+  // sending | sent | delivered | read | failed
+  TextColumn get receipt => text().withDefault(const Constant('sent'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Messages composed here that the server has not accepted yet, sent in [createdAt] order.
+@DataClassName('OutboxMessageRow')
+class OutboxMessages extends Table {
+  TextColumn get clientId => text()();
+  TextColumn get conversationId => text()();
+  TextColumn get kind => text()();
+  TextColumn get body => text().nullable()();
+  TextColumn get localMediaPath => text().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  TextColumn get createdAt => text()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {clientId};
+}
+
+/// Downloaded voice/video files. Trimming messages never removes these rows.
+@DataClassName('MediaCacheRow')
+class MediaCache extends Table {
+  TextColumn get mediaId => text()();
+  TextColumn get localPath => text()();
+  IntColumn get bytes => integer()();
+  TextColumn get lastAccess => text()();
+
+  @override
+  Set<Column> get primaryKey => {mediaId};
+}
+
+/// Buzzes I sent and received (T-MOB-41, FR-NUDGE-01, -04). Server-authoritative and not
+/// HLC-synced (DEC-14): rows come from the send response and realtime `nudge` / `nudge.state`
+/// frames. [state] only moves forward: sent → delivered → seen → replied.
+@DataClassName('NudgeLogRow')
+class NudgeLog extends Table {
+  TextColumn get id => text()();
+  TextColumn get direction => text()(); // sent | received
+  TextColumn get otherUserId => text()();
+  TextColumn get phraseId => text()();
+  TextColumn get phraseText => text()();
+  TextColumn get intensity => text()(); // soft | medium | strong
+  TextColumn get state => text()(); // sent | delivered | seen | replied
+  TextColumn get reply => text().nullable()(); // coming | later | call
+  TextColumn get createdAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The buzz phrase catalogue (`GET /v1/nudge-phrases`), seeded with the seven SRS phrases so
+/// screen 2 works offline (FR-NUDGE-01).
+@DataClassName('NudgePhraseRow')
+class NudgePhrases extends Table {
+  TextColumn get id => text()();
+  TextColumn get textBn => text()();
+  TextColumn get textEn => text()();
+  IntColumn get sort => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Shared bazaar lists of a family (FR-SHOP-01, T-MOB-63). [archivedAt] set by "তালিকা শেষ";
+/// the newest 10 archived lists are kept.
+@DataClassName('ShoppingListRow')
+class ShoppingLists extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId => text()();
+  TextColumn get name => text()();
+  TextColumn get archivedAt => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One line of a shopping list. Last write wins per item by [updatedAt] (ISO 8601 UTC).
+@DataClassName('ShoppingItemRow')
+class ShoppingItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get listId => text()();
+  TextColumn get name => text()();
+  TextColumn get qtyText => text().nullable()();
+  IntColumn get estPricePaisa => integer().nullable()();
+  TextColumn get addedBy => text()();
+  TextColumn get checkedBy => text().nullable()();
+  TextColumn get checkedAt => text().nullable()();
+  IntColumn get position => integer()();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One dhar entry, money lent or borrowed in plain words (FR-LEND-01, T-MOB-66). [direction] is
+/// `lent` (আমি পাব) or `borrowed` (আমি দেব). [date] and [dueDate] are `YYYY-MM-DD`; [settledAt]
+/// and [updatedAt] are ISO 8601 UTC.
+@DataClassName('DharEntryRow')
+class DharEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId => text()();
+  TextColumn get direction => text()();
+  TextColumn get personName => text()();
+  TextColumn get personPhone => text().nullable()();
+  IntColumn get amountPaisa => integer()();
+  TextColumn get date => text()();
+  TextColumn get dueDate => text().nullable()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get isPrivate => boolean().withDefault(const Constant(false))();
+  TextColumn get createdBy => text()();
+  TextColumn get settledAt => text().nullable()();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A part payment of a dhar entry (FR-LEND-02). [date] is `YYYY-MM-DD`.
+@DataClassName('DharRepaymentRow')
+class DharRepayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get dharId => text()();
+  IntColumn get amountPaisa => integer()();
+  TextColumn get date => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

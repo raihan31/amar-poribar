@@ -6,6 +6,8 @@ export interface TokenPayload {
   sub: string;
   sid?: string;
   typ: "access";
+  /** `erasure_cancel`: the user has an open erasure request; only the cancel path is allowed (T-PRIV-03). */
+  scope?: "erasure_cancel";
 }
 
 declare module "@fastify/jwt" {

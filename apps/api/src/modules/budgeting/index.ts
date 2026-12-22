@@ -1,4 +1,5 @@
 import type { ModuleDefinition } from "../../platform/module.js";
+import { registerProcessing, RETENTION_LIFE_OF_ACCOUNT } from "../../platform/processing-registry.js";
 import type { Viewer } from "../ledger/index.js";
 import type { AlertDeps, BudgetingDeps } from "./app/deps.js";
 import { onTransactionChanged } from "./app/on-transaction-changed.js";
@@ -6,7 +7,7 @@ import { carryForwardJob, purgeAlertsJob } from "./jobs.js";
 import { listFestivalBudgets, type FestivalBudgetWithSpend } from "./app/festival-usecases.js";
 import { getBudgetStatus, getEffectiveBudgets, type BudgetSummary, type EffectiveBudget } from "./app/get-budgets.js";
 import { budgetsRoutes } from "./http/budget-routes.js";
-import { festivalsRoutes } from "./http/festivals.routes.js";
+import { festivalsRoutes } from "./http/festival-routes.js";
 export * from "./events.js";
 
 export type { BudgetSummary, EffectiveBudget, FestivalBudgetWithSpend };
@@ -57,3 +58,13 @@ export const budgetingModule: ModuleDefinition<BudgetingFacade> = {
     };
   },
 };
+
+registerProcessing({
+  module: "budgeting",
+  dataTypes: ["budgets", "savings goals"],
+  purpose: "Budget tracking",
+  legalBasis: "Contract",
+  retention: RETENTION_LIFE_OF_ACCOUNT,
+  processors: ["hosting"],
+  crossBorder: false,
+});

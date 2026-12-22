@@ -19,14 +19,14 @@ When you use voice entry, receipt reading, the monthly summary or Ask, the text 
 
 ## How long we keep it
 
-| Data | Kept for |
-|---|---|
-| Deleted transactions <!--soft_deleted--> | 30 days, then purged |
+| Data                                              | Kept for               |
+| ------------------------------------------------- | ---------------------- |
+| Deleted transactions <!--soft_deleted-->          | 30 days, then purged   |
 | Voice notes and video messages <!--voice_video--> | 180 days, then deleted |
-| Call logs <!--call_logs--> | 90 days |
-| Notifications <!--notifications--> | 90 days |
-| Expired invite links <!--invites--> | 30 days |
-| Used sign-in codes <!--otp--> | 24 hours |
+| Call logs <!--call_logs-->                        | 90 days                |
+| Notifications <!--notifications-->                | 90 days                |
+| Expired invite links <!--invites-->               | 30 days                |
+| Used sign-in codes <!--otp-->                     | 24 hours               |
 
 Voice notes are stored for 180 days.
 

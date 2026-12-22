@@ -37,12 +37,15 @@ module.exports = {
     {
       name: "admin-staff-safe-only",
       comment:
-        "R6/DEC-18: admin may import only modules/<m>/index.ts for m in families, billing, privacy (platform lives outside modules/)",
+        "R6/DEC-18: admin may import only modules/<m>/index.ts for the modules that own an @staff-safe facade (platform lives outside modules/)",
       severity: "error",
       from: { path: `^${R}/modules/admin/` },
       to: {
         path: `^${R}/modules/[^/]+/`,
-        pathNot: [`^${R}/modules/admin/`, `^${R}/modules/(families|billing|privacy)/index\\.ts$`],
+        pathNot: [
+          `^${R}/modules/admin/`,
+          `^${R}/modules/(ai|billing|comms|families|identity|ledger|lending|notifications|privacy|shopping)/index\\.ts$`,
+        ],
       },
     },
     {

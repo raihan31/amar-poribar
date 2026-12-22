@@ -167,6 +167,100 @@
   "fam_join_roleAdmin": "Admin",
   "fam_join_roleMember": "Member",
   "fam_join_roleViewer": "Viewer",
+  "fam_tab_subtitle": "{count} members · tap a picture to buzz or talk",
+  "@fam_tab_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_you": "{name} (you)",
+  "@fam_tab_you": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_viewerAt": "Viewer · {place}",
+  "@fam_tab_viewerAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_pending": "Invite sent · {days} days left",
+  "@fam_tab_pending": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_invitePhone": "+ Invite by number",
+  "fam_tab_inviteLink": "Send a link (valid 7 days)",
+  "fam_tab_buzz": "Buzz",
+  "fam_tab_talk": "Talk",
+  "fam_tab_video": "Video",
+  "fam_tab_manage": "{name}: change role",
+  "@fam_tab_manage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_shareText": "Join our family: {link}",
+  "@fam_tab_shareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_failed": "That did not work. Check the internet and try again.",
+  "fam_invite_title": "Invite by number",
+  "fam_invite_phoneLabel": "Mobile number",
+  "fam_invite_roleLabel": "Join as",
+  "fam_invite_send": "Send invite",
+  "fam_invite_badPhone": "Enter an 11-digit number starting with 01",
+  "fam_invite_sent": "Invite sent",
+  "fam_role_title": "{name}'s role",
+  "@fam_role_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_saved": "Role changed",
+  "fam_role_remove": "Remove from the family",
+  "fam_role_removeConfirm": "Remove {name} from the family?",
+  "@fam_role_removeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_removeYes": "Yes, remove",
+  "fam_role_cancel": "No",
+  "fam_role_removed": "Removed",
+  "fam_role_transfer": "Give ownership",
+  "fam_transfer_title": "Give ownership",
+  "fam_transfer_body": "The new owner gets every right at once, and you become an admin.",
+  "fam_transfer_confirm": "Make {name} the owner",
+  "@fam_transfer_confirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_transfer_noAdmin": "First make someone an admin, then you can give ownership.",
+  "fam_transfer_done": "Ownership given",
   "tutorial_title1": "Welcome",
   "tutorial_title2": "Press the mic and speak",
   "tutorial_title3": "Press the green button",
@@ -197,9 +291,16 @@
   "push_channel_reminders_desc": "Daily and bill reminders",
   "push_channel_calls_name": "Video calls",
   "push_channel_calls_desc": "Incoming family video calls",
-  "push_permission_title": "Allow notifications",
-  "push_permission_body": "To get budget alerts, buzzes and reminders on your phone, the app needs permission to send notifications.",
-  "push_permission_allow": "Allow",
+  "push_nudge_title": "{name} buzzed you",
+  "@push_nudge_title": {
+    "description": "Buzz notification title (T-MOB-42), shown when the app is closed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "push_nudge_someone": "Someone in the family",
   "txn_add_title": "New entry",
   "txn_add_back": "Back",
   "txn_add_typeExpense": "Expense",
@@ -482,6 +583,61 @@
   "budget_statusWarning": "{percent}% used · careful",
   "budget_statusExceeded": "Budget over · {amount} extra",
   "budget_buzz": "Buzz {name}",
+  "buzz_title": "Send a buzz",
+  "buzz_subtitle": "Their phone vibrates: a reminder without any sound.",
+  "buzz_who": "To whom?",
+  "buzz_what": "What to say?",
+  "buzz_howStrong": "How strong?",
+  "buzz_soft": "Soft ·",
+  "buzz_medium": "Medium ··",
+  "buzz_strong": "Strong ···",
+  "buzz_sendOne": "Buzz {name}",
+  "@buzz_sendOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_sendMany": "Buzz {count} people",
+  "@buzz_sendMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionOne": "{owner} phone will show \"{phrase}\" and vibrate.",
+  "@buzz_captionOne": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionMany": "Everyone's phone will show \"{phrase}\" and vibrate.",
+  "@buzz_captionMany": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_quietNote": "{names}: quiet hours, they will see it later",
+  "@buzz_quietNote": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_rateLimited": "Please try again in a little while.",
+  "buzz_sent": "Sent",
+  "buzz_failed": "Could not send. Please try again.",
+  "buzz_noMembers": "No one else in the family yet. Add someone first.",
   "budget_add": "+ Set a budget",
   "budget_listen": "Listen",
   "budget_allOk": "All budgets are fine",
@@ -578,9 +734,889 @@
   "settings_quietTo": "To",
   "settings_quietSave": "Save",
   "settings_csv": "Download expense list (CSV)",
+  "settings_wifiMediaAutoDownload": "Auto-download media on Wi-Fi",
   "settings_catalog": "Categories and accounts",
   "settings_privacy": "Privacy policy",
   "settings_delete": "Delete my data",
   "settings_deleteBody": "You can download it first",
-  "settings_saveFailed": "Could not save. Try again."
+  "settings_saveFailed": "Could not save. Try again.",
+  "perm_allow": "Allow",
+  "perm_later": "Not now",
+  "perm_openSettings": "Open settings",
+  "perm_settings_body": "Allow it in the phone's settings.",
+  "perm_microphone_title": "Microphone permission",
+  "perm_microphone_body": "Sending voice needs the microphone. Only the people you send to will hear you.",
+  "perm_camera_title": "Camera permission",
+  "perm_camera_body": "Video needs the camera.",
+  "perm_notifications_title": "Allow notifications",
+  "perm_notifications_body": "Allow notifications to get buzzes and budget news.",
+  "perm_nearby_title": "Find nearby phones",
+  "perm_nearby_body": "Syncing with a nearby phone without internet needs Bluetooth and Wi-Fi.",
+  "perm_fullScreen_title": "Full-screen calls",
+  "perm_fullScreen_body": "Allow this so family calls show on the full screen even when the phone is locked.",
+  "call_quality_good": "Good connection",
+  "call_quality_weak": "Weak connection",
+  "call_quality_none": "No connection",
+  "call_quality_audioOnly": "Audio only",
+  "call_with_place": "{place} · {duration}",
+  "@call_with_place": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "call_connecting": "Connecting…",
+  "call_ringing": "Calling…",
+  "call_self": "You",
+  "call_peer_joined": "{name} joined",
+  "@call_peer_joined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_peer_joining": "{name} is joining…",
+  "@call_peer_joining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_mic": "Mic",
+  "call_camera": "Camera",
+  "call_end": "End call",
+  "call_off": "Off",
+  "call_speaker": "Speaker",
+  "call_incoming_from": "{name} is video calling",
+  "@call_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_incoming_audio_from": "{name} is calling",
+  "@call_incoming_audio_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_accept": "Answer",
+  "call_decline": "Decline",
+  "call_busy": "Busy",
+  "call_busy_buzz": "Send a buzz",
+  "call_busy_close": "OK",
+  "chat_list_title": "Talk",
+  "chat_list_buzz": "Buzz",
+  "chat_list_video": "Video",
+  "chat_list_empty": "No conversations yet",
+  "chat_list_emptyAction": "Send a buzz",
+  "chat_list_previewVoice": "Voice message",
+  "chat_list_previewVideo": "Video",
+  "chat_list_previewBuzz": "Buzz",
+  "chat_list_previewExpense": "Expense",
+  "chat_list_previewCall": "Video call",
+  "chat_list_previewWithText": "{kind}: {text}",
+  "chat_list_unread": "{count} new messages",
+  "chat_list_justNow": "Just now",
+  "chat_list_minutesAgo": "{minutes} min ago",
+  "chat_list_yesterday": "Yesterday",
+  "chat_list_sunday": "Sunday",
+  "chat_list_monday": "Monday",
+  "chat_list_tuesday": "Tuesday",
+  "chat_list_wednesday": "Wednesday",
+  "chat_list_thursday": "Thursday",
+  "chat_list_friday": "Friday",
+  "chat_list_saturday": "Saturday",
+  "chat_back": "Back",
+  "chat_videoCall": "Video call",
+  "chat_everyone": "Everyone",
+  "chat_me": "My",
+  "chat_voiceCaption": "{owner} voice · {duration}",
+  "@chat_voiceCaption": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_videoCaption": "{owner} video · {duration}",
+  "@chat_videoCaption": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_playVoice": "Listen",
+  "chat_playVideo": "Watch video",
+  "chat_downloadMedia": "Download",
+  "chat_downloadMediaSize": "Download · {size} MB",
+  "@chat_downloadMediaSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_voiceMediaLabel": "Voice message, {sender}, {duration}",
+  "@chat_voiceMediaLabel": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_pauseMedia": "Pause",
+  "chat_mediaPlaybackError": "Couldn't play this. Try again.",
+  "chat_cardBuzz": "{from} buzzed {to}: {phrase}",
+  "@chat_cardBuzz": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_buzzReplyComing": "Coming",
+  "chat_buzzReplyLater": "Later",
+  "chat_buzzReplyCall": "I’ll call",
+  "chat_cardBuzzReply": "{name} replied: {reply}",
+  "@chat_cardBuzzReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardExpense": "{name} recorded an expense: {category} {amount}",
+  "@chat_cardExpense": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCallMissed": "Missed call",
+  "chat_cardJoined": "{name} joined the family",
+  "@chat_cardJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_buzzDelivered": "Delivered",
+  "chat_buzzSeen": "Seen",
+  "chat_receiptSending": "Sending",
+  "chat_receiptSent": "Sent",
+  "chat_receiptDelivered": "Delivered",
+  "chat_receiptRead": "Read",
+  "chat_receiptFailed": "Not sent",
+  "chat_listen": "Listen",
+  "chat_deleteForEveryone": "Delete for everyone",
+  "chat_deleted": "This message was deleted",
+  "chat_deleteFailed": "Could not delete. Try again.",
+  "chat_deleteTooLate": "More than 24 hours have passed; it can no longer be deleted",
+  "chat_composerHint": "Write here…",
+  "chat_buzz": "Buzz",
+  "chat_recordVoice": "Record voice",
+  "chat_send": "Send",
+  "chat_tooLong": "Text can't be longer than {max} characters",
+  "@chat_tooLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_retry": "Send again",
+  "chat_typing": "{name} is typing…",
+  "@chat_typing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_from": "{name} buzzed you",
+  "@buzz_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_speaking": "Saying \"{phrase}\"",
+  "@buzz_incoming_speaking": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_coming": "Coming",
+  "buzz_incoming_later": "Will tell you later",
+  "buzz_incoming_call": "I'll call",
+  "buzz_incoming_missing": "This buzz is no longer there.",
+  "buzz_incoming_guide": "Allow this so buzzes show even when the screen is off",
+  "buzz_incoming_guideAllow": "Allow",
+  "chat_voice_title": "Send a voice note",
+  "chat_voice_subtitle": "Goes to everyone · up to 1 minute",
+  "chat_voice_recording": "Recording",
+  "chat_voice_reviewing": "Listen first",
+  "chat_voice_prompt": "Hold the phone close and speak",
+  "chat_voice_info": "You can listen once before you send it.",
+  "chat_voice_discard": "Discard",
+  "chat_voice_stop": "Stop and listen",
+  "chat_voice_again": "Record again",
+  "chat_voice_send": "Send",
+  "chat_voice_tooBig": "The voice note is too big",
+  "chat_voice_consent": "Voice messages are kept on our server and deleted after 180 days.",
+  "chat_voice_consentOk": "Got it",
+  "chat_voice_startFailed": "Could not start recording",
+  "chat_video_title": "Send a video",
+  "chat_video_subtitle": "Goes to everyone · up to 30 seconds",
+  "chat_video_ready": "Camera ready",
+  "chat_video_prompt": "Keep your face in the frame and press",
+  "chat_video_recording": "Recording",
+  "chat_video_remaining": "{seconds} seconds left",
+  "@chat_video_remaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_video_record": "Start recording",
+  "chat_video_stop": "Stop",
+  "chat_video_processing": "Making the video smaller…",
+  "chat_video_reviewing": "Check it first",
+  "chat_video_discard": "Discard",
+  "chat_video_again": "Record again",
+  "chat_video_send": "Send",
+  "chat_video_tooBig": "The video is too big",
+  "chat_video_startFailed": "Could not start the camera",
+  "chat_video_info": "You can check it once before you send it.",
+  "chat_video_menu": "Send a video",
+  "simple_speak": "Speak",
+  "simple_speakHint": "Press here to say an expense",
+  "simple_buzz": "Buzz",
+  "simple_chat": "Chat",
+  "simple_summary": "Hear the month",
+  "simple_spending": "See spending",
+  "simple_badge": "Reads everything aloud",
+  "simple_normalMode": "Go to normal mode",
+  "fam_switch_title": "Which family?",
+  "fam_switch_back": "Back",
+  "fam_switch_subtitle": "You are in {count} families. Tap a picture.",
+  "@fam_switch_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_countTwo": "two",
+  "fam_switch_countN": "{n}",
+  "@fam_switch_countN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_members": "{count} people",
+  "@fam_switch_members": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_open": "Open now",
+  "fam_switch_unread": "{count} new",
+  "@fam_switch_unread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_alerts": "{count} alerts",
+  "@fam_switch_alerts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_changed": "Switched",
+  "fam_switch_new": "New family",
+  "fam_switch_join": "Join with an invite",
+  "fam_switch_note": "Each family's accounts are kept apart. One family cannot see another's spending.",
+  "fam_switch_pasteLabel": "Paste the invite link here",
+  "fam_switch_pasteGo": "Continue",
+  "fam_switch_pasteBad": "This link is not right. Please check it.",
+  "fam_switch_newTitle": "New family",
+  "sync_title": "Sync",
+  "sync_offlinePending": "You are offline · {count} expense(s) saved",
+  "@sync_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_offlineNone": "You are offline · nothing waiting",
+  "sync_allGood": "All good · last sync {when}",
+  "@sync_allGood": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_allGoodNever": "All good",
+  "sync_syncing": "Syncing…",
+  "sync_problem": "Sync had a problem. Try again.",
+  "sync_now": "Sync now",
+  "sync_reassure": "Nothing will be lost. It goes by itself when the internet is back.",
+  "sync_whenToday": "today {period}",
+  "@sync_whenToday": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_whenYesterday": "yesterday",
+  "sync_whenEarlier": "a few days ago",
+  "sync_nearby_sub": "Without internet, with family phones",
+  "sync_nearby_switch": "Sync with nearby phones on",
+  "sync_nearby_searching": "Searching…",
+  "sync_nearby_connected": "Connected",
+  "sync_nearby_synced": "Synced",
+  "sync_nearby_codeQ": "Does code {code} match?",
+  "@sync_nearby_codeQ": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_nearby_syncBtn": "Sync",
+  "sync_ai_title": "Waiting for internet",
+  "sync_ai_queued": "Draft from speech: I will work it out when internet is back",
+  "sync_ai_ready": "Draft ready: check it and tap the tick",
+  "sync_ai_failed": "Could not make a draft. Write it yourself.",
+  "sync_ai_waiting": "Waiting",
+  "sync_ai_view": "View",
+  "sync_ai_delete": "Delete",
+  "sync_rejected_title": "Expenses not accepted",
+  "sync_rejected_duplicate_trx_id": "This transaction number already exists, so it was not taken again.",
+  "sync_rejected_forbidden": "You are not allowed to do this, so the server did not take it.",
+  "sync_rejected_unknown_reference": "The category or account it points to is gone, so it was not taken.",
+  "sync_rejected_other": "The server did not take this.",
+  "sync_rejected_fix": "Fix",
+  "sync_rejected_delete": "Delete",
+  "sync_last_title": "Last sync result",
+  "sync_last_none": "Not synced yet",
+  "sync_last_result": "{pushed} sent, {pulled} received",
+  "@sync_last_result": {
+    "placeholders": {
+      "pushed": {
+        "type": "String"
+      },
+      "pulled": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_last_zero": "Nothing new",
+  "home_offlinePending": "You are offline · {count} expense(s) saved",
+  "@home_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "err_unknown": "Something went wrong. Please try again.",
+  "err_offline": "No internet. Check your connection and try again.",
+  "err_server": "The server has a problem. Try again in a little while.",
+  "err_forbidden": "You are not allowed to do this. Ask the family head.",
+  "err_not_found": "This cannot be found any more. Go back and look again.",
+  "err_quota": "This month's limit is used up. Add the expense by hand.",
+  "err_ai_quota": "This month's smart help is used up. Add the expense by hand.",
+  "err_ai_unavailable": "Smart help is not available now. Add the expense by hand.",
+  "err_plan_member_limit": "This plan cannot take more members. Change the plan.",
+  "err_plan_required": "You need a bigger plan for this. See the plans.",
+  "err_family_suspended": "This family's accounts are view-only for now.",
+  "err_family_suspended_hint": "This is off because the family's accounts are view-only now.",
+  "err_otp_invalid": "The code is wrong. Check it and type again.",
+  "err_otp_expired": "The code has expired. Ask for a new one.",
+  "err_otp_rate_limited": "Too many tries. Try again in a little while.",
+  "err_duplicate_trx_id": "This expense is already written.",
+  "err_clock_drift": "The phone's date or time is wrong. Fix it in Settings.",
+  "err_nudge_rate_limited": "Too many buzzes sent. Try again in a little while.",
+  "err_retry": "Try again",
+  "err_clock_title": "Phone date and time",
+  "err_open_settings": "Open Settings",
+  "err_close": "OK",
+  "err_offline_banner": "No internet. Your accounts stay on this phone.",
+  "priv_title": "Delete my data",
+  "priv_back": "Back",
+  "priv_goneTitle": "What will be deleted",
+  "priv_gone1": "Your name, phone number and settings",
+  "priv_gone2": "Permission to sign in on this and other phones",
+  "priv_staysTitle": "What stays",
+  "priv_stays1": "Expenses you wrote in the family books, without your name",
+  "priv_export": "Download my data first",
+  "priv_exportWorking": "Getting your data ready. Please wait",
+  "priv_exportReady": "Your data is ready. Opening the download",
+  "priv_exportOpen": "Open again",
+  "priv_exportFailed": "Could not prepare your data. Try again",
+  "priv_ownerBlock": "First give ownership to someone else",
+  "priv_transfer": "Change owner",
+  "priv_confirm": "To confirm, type the last 3 digits of your phone number",
+  "priv_mismatch": "The last 3 digits do not match",
+  "priv_delete": "Delete",
+  "priv_note": "Everything is deleted within 30 days. If you change your mind, signing in again keeps it.",
+  "priv_failed": "Could not do it. Please try again.",
+  "priv_doneTitle": "It will be deleted within 30 days. Signing in again cancels it.",
+  "priv_doneOk": "OK",
+  "priv_banner": "Your data is set to be deleted {date}",
+  "@priv_banner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "priv_cancel": "Cancel",
+  "priv_cancelled": "Deletion request cancelled",
+  "chat_cardCallDone": "Video call · {duration}",
+  "@chat_cardCallDone": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCallDeclined": "Did not answer",
+  "chat_cardCallBusy": "Was busy",
+  "call_pickerTitle": "Who do you want to video call?",
+  "call_pickerEmpty": "There is nobody to call",
+  "call_startFailed": "Could not start the call. Try again in a moment",
+  "call_busyNow": "You are already in a call",
+  "notif_actionCallBack": "Call back",
+  "rep_title": "Reports",
+  "rep_income": "Income",
+  "rep_expense": "Spent",
+  "rep_left": "Left",
+  "rep_segCategory": "Category",
+  "rep_segMember": "Member",
+  "rep_segAccount": "Account",
+  "rep_trendTitle": "Month by month",
+  "rep_months6": "6 months",
+  "rep_months12": "12 months",
+  "rep_moreThanLast": "{amount} more spent than last month",
+  "@rep_moreThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_lessThanLast": "{amount} less spent than last month",
+  "@rep_lessThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_sameAsLast": "Spent the same as last month",
+  "rep_csv": "Get CSV",
+  "rep_csvFailed": "Could not make the CSV",
+  "rep_empty": "Nothing recorded this month yet",
+  "rep_viewerNote": "You can see totals by category only",
+  "rep_shareTiny": "A very small part",
+  "rep_shareTenth": "About a tenth",
+  "rep_shareFifth": "About a fifth",
+  "rep_shareQuarter": "About a quarter",
+  "rep_shareThird": "About a third",
+  "rep_shareHalf": "About half",
+  "rep_shareTwoThirds": "About two thirds",
+  "rep_shareThreeQuarters": "About three quarters",
+  "rep_shareAlmostAll": "Almost all of it",
+  "rep_unnamed": "Other",
+  "acct_title": "Accounts",
+  "acct_subtitle": "Where the money is",
+  "acct_total": "Total you have",
+  "acct_ownerAll": "Everyone's",
+  "acct_asOfLast": "As of the last count",
+  "acct_type_cash": "Cash",
+  "acct_type_bkash": "bKash",
+  "acct_type_nagad": "Nagad",
+  "acct_type_rocket": "Rocket",
+  "acct_type_upay": "Upay",
+  "acct_type_bank": "Bank",
+  "acct_type_card": "Card",
+  "acct_type_other": "Other",
+  "acct_new": "New account",
+  "acct_add": "Add account",
+  "acct_editTitle": "Change account",
+  "acct_nameHint": "Account name",
+  "acct_opening": "How much was there at the start?",
+  "acct_ownerPick": "Whose account?",
+  "acct_save": "Save",
+  "acct_archive": "Close account",
+  "acct_archiveTitle": "Close this account?",
+  "acct_archiveBody": "Old entries stay. It will no longer show when you write a new entry.",
+  "acct_archiveYes": "Yes, close it",
+  "acct_archiveNo": "No, keep it",
+  "acct_saveFailed": "Could not save the account",
+  "acct_empty": "No accounts yet",
+  "cat_title": "Categories",
+  "cat_back": "Back",
+  "cat_tabExpense": "Expense",
+  "cat_tabIncome": "Income",
+  "cat_hint": "Tap a category to rename it, change its picture or hide it.",
+  "cat_hidden": "Hidden",
+  "cat_new": "New category",
+  "cat_incomeCardTitle": "Income categories (in the Income tab)",
+  "cat_sheetNewTitle": "New category",
+  "cat_sheetEditTitle": "Edit category",
+  "cat_nameBn": "Bangla name",
+  "cat_nameEn": "English name",
+  "cat_icon": "Pick a picture",
+  "cat_hide": "Hide",
+  "cat_show": "Show again",
+  "cat_save": "Save",
+  "cat_nameRequired": "Write a name",
+  "cat_saveFailed": "Could not save the category. Try again in a moment.",
+  "cat_defaultNote": "This is a standard category. It cannot be deleted, only hidden.",
+  "rec_title": "Monthly bills",
+  "rec_draftTitle": "This month's draft",
+  "rec_draftQuestion": "Was {name} {amount} paid?",
+  "rec_draftWhen": "Today, day {day}",
+  "rec_draftWhenOther": "Day {day}",
+  "rec_fromAccount": "from {account}",
+  "rec_yes": "Yes, record it",
+  "rec_no": "No",
+  "rec_all": "All monthly bills",
+  "rec_everyMonthOn": "Every month on day {day}",
+  "rec_remind": "Remind {days} days before",
+  "rec_remindSameDay": "Remind on the day",
+  "rec_add": "New monthly bill",
+  "rec_empty": "No monthly bills yet. Add rent or a salary.",
+  "rec_added": "Recorded",
+  "rec_skipped": "Skipped for this month",
+  "rec_alreadyDone": "This month is already recorded",
+  "rec_actionFailed": "Could not do that. Try again in a moment.",
+  "rec_editTitle": "Change monthly bill",
+  "rec_newTitle": "New monthly bill",
+  "rec_name": "Name (for example rent)",
+  "rec_nameRequired": "Enter a name",
+  "rec_amountRequired": "Enter an amount",
+  "rec_day": "Day of the month",
+  "rec_dayValue": "Day {day}",
+  "rec_remindPick": "Remind me how many days before",
+  "rec_category": "Category",
+  "rec_account": "Account",
+  "rec_none": "Not set",
+  "rec_active": "Active",
+  "rec_save": "Save",
+  "rec_localReminderTitle": "Monthly bill",
+  "rec_localReminderBody": "{name} {amount} · day {day}",
+  "fest_title": "Festival budget",
+  "fest_back": "Back",
+  "fest_which": "Which festival?",
+  "fest_defaultName": "Eid ul-Adha",
+  "fest_start": "From",
+  "fest_end": "To",
+  "fest_total": "How much in total?",
+  "fest_where": "How much where?",
+  "fest_whereHint": "(we have suggested a split)",
+  "fest_catAnimal": "Animal",
+  "fest_catMarket": "Market",
+  "fest_catClothes": "Clothes",
+  "fest_catCharity": "Charity",
+  "fest_matched": "Total matches · {rest} left",
+  "@fest_matched": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_remaining": "{rest} still to share out",
+  "@fest_remaining": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_over": "{rest} too much",
+  "@fest_over": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_more": "More {name}",
+  "@fest_more": {"placeholders": {"name": {"type": "String"}}},
+  "fest_less": "Less {name}",
+  "@fest_less": {"placeholders": {"name": {"type": "String"}}},
+  "fest_endBeforeStart": "The last day cannot be before the first day",
+  "fest_nameRequired": "Write the festival name",
+  "fest_amountDone": "OK",
+  "fest_save": "Keep budget",
+  "fest_saveFailed": "Could not save the budget. Try again.",
+  "remit_title": "Home accounts",
+  "remit_viewerBadge": "Viewer",
+  "remit_banner": "You can only look. Expenses cannot be written.",
+  "remit_sentThisMonth": "Sent this month",
+  "remit_spentOf": "Of this, {spent} was spent ({percent}%)",
+  "@remit_spentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_whereSpent": "Where was it spent?",
+  "remit_months": "Month by month",
+  "remit_monthRow": "Sent {sent} · spent {spent}",
+  "@remit_monthRow": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_privateNote": "Private spending is not shown here.",
+  "remit_buzz": "Buzz the family",
+  "remit_videoCall": "Video call",
+  "receipt_title": "From a memo photo",
+  "receipt_intro": "Photograph the bazaar memo and I will write the lines for you.",
+  "receipt_camera": "Take a photo",
+  "receipt_gallery": "Choose from gallery",
+  "receipt_reading": "Reading the photo…",
+  "receipt_shrunk": "The photo was shrunk before sending (about 300 KB).",
+  "receipt_groups": "Split into {n} categories",
+  "@receipt_groups": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_oneGroup": "Will be saved in one category",
+  "receipt_total": "Total",
+  "receipt_listen": "Listen: \"{text}\"",
+  "@receipt_listen": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_keepPhoto": "Keep the photo",
+  "receipt_keepPhotoHint": "(deleted if you do not keep it)",
+  "receipt_no": "No",
+  "receipt_saveAll": "Keep all",
+  "receipt_save": "Keep",
+  "receipt_mismatch": "The lines do not add up to the total. Fix an amount.",
+  "receipt_offline": "No internet. The photo is saved and will be read later.",
+  "receipt_quota": "Today's AI limit is used up. Enter it by hand.",
+  "receipt_unavailable": "Cannot read photos right now. Try again soon.",
+  "receipt_tooLarge": "The photo is too big. Take another one.",
+  "receipt_problem": "Could not read anything from the photo. Take it again.",
+  "receipt_saveFailed": "Could not save. Try again.",
+  "receipt_editAmount": "Fix the amount",
+  "receipt_ok": "OK",
+  "rule_title": "What I remember",
+  "rule_changed": "You changed the category",
+  "rule_question": "From now on, always put \"{merchant}\" under {category}?",
+  "@rule_question": {"placeholders": {"merchant": {"type": "String"}, "category": {"type": "String"}}},
+  "rule_listen": "Listen",
+  "rule_no": "No",
+  "rule_yes": "Yes",
+  "rule_delete": "Delete",
+  "rule_note": "This rule is only for your family.",
+  "rule_empty": "Nothing remembered yet.",
+  "rule_saved": "Remembered",
+  "rule_queued": "Remembered. It will be saved when you are online",
+  "rule_failed": "Could not do that now. Try again in a moment",
+  "ask_title": "Ask my family",
+  "ask_subtitle": "Answers come from your own accounts.",
+  "ask_listenAgain": "Listen again",
+  "ask_listen": "Listen",
+  "ask_privacyNote": "Personal spending is not counted here.",
+  "ask_suggestTitle": "You can also ask",
+  "ask_suggest1": "What went up since last month?",
+  "ask_suggest2": "How much is the electricity bill?",
+  "ask_micLabel": "Press the microphone",
+  "ask_holdToTalk": "Hold and speak",
+  "ask_listening": "Listening... let go to send",
+  "ask_or": "or",
+  "ask_typeInstead": "type your question",
+  "ask_typeHint": "Type here",
+  "ask_send": "Send",
+  "ask_thinking": "Thinking...",
+  "ask_upgradeTitle": "Asking is part of the Plus plan",
+  "ask_upgradeBody": "Change your plan to ask questions about your accounts.",
+  "ask_upgradeButton": "See plans",
+  "shop_title": "Bazaar list",
+  "shop_subtitle": "Everyone in the family can write and tick.",
+  "shop_checked": "Bought",
+  "shop_unchecked": "Still to buy",
+  "shop_rowBought": "Added by {name} · bought",
+  "@shop_rowBought": {"placeholders": {"name": {"type": "String"}}},
+  "shop_rowPending": "Added by {name} · to buy",
+  "@shop_rowPending": {"placeholders": {"name": {"type": "String"}}},
+  "shop_boughtCount": "Bought ({n})",
+  "@shop_boughtCount": {"placeholders": {"n": {"type": "String"}}},
+  "shop_leftCount": "Left ({n})",
+  "@shop_leftCount": {"placeholders": {"n": {"type": "String"}}},
+  "shop_estimate": "About {amount}",
+  "@shop_estimate": {"placeholders": {"amount": {"type": "String"}}},
+  "shop_mic": "Add by voice",
+  "shop_writeExpense": "Write {amount} as bazaar spending",
+  "@shop_writeExpense": {"placeholders": {"amount": {"type": "String"}}},
+  "shop_hint": "Tap to make a draft expense. It is saved after you hear it and tick.",
+  "shop_addHint": "For example: rice two kg",
+  "shop_priceHint": "Price ৳",
+  "shop_add": "Add",
+  "shop_finish": "List done",
+  "shop_remove": "Remove {name}",
+  "@shop_remove": {"placeholders": {"name": {"type": "String"}}},
+  "shop_empty": "The list is empty. Type or speak below.",
+  "shop_noList": "Could not open the list. Try again when online.",
+  "shop_micFailed": "Did not hear that. Speak again or type.",
+  "plan_title": "Plans",
+  "plan_quota": "This month's AI is used up. Writing by hand or offline speech still works.",
+  "plan_current": "✓ Current",
+  "plan_currentWord": "Current plan",
+  "plan_perMonth": "/ month",
+  "plan_perYear": "/ year",
+  "plan_monthly": "Monthly",
+  "plan_yearly": "Yearly",
+  "plan_free": "Free",
+  "plan_plus": "Family Plus",
+  "plan_probashi": "Probashi",
+  "plan_members": "{n} members",
+  "@plan_members": {"placeholders": {"n": {"type": "String"}}},
+  "plan_membersFree": "1 family, {n} members",
+  "@plan_membersFree": {"placeholders": {"n": {"type": "String"}}},
+  "plan_allHistory": "all past records",
+  "plan_ai": "{n} AI entries a month",
+  "@plan_ai": {"placeholders": {"n": {"type": "String"}}},
+  "plan_aiExtras": "receipt photos, \"Ask\"",
+  "plan_history": "{n} months of records",
+  "@plan_history": {"placeholders": {"n": {"type": "String"}}},
+  "plan_allPlus": "Everything in Plus",
+  "plan_remit": "Remittance planning, riyal/dirham/ringgit to taka",
+  "plan_noPin": "We never ask for your bKash PIN.",
+  "plan_payBkash": "Pay with bKash",
+  "plan_payNagad": "Pay with Nagad",
+  "plan_payCard": "Pay by card",
+  "plan_tellOwner": "Tell the owner",
+  "plan_tellOwnerHint": "Only the owner can change the plan.",
+  "plan_activated": "Plan is active",
+  "plan_waiting": "Waiting for the payment news...",
+  "plan_timeout": "No news yet. Check again in a moment.",
+  "plan_failed": "Payment did not go through. Try again.",
+  "plan_openFailed": "Could not open the payment page. Try again.",
+  "plan_loadFailed": "Could not load plans. Try again when online.",
+  "plan_cancel": "Cancel plan",
+  "plan_cancelled": "Plan cancelled",
+  "plan_cancelAsk": "Cancel the plan? It stays on until the period ends.",
+  "plan_cancelYes": "Yes, cancel",
+  "plan_cancelNo": "No, keep it",
+  "plan_invoices": "Bills",
+  "plan_invoicesEmpty": "No bills yet.",
+  "plan_invoicePaid": "Paid",
+  "plan_invoicePending": "Due",
+  "plan_invoiceFailed": "Failed",
+  "dhar_title": "Dhar",
+  "dhar_tabLent": "I will get",
+  "dhar_tabBorrowed": "I will give",
+  "dhar_totalLent": "Total to get",
+  "dhar_totalBorrowed": "Total to give",
+  "dhar_privacy": "Only you see your dhar. The family does not.",
+  "dhar_settleLent": "Got it back",
+  "dhar_settleBorrowed": "Paid it back",
+  "dhar_partLent": "Got some",
+  "dhar_partBorrowed": "Paid some",
+  "dhar_edit": "Change",
+  "dhar_new": "New dhar",
+  "dhar_dueLent": "Will pay: {date}",
+  "@dhar_dueLent": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_dueBorrowed": "To pay: {date}",
+  "@dhar_dueBorrowed": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_wasDueLent": "Was to pay: {date}",
+  "@dhar_wasDueLent": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_wasDueBorrowed": "Was to pay: {date}",
+  "@dhar_wasDueBorrowed": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_noDue": "No date set",
+  "dhar_daysLeft": "{n} days left",
+  "@dhar_daysLeft": {"placeholders": {"n": {"type": "String"}}},
+  "dhar_daysLate": "{n} days late",
+  "@dhar_daysLate": {"placeholders": {"n": {"type": "String"}}},
+  "dhar_dueToday": "Due today",
+  "dhar_statusOpen": "Still due",
+  "dhar_statusPartLent": "Part received",
+  "dhar_statusPartBorrowed": "Part paid",
+  "dhar_statusSettled": "Settled",
+  "dhar_left": "{amount} left",
+  "@dhar_left": {"placeholders": {"amount": {"type": "String"}}},
+  "dhar_emptyLent": "Nobody owes you. Add a new dhar below.",
+  "dhar_emptyBorrowed": "You owe nobody. Add a new dhar below.",
+  "dhar_private": "Only you see this",
+  "dhar_failed": "Could not do that now. Try again when online.",
+  "dhar_sheetNew": "New dhar",
+  "dhar_sheetEdit": "Change dhar",
+  "dhar_whoLent": "Who did you lend to?",
+  "dhar_whoBorrowed": "Who did you borrow from?",
+  "dhar_namePerson": "Name",
+  "dhar_phone": "Phone (optional)",
+  "dhar_amount": "How much",
+  "dhar_dueWhen": "Pay back when",
+  "dhar_due7": "In 7 days",
+  "dhar_due15": "In 15 days",
+  "dhar_due30": "In 30 days",
+  "dhar_dueNone": "Not fixed",
+  "dhar_duePick": "Pick a date",
+  "dhar_note": "Note",
+  "dhar_privateSwitch": "Only I see this",
+  "dhar_save": "Save",
+  "dhar_repayTitleLent": "How much did you get?",
+  "dhar_repayTitleBorrowed": "How much did you pay?",
+  "dhar_repayOver": "More than what is left",
+  "dhar_repaySave": "Done"
 }

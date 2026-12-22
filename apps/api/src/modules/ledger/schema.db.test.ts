@@ -24,7 +24,13 @@ describe("ledger schema", () => {
   it("tables exist in schema ledger", async () => {
     const rows = await t.sql<{ tablename: string }[]>`
       select tablename from pg_tables where schemaname = 'ledger' order by tablename`;
-    expect(rows.map((r) => r.tablename)).toEqual(["accounts", "categories", "transactions"]);
+    expect(rows.map((r) => r.tablename)).toEqual([
+      "accounts",
+      "categories",
+      "merchant_rules",
+      "purge_marks",
+      "transactions",
+    ]);
     const pub = await t.sql`
       select 1 from pg_tables where schemaname = 'public' and tablename in ('accounts', 'categories', 'transactions')`;
     expect(pub).toHaveLength(0);

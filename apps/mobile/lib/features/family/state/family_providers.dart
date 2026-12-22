@@ -5,9 +5,13 @@ import '../../../domain/models/api/me.dart';
 import '../../../domain/models/member.dart';
 import '../../../domain/models/role.dart';
 import '../../../presentation/providers/providers.dart';
+import '../../chat/state/chat_providers.dart';
 import '../data/api_family_repository.dart';
+import '../data/family_list_repository.dart';
 import '../data/family_repository.dart';
 import '../data/invite_repository.dart';
+import 'active_family.dart';
+import 'budgets_provider.dart';
 
 /// The real repository; tests override it with `FakeFamilyRepository`.
 final familyRepositoryProvider = Provider<FamilyRepository>(
@@ -60,3 +64,18 @@ final currentRoleProvider = Provider<FamilyRole>(
   (ref) =>
       ref.watch(currentRoleFutureProvider).valueOrNull ?? FamilyRole.viewer,
 );
+
+/// Counts for the family switcher (F2); tests override it.
+final familyCountsProvider =
+    FutureProvider.autoDispose<Map<String, FamilyCounts>>((ref) {
+  final repo = FamilyListRepository(
+    ref.watch(familyApiProvider),
+    store: ref.watch(localStoreProvider),
+  );
+  return repo.counts(
+    ref.watch(familiesProvider),
+    month: currentBudgetMonth(),
+    activeId: ref.watch(activeFamilyProvider.select((f) => f?.id)),
+    activeUnread: ref.watch(totalUnreadProvider),
+  );
+});

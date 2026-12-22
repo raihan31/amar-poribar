@@ -9,6 +9,12 @@ import 'package:amar_poribar/features/auth/ui/session_expired_screen.dart';
 import 'package:amar_poribar/features/budgets/data/budget_repository.dart';
 import 'package:amar_poribar/features/budgets/state/budget_providers.dart';
 import 'package:amar_poribar/features/budgets/ui/budgets_screen.dart';
+import 'package:amar_poribar/features/buzz/state/buzz_providers.dart';
+import 'package:amar_poribar/features/buzz/ui/buzz_screen.dart';
+import 'package:amar_poribar/features/chat/data/fake_chat_repository.dart';
+import 'package:amar_poribar/features/chat/state/chat_providers.dart';
+import 'package:amar_poribar/features/chat/ui/chat_screen.dart';
+import 'package:amar_poribar/features/chat/ui/conversation_list_screen.dart';
 import 'package:amar_poribar/features/entry/data/fake_entry_repository.dart';
 import 'package:amar_poribar/features/entry/state/entry_controller.dart';
 import 'package:amar_poribar/features/entry/state/sms_paste_controller.dart';
@@ -19,20 +25,27 @@ import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
 import 'package:amar_poribar/features/family/data/invite_repository.dart';
 import 'package:amar_poribar/features/family/state/active_family.dart';
 import 'package:amar_poribar/features/family/state/family_providers.dart';
+import 'package:amar_poribar/features/family/ui/family_screen.dart';
 import 'package:amar_poribar/features/family/ui/join_screen.dart';
 import 'package:amar_poribar/features/home/data/home_repository.dart';
 import 'package:amar_poribar/features/home/state/home_providers.dart';
 import 'package:amar_poribar/features/home/ui/home_screen.dart';
+import 'package:amar_poribar/features/home/ui/simple_home_screen.dart';
 import 'package:amar_poribar/features/onboarding/data/fake_onboarding_repository.dart';
 import 'package:amar_poribar/features/onboarding/data/onboarding_repository.dart';
 import 'package:amar_poribar/features/onboarding/ui/consent_screen.dart';
 import 'package:amar_poribar/features/onboarding/ui/tutorial_screen.dart';
 import 'package:amar_poribar/features/onboarding/ui/welcome_screen.dart';
+import 'package:amar_poribar/features/presence/data/presence_repository.dart';
+import 'package:amar_poribar/features/presence/state/presence_provider.dart';
 import 'package:amar_poribar/features/settings/state/preferences_controller.dart';
 import 'package:amar_poribar/features/settings/ui/settings_screen.dart';
 import 'package:amar_poribar/features/summary/data/fake_summary_repository.dart';
 import 'package:amar_poribar/features/summary/state/summary_providers.dart';
 import 'package:amar_poribar/features/summary/ui/summary_screen.dart';
+import 'package:amar_poribar/features/sync/data/sync_status_repository.dart';
+import 'package:amar_poribar/features/sync/state/sync_status_providers.dart';
+import 'package:amar_poribar/features/sync/ui/sync_status_screen.dart';
 import 'package:amar_poribar/features/transactions/data/fake_transaction_repository.dart';
 import 'package:amar_poribar/features/transactions/ui/add_expense_screen.dart';
 import 'package:amar_poribar/features/transactions/ui/transactions_screen.dart';
@@ -217,6 +230,77 @@ void registerAllScreens() {
     ],
   );
   registerScreen(
+    'F4',
+    Routes.sync,
+    (c) => const SyncStatusScreen(),
+    needs: [
+      syncStatusRepositoryProvider.overrideWithValue(
+        FakeSyncStatusRepository(
+          queued: const [QueuedAiItem('q1', '', QueuedAiStatus.queued)],
+          rejected: const [RejectedRow('r1', 'forbidden')],
+        ),
+      ),
+    ],
+  );
+  registerScreen('D3', Routes.simple, (c) => const SimpleHomeScreen());
+  registerScreen(
+    '3',
+    Routes.conversation,
+    (c) => const ChatScreen(conversationId: FakeChatRepository.groupId),
+    needs: [
+      chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+      chatTypingEventsProvider.overrideWithValue(const Stream.empty()),
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
+    ],
+  );
+  // F1, the কথা tab (T-MOB-38).
+  registerScreen(
+    'F1',
+    Routes.talk,
+    (c) => const ConversationListScreen(),
+    needs: [
+      chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
+    ],
+  );
+  registerScreen(
+    '2',
+    Routes.buzz,
+    (c) => const BuzzScreen(),
+    needs: [
+      nudgeRepositoryProvider.overrideWithValue(FakeNudgeRepository()),
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
+    ],
+  );
+  registerScreen(
+    'B4',
+    Routes.family,
+    (c) => const FamilyScreen(),
+    needs: [
+      familyRepositoryProvider.overrideWithValue(FakeFamilyRepository()),
+      myUserIdProvider.overrideWith((ref) async => FakeFamilyRepository.meId),
+      presenceRepositoryProvider.overrideWithValue(FakePresenceRepository()),
+      preferencesProvider.overrideWith(
+        (ref) => PreferencesController(ref, autoLoad: false),
+      ),
+    ],
+  );
+  registerScreen(
     'B6',
     Routes.settings,
     (c) => const SettingsScreen(),
@@ -233,6 +317,7 @@ void registerAllScreens() {
 const List<String> kAllRoutes = [
   Routes.welcome,
   Routes.home,
+  Routes.simple,
   Routes.login,
   Routes.consent,
   Routes.sessionExpired,
@@ -245,6 +330,8 @@ const List<String> kAllRoutes = [
   Routes.summary,
   Routes.budget,
   Routes.list,
+  Routes.buzz,
+  Routes.family,
 ];
 
 /// Pre-existing screens not yet in the audit. Each screen task removes its

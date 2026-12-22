@@ -26,9 +26,13 @@ class AddExpensePrefill {
     required this.amountPaisa,
     this.categoryKey,
     this.type = 'expense',
+    this.note,
   });
 
   final int amountPaisa;
+
+  /// Starts the note field with this text (e.g. the bazaar list's item names).
+  final String? note;
   final String? categoryKey;
   final String type;
 }
@@ -92,6 +96,11 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     final c = ref.read(addExpenseControllerProvider.notifier);
     c.setType(p.type);
     c.pressDigits('${p.amountPaisa ~/ 100}');
+    final note = p.note;
+    if (note != null && note.isNotEmpty) {
+      c.setNote(note);
+      _note.text = note;
+    }
     final id =
         await ref.read(localStoreProvider).categoryIdForKey(p.categoryKey);
     if (id != null && mounted) c.setCategory(id);

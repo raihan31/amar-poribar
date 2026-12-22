@@ -94,6 +94,27 @@ export const CreateTransactionSchema = z
   .refine(transferShapeOk, { message: TRANSFER_SHAPE_MESSAGE, path: ["toAccountId"] });
 export type CreateTransactionInput = z.infer<typeof CreateTransactionSchema>;
 
+/** Split receipt (FR-TXN-08): 2 to 10 expense lines, total at most ৳1 crore, created as sibling rows. */
+export const SplitLineSchema = z.object({
+  categoryId: z.uuid(),
+  amountPaisa: AmountPaisaSchema,
+  note: z.string().max(500).optional(),
+});
+export const CreateSplitSchema = z
+  .object({
+    occurredAt: z.iso.datetime({ offset: true }),
+    accountId: z.uuid(),
+    note: z.string().max(500).optional(),
+    source: TransactionSourceSchema.default("manual"),
+    attachmentKey: z.string().min(1).max(300).optional(),
+    lines: z.array(SplitLineSchema).min(2).max(10),
+  })
+  .refine((v) => v.lines.reduce((sum, l) => sum + l.amountPaisa, 0) <= MAX_AMOUNT_PAISA, {
+    message: "Total is more than ৳1 crore",
+    path: ["lines"],
+  });
+export type CreateSplitInput = z.infer<typeof CreateSplitSchema>;
+
 /** Editable fields only; TrxID and source are fixed once recorded (FR-TXN-03, FR-TXN-04). */
 export const UpdateTransactionSchema = z
   .object({
@@ -170,6 +191,8 @@ export const TransactionListItemSchema = z.object({
   isPrivate: z.boolean(),
   isMine: z.boolean(),
   hasAttachment: z.boolean(),
+  /** Children of one split receipt share this id; null for ordinary entries (T-LED-10). */
+  splitGroupId: z.uuid().nullable(),
 });
 export type TransactionListItem = z.infer<typeof TransactionListItemSchema>;
 
@@ -177,7 +200,6 @@ export type TransactionListItem = z.infer<typeof TransactionListItemSchema>;
 export const TransactionDetailSchema = TransactionListItemSchema.extend({
   trxId: z.string().nullable(),
   aiConfidence: z.number().nullable(),
-  splitGroupId: z.uuid().nullable(),
   toAccountId: z.uuid().nullable(),
   attachmentUrl: z.string().nullable(),
   canEdit: z.boolean(),
@@ -206,6 +228,8 @@ export const TransactionDraftSchema = z.object({
   trxId: z.string().nullable(),
   source: TransactionSourceSchema,
   confidence: z.number().min(0).max(1),
+  /** Set when a learned merchant rule chose the category (FR-AI-07); old clients ignore it. */
+  ruleApplied: z.object({ ruleId: z.uuid(), pattern: z.string() }).nullable().optional(),
 });
 export type TransactionDraft = z.infer<typeof TransactionDraftSchema>;
 
@@ -223,6 +247,21 @@ export const ParseResponseSchema = z.object({
   quotaExhausted: z.boolean().optional(),
 });
 export type ParseResponse = z.infer<typeof ParseResponseSchema>;
+
+/** Suggested split of one receipt; lines always add up to totalPaisa (FR-AI-09). */
+export const ReceiptSplitSchema = z.object({
+  totalPaisa: z.number().int().positive(),
+  lines: z.array(
+    z.object({
+      note: z.string(),
+      amountPaisa: z.number().int().positive(),
+      categoryKey: z.string().nullable(),
+    }),
+  ),
+});
+export const ReceiptResponseSchema = ParseResponseSchema.extend({ split: ReceiptSplitSchema.optional() });
+export type ReceiptSplit = z.infer<typeof ReceiptSplitSchema>;
+export type ReceiptResponse = z.infer<typeof ReceiptResponseSchema>;
 
 export const CreateFamilySchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -291,6 +330,34 @@ export type BreakdownRow = z.infer<typeof BreakdownRowSchema>;
 
 const DateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
 
+/** One per-category limit inside a festival budget (FR-BUD-04). */
+export const FestivalLineInputSchema = z.object({
+  categoryId: z.uuid(),
+  limitPaisa: z
+    .number()
+    .int()
+    .positive()
+    .max(MAX_AMOUNT_PAISA * 100),
+});
+export type FestivalLineInput = z.infer<typeof FestivalLineInputSchema>;
+
+const FestivalLinesSchema = z
+  .array(FestivalLineInputSchema)
+  .max(50)
+  .refine((ls) => new Set(ls.map((l) => l.categoryId)).size === ls.length, "Duplicate category");
+
+/** Query for the suggested split of a festival limit (E4). */
+export const FestivalSuggestQuerySchema = z.object({
+  limitPaisa: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(MAX_AMOUNT_PAISA * 100),
+  preset: z.enum(["eid_adha", "eid_fitr", "puja", "custom"]).default("custom"),
+});
+
+export type FestivalSuggestQuery = z.infer<typeof FestivalSuggestQuerySchema>;
+
 /** One-off festival budget over a date range, e.g. Eid-ul-Adha (FR-BUD-04). Dates are Asia/Dhaka days, inclusive. */
 export const CreateFestivalBudgetSchema = z
   .object({
@@ -302,6 +369,7 @@ export const CreateFestivalBudgetSchema = z
       .int()
       .positive()
       .max(MAX_AMOUNT_PAISA * 100),
+    lines: FestivalLinesSchema.optional(),
   })
   .refine((v) => v.endsOn >= v.startsOn, "endsOn must not be before startsOn");
 export type CreateFestivalBudgetInput = z.infer<typeof CreateFestivalBudgetSchema>;
@@ -316,6 +384,7 @@ export const UpdateFestivalBudgetSchema = z
       .int()
       .positive()
       .max(MAX_AMOUNT_PAISA * 100),
+    lines: FestivalLinesSchema,
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
@@ -392,6 +461,8 @@ export const SyncTransactionSchema = z.object({
   accountId: z.uuid().nullable().optional(),
   /** Optional so existing mobile builds keep working (T-LED-08). */
   toAccountId: z.uuid().nullable().optional(),
+  /** Optional so existing mobile builds keep working (T-LED-10). */
+  splitGroupId: z.uuid().nullable().optional(),
   note: z.string().max(500).nullable().optional(),
   counterparty: z.string().max(120).nullable().optional(),
   trxId: z.string().max(40).nullable().optional(),
@@ -428,6 +499,52 @@ export const MonthSummarySchema = z.object({
   byAccount: z.array(BreakdownRowSchema),
 });
 export type MonthSummary = z.infer<typeof MonthSummarySchema>;
+
+/** FR-REP-03: `months` is 6 or 12 and the window ends at `to` (default: the current Dhaka month). */
+export const TrendQuerySchema = z.object({
+  months: z.enum(["6", "12"]).default("6").transform(Number),
+  categoryId: z.string().uuid().optional(),
+  to: MonthSchema.optional(),
+});
+export type TrendQuery = z.infer<typeof TrendQuerySchema>;
+
+export const TrendResponseSchema = z.object({
+  from: MonthSchema,
+  to: MonthSchema,
+  months: z.array(z.object({ month: MonthSchema, incomePaisa: z.number().int(), expensePaisa: z.number().int() })),
+  categories: z.array(
+    z.object({
+      categoryId: z.string().uuid(),
+      nameBn: z.string(),
+      nameEn: z.string(),
+      series: z.array(z.object({ month: MonthSchema, expensePaisa: z.number().int() })),
+    }),
+  ),
+});
+export type TrendResponse = z.infer<typeof TrendResponseSchema>;
+
+/**
+ * FR-REP-05 / BR-13: remittance received against spending, aggregates only (summary-only for viewers).
+ * `runningBalancePaisa` is the cumulative `remittance - expense` across the window, starting from zero.
+ */
+export const RemittanceReportSchema = z.object({
+  from: MonthSchema,
+  to: MonthSchema,
+  months: z.array(
+    z.object({
+      month: MonthSchema,
+      remittancePaisa: z.number().int(),
+      expensePaisa: z.number().int(),
+      netPaisa: z.number().int(),
+      runningBalancePaisa: z.number().int(),
+    }),
+  ),
+  /** Expense per category in the last month of the window (sums to that month's expense). */
+  latestMonthByCategory: z.array(
+    z.object({ categoryId: z.string().uuid(), nameBn: z.string(), nameEn: z.string(), totalPaisa: z.number().int() }),
+  ),
+});
+export type RemittanceReport = z.infer<typeof RemittanceReportSchema>;
 
 export const LocaleSchema = z.enum(["bn", "en"]);
 
@@ -480,3 +597,20 @@ export const ApiErrorSchema = z.object({
   }),
 });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+/** Reference-data bundle for offline screens (SRS FR-SYNC-08). `etag` is weak and also sent as the `ETag` header. */
+export const ReferenceBundleSchema = z.object({
+  etag: z.string(),
+  serverTime: z.string(),
+  categories: z.array(z.looseObject({ id: z.string() })),
+  accounts: z.array(z.looseObject({ id: z.string() })),
+  budgets: z.object({ month: MonthSchema, items: z.array(z.looseObject({ categoryId: z.string().nullable() })) }),
+  members: z.array(z.object({ userId: z.string(), displayName: z.string(), role: RoleSchema })),
+  entitlements: z.object({
+    memberLimit: z.number(),
+    aiQuotaMonth: z.number(),
+    features: z.record(z.string(), z.boolean()),
+  }),
+  policy: z.object({ version: z.string() }),
+});
+export type ReferenceBundle = z.infer<typeof ReferenceBundleSchema>;

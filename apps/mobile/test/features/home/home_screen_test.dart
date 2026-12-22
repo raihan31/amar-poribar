@@ -1,8 +1,11 @@
+import 'package:amar_poribar/app/redirects.dart';
 import 'package:amar_poribar/core/money/money.dart';
 import 'package:amar_poribar/core/theme/ui_scale.dart';
+import 'package:amar_poribar/data/sync/sync_state.dart';
 import 'package:amar_poribar/domain/models/api/me.dart';
 import 'package:amar_poribar/features/family/data/fake_family_repository.dart';
 import 'package:amar_poribar/features/family/state/active_family.dart';
+import 'package:amar_poribar/features/family/state/budgets_provider.dart';
 import 'package:amar_poribar/features/family/state/family_providers.dart';
 import 'package:amar_poribar/features/home/data/home_repository.dart';
 import 'package:amar_poribar/features/home/state/home_providers.dart';
@@ -57,7 +60,7 @@ Future<void> _seedBudgets(
 
 Map<String, dynamic> _budget(String id, String level, int spent) => {
       'id': id,
-      'month': '2026-11',
+      'month': currentBudgetMonth(),
       'limitPaisa': 1000000,
       'spentPaisa': spent,
       'level': level,
@@ -82,6 +85,36 @@ void homeTest(String name, Future<void> Function(WidgetTester t) body) {
 }
 
 void main() {
+  homeTest('offline banner shows the saved count and opens F4', (t) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
+        GoRoute(
+          path: Routes.sync,
+          builder: (_, __) => const Scaffold(body: Text('F4')),
+        ),
+      ],
+    );
+    await pumpApp(
+      t,
+      const SizedBox(),
+      router: router,
+      overrides: [
+        ..._base(home: FakeHomeRepository()),
+        syncStateProvider.overrideWith(
+          (ref) => SyncStateNotifier(
+            const SyncState(status: SyncStatus.offline, pendingCount: 3),
+          ),
+        ),
+      ],
+    );
+    await _settle(t);
+    expect(find.text('অফলাইনে আছেন · ৩টি খরচ জমা আছে'), findsOneWidget);
+    await t.tap(find.text('সিঙ্ক'));
+    await t.pumpAndSettle();
+    expect(find.text('F4'), findsOneWidget);
+  });
+
   homeTest('shows the month summary in Bangla', (t) async {
     await pumpApp(
       t,

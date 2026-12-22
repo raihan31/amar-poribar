@@ -1,8 +1,8 @@
-import { and, desc, eq, gte, ilike, inArray, lt, max, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lt, max, or, sql } from "drizzle-orm";
 import { escapeLike, type TransactionFilter } from "../domain/filter.js";
 import type { Viewer } from "../domain/viewer.js";
 import { visibleTo } from "./visibility.js";
-import { accounts, categories, transactions } from "../schema.js";
+import { accounts, categories, merchantRules, transactions } from "../schema.js";
 import type { Executor } from "./catalog.repo.js";
 import type { Transaction } from "./transactions.repo.js";
 
@@ -10,6 +10,10 @@ export interface VisibleFilter {
   start?: Date | undefined;
   end?: Date | undefined;
   limit?: number | undefined;
+  /** `asc` walks oldest first (exports). Default `desc`. */
+  order?: "asc" | "desc" | undefined;
+  /** Keyset cursor: the last row of the previous page, in the same `order`. */
+  after?: { occurredAt: Date; id: string } | undefined;
 }
 
 /** Rows for one page, newest first. Fetches `limit + 1` so the caller can tell whether another page exists. */
@@ -70,11 +74,19 @@ export const queryRepo = {
     const conditions = [visibleTo(familyId, viewer)];
     if (filter.start) conditions.push(gte(transactions.occurredAt, filter.start));
     if (filter.end) conditions.push(lt(transactions.occurredAt, filter.end));
+    const asc_ = filter.order === "asc";
+    if (filter.after) {
+      const cmp = asc_ ? sql`>` : sql`<`;
+      conditions.push(
+        sql`(${transactions.occurredAt}, ${transactions.id}) ${cmp} (${filter.after.occurredAt.toISOString()}::timestamptz, ${filter.after.id}::uuid)`,
+      );
+    }
+    const dir = asc_ ? asc : desc;
     return x
       .select()
       .from(transactions)
       .where(and(...conditions))
-      .orderBy(desc(transactions.occurredAt), desc(transactions.id))
+      .orderBy(dir(transactions.occurredAt), dir(transactions.id))
       .limit(filter.limit ?? 200);
   },
 
@@ -87,6 +99,27 @@ export const queryRepo = {
     return row?.at ?? null;
   },
 
+  /**
+   * True when `userId` created a transaction in any family that was entered (server time) or dated (`occurred_at`,
+   * so an offline entry synced late counts) inside `[start, end)`.
+   */
+  async createdAnyBetween(x: Executor, userId: string, start: Date, end: Date): Promise<boolean> {
+    const rows = await x
+      .select({ id: transactions.id })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.createdBy, userId),
+          or(
+            and(gte(transactions.createdAt, start), lt(transactions.createdAt, end)),
+            and(gte(transactions.occurredAt, start), lt(transactions.occurredAt, end)),
+          ),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  },
+
   async countTransactions(x: Executor, familyId: string): Promise<number> {
     const [row] = await x
       .select({ n: sql<string>`count(*)` })
@@ -95,9 +128,30 @@ export const queryRepo = {
     return Number(row?.n ?? 0);
   },
 
+  /** Families with at least one live transaction in `[start, end)` (staff metric; counts only). */
+  async countActiveFamilies(x: Executor, start: Date, end: Date): Promise<number> {
+    const [row] = await x
+      .select({ n: sql<string>`count(distinct ${transactions.familyId})` })
+      .from(transactions)
+      .where(
+        and(
+          gte(transactions.occurredAt, start),
+          lt(transactions.occurredAt, end),
+          sql`${transactions.deletedAt} is null`,
+        ),
+      );
+    return Number(row?.n ?? 0);
+  },
+
+  /** Alias with an explicit name for windows other than a month. */
+  countActiveFamiliesBetween(x: Executor, start: Date, end: Date): Promise<number> {
+    return queryRepo.countActiveFamilies(x, start, end);
+  },
+
   /** Hard delete of everything the family owns in this module (FamilyDeleted). */
   async deleteFamilyRows(x: Executor, familyId: string): Promise<void> {
     await x.delete(transactions).where(eq(transactions.familyId, familyId));
+    await x.delete(merchantRules).where(eq(merchantRules.familyId, familyId));
     await x.delete(categories).where(eq(categories.familyId, familyId));
     await x.delete(accounts).where(eq(accounts.familyId, familyId));
   },

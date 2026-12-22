@@ -236,6 +236,100 @@
   "fam_join_roleAdmin": "অ্যাডমিন",
   "fam_join_roleMember": "সদস্য",
   "fam_join_roleViewer": "দর্শক",
+  "fam_tab_subtitle": "{count} জন সদস্য · কম্পন বা কথা পাঠাতে ছবিতে চাপ দিন",
+  "@fam_tab_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_you": "{name} (আপনি)",
+  "@fam_tab_you": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_viewerAt": "দর্শক · {place}",
+  "@fam_tab_viewerAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_pending": "আমন্ত্রণ পাঠানো হয়েছে · {days} দিন বাকি",
+  "@fam_tab_pending": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_invitePhone": "+ নম্বর দিয়ে ডাকুন",
+  "fam_tab_inviteLink": "লিংক পাঠান (৭ দিন চলবে)",
+  "fam_tab_buzz": "কম্পন",
+  "fam_tab_talk": "কথা",
+  "fam_tab_video": "ভিডিও",
+  "fam_tab_manage": "{name}: ভূমিকা বদলান",
+  "@fam_tab_manage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_shareText": "আমাদের পরিবারে যোগ দিন: {link}",
+  "@fam_tab_shareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_tab_failed": "হলো না। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "fam_invite_title": "নম্বর দিয়ে ডাকুন",
+  "fam_invite_phoneLabel": "মোবাইল নম্বর",
+  "fam_invite_roleLabel": "কী হিসেবে যোগ দেবেন",
+  "fam_invite_send": "আমন্ত্রণ পাঠান",
+  "fam_invite_badPhone": "০১ দিয়ে শুরু ১১ সংখ্যার নম্বর দিন",
+  "fam_invite_sent": "আমন্ত্রণ পাঠানো হয়েছে",
+  "fam_role_title": "{name}-এর ভূমিকা",
+  "@fam_role_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_saved": "ভূমিকা বদলানো হয়েছে",
+  "fam_role_remove": "পরিবার থেকে সরিয়ে দিন",
+  "fam_role_removeConfirm": "{name}কে পরিবার থেকে সরিয়ে দেবেন?",
+  "@fam_role_removeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_role_removeYes": "হ্যাঁ, সরিয়ে দিন",
+  "fam_role_cancel": "না",
+  "fam_role_removed": "সরিয়ে দেওয়া হয়েছে",
+  "fam_role_transfer": "মালিকানা দিন",
+  "fam_transfer_title": "মালিকানা দিন",
+  "fam_transfer_body": "নতুন মালিক সাথে সাথে সব ক্ষমতা পাবেন, আর আপনি অ্যাডমিন হবেন।",
+  "fam_transfer_confirm": "{name}কে মালিক করুন",
+  "@fam_transfer_confirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_transfer_noAdmin": "আগে কাউকে অ্যাডমিন করুন, তারপর মালিকানা দিতে পারবেন।",
+  "fam_transfer_done": "মালিকানা দেওয়া হয়েছে",
   "tutorial_title1": "স্বাগতম",
   "tutorial_title2": "মাইক চেপে বলুন",
   "tutorial_title3": "সবুজ বোতাম চাপুন",
@@ -266,9 +360,16 @@
   "push_channel_reminders_desc": "রোজকার ও বিলের মনে করানো",
   "push_channel_calls_name": "ভিডিও কল",
   "push_channel_calls_desc": "পরিবারের ভিডিও কল আসলে",
-  "push_permission_title": "খবর পেতে অনুমতি দিন",
-  "push_permission_body": "বাজেট সতর্কতা, কম্পন আর মনে করানো ফোনে পেতে নোটিফিকেশনের অনুমতি দরকার।",
-  "push_permission_allow": "অনুমতি দিন",
+  "push_nudge_title": "{name} আপনাকে কম্পন দিয়েছেন",
+  "@push_nudge_title": {
+    "description": "Buzz notification title (T-MOB-42), shown when the app is closed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "push_nudge_someone": "পরিবারের কেউ",
   "txn_add_title": "নতুন লেখা",
   "txn_add_back": "পেছনে",
   "txn_add_typeExpense": "খরচ",
@@ -579,6 +680,61 @@
       }
     }
   },
+  "buzz_title": "কম্পন পাঠান",
+  "buzz_subtitle": "ফোন কাঁপবে, আওয়াজ ছাড়াই মনে করিয়ে দিন।",
+  "buzz_who": "কাকে?",
+  "buzz_what": "কী বলবেন?",
+  "buzz_howStrong": "কত জোরে?",
+  "buzz_soft": "আস্তে ·",
+  "buzz_medium": "মাঝারি ··",
+  "buzz_strong": "জোরে ···",
+  "buzz_sendOne": "{name}কে কম্পন পাঠান",
+  "@buzz_sendOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_sendMany": "{count} জনকে কম্পন পাঠান",
+  "@buzz_sendMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionOne": "{owner} ফোনে \"{phrase}\" লেখা দেখাবে এবং ফোন কাঁপবে।",
+  "@buzz_captionOne": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_captionMany": "সবার ফোনে \"{phrase}\" লেখা দেখাবে এবং ফোন কাঁপবে।",
+  "@buzz_captionMany": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_quietNote": "{names}: চুপ সময়, পরে দেখবেন",
+  "@buzz_quietNote": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_rateLimited": "একটু পরে আবার চেষ্টা করুন।",
+  "buzz_sent": "পাঠানো হয়েছে",
+  "buzz_failed": "পাঠানো যায়নি। আবার চেষ্টা করুন।",
+  "buzz_noMembers": "পরিবারে আর কেউ নেই। আগে কাউকে যোগ করুন।",
   "budget_add": "+ বাজেট দিন",
   "budget_listen": "শুনুন",
   "budget_allOk": "সব বাজেট ঠিক আছে",
@@ -692,9 +848,978 @@
   "settings_quietTo": "শেষ",
   "settings_quietSave": "রাখুন",
   "settings_csv": "খরচের তালিকা নামান (CSV)",
+  "settings_wifiMediaAutoDownload": "ওয়াইফাইতে নিজে নামাবে",
   "settings_catalog": "খাত ও অ্যাকাউন্ট",
   "settings_privacy": "গোপনীয়তা নীতি",
   "settings_delete": "আমার তথ্য মুছে দিন",
   "settings_deleteBody": "আগে ডাউনলোড করে নিতে পারবেন",
-  "settings_saveFailed": "বদলানো যায়নি। আবার চেষ্টা করুন।"
+  "settings_saveFailed": "বদলানো যায়নি। আবার চেষ্টা করুন।",
+  "perm_allow": "অনুমতি দিন",
+  "perm_later": "এখন নয়",
+  "perm_openSettings": "সেটিংস খুলুন",
+  "perm_settings_body": "সেটিংসে গিয়ে অনুমতি দিন।",
+  "perm_microphone_title": "মাইকের অনুমতি",
+  "perm_microphone_body": "ভয়েস পাঠাতে মাইক লাগবে। আপনার কথা শুধু যাদের পাঠাবেন তারা শুনবে।",
+  "perm_camera_title": "ক্যামেরার অনুমতি",
+  "perm_camera_body": "ভিডিওর জন্য ক্যামেরা লাগবে।",
+  "perm_notifications_title": "খবর পেতে অনুমতি দিন",
+  "perm_notifications_body": "কম্পন ও বাজেটের খবর পেতে অনুমতি দিন।",
+  "perm_nearby_title": "কাছের ফোন খোঁজার অনুমতি",
+  "perm_nearby_body": "ইন্টারনেট ছাড়া পাশের ফোনের সাথে হিসাব মেলাতে ব্লুটুথ ও ওয়াই-ফাই লাগবে।",
+  "perm_fullScreen_title": "কলের পর্দার অনুমতি",
+  "perm_fullScreen_body": "ফোন লক থাকলেও পরিবারের কল পুরো পর্দায় দেখাতে এই অনুমতি দিন।",
+  "call_quality_good": "ভালো সংযোগ",
+  "call_quality_weak": "দুর্বল সংযোগ",
+  "call_quality_none": "সংযোগ নেই",
+  "call_quality_audioOnly": "শুধু কথা চলছে",
+  "call_with_place": "{place} · {duration}",
+  "@call_with_place": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "call_connecting": "জুড়ছে…",
+  "call_ringing": "ডাকা হচ্ছে…",
+  "call_self": "আপনি",
+  "call_peer_joined": "{name} যোগ দিয়েছেন",
+  "@call_peer_joined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_peer_joining": "{name} আসছেন…",
+  "@call_peer_joining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_mic": "মাইক",
+  "call_camera": "ক্যামেরা",
+  "call_end": "শেষ করুন",
+  "call_off": "বন্ধ",
+  "call_speaker": "স্পিকার",
+  "call_incoming_from": "{name} ভিডিও কল করছেন",
+  "@call_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_incoming_audio_from": "{name} ফোন করছেন",
+  "@call_incoming_audio_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "call_accept": "ধরুন",
+  "call_decline": "কাটুন",
+  "call_busy": "ব্যস্ত আছেন",
+  "call_busy_buzz": "কম্পন দিন",
+  "call_busy_close": "ঠিক আছে",
+  "chat_list_title": "কথা",
+  "chat_list_buzz": "কম্পন",
+  "chat_list_video": "ভিডিও",
+  "chat_list_empty": "এখনও কোনো কথা হয়নি",
+  "chat_list_emptyAction": "কম্পন দিন",
+  "chat_list_previewVoice": "ভয়েস মেসেজ",
+  "chat_list_previewVideo": "ভিডিও",
+  "chat_list_previewBuzz": "কম্পন",
+  "chat_list_previewExpense": "খরচ",
+  "chat_list_previewCall": "ভিডিও কল",
+  "chat_list_previewWithText": "{kind}: {text}",
+  "@chat_list_previewWithText": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_list_unread": "{count}টি নতুন বার্তা",
+  "@chat_list_unread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_list_justNow": "এইমাত্র",
+  "chat_list_minutesAgo": "{minutes} মিনিট আগে",
+  "@chat_list_minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_list_yesterday": "গতকাল",
+  "chat_list_sunday": "রবিবার",
+  "chat_list_monday": "সোমবার",
+  "chat_list_tuesday": "মঙ্গলবার",
+  "chat_list_wednesday": "বুধবার",
+  "chat_list_thursday": "বৃহস্পতিবার",
+  "chat_list_friday": "শুক্রবার",
+  "chat_list_saturday": "শনিবার",
+  "chat_back": "পেছনে",
+  "chat_videoCall": "ভিডিও কল",
+  "chat_everyone": "সবাই",
+  "chat_me": "আমার",
+  "chat_voiceCaption": "{owner} ভয়েস · {duration}",
+  "@chat_voiceCaption": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_videoCaption": "{owner} ভিডিও · {duration}",
+  "@chat_videoCaption": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_playVoice": "শুনুন",
+  "chat_downloadMedia": "নামান",
+  "chat_downloadMediaSize": "নামান · {size} এমবি",
+  "@chat_downloadMediaSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_voiceMediaLabel": "ভয়েস মেসেজ, {sender}, {duration}",
+  "@chat_voiceMediaLabel": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_playVideo": "ভিডিও দেখুন",
+  "chat_pauseMedia": "বিরতি দিন",
+  "chat_mediaPlaybackError": "চালানো যায়নি। আবার চেষ্টা করুন।",
+  "chat_cardBuzz": "{from} {to}কে কম্পন দিয়েছেন: {phrase}",
+  "@chat_cardBuzz": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_buzzReplyComing": "আসছি",
+  "chat_buzzReplyLater": "পরে বলছি",
+  "chat_buzzReplyCall": "ফোন করছি",
+  "chat_cardBuzzReply": "{name} উত্তর দিয়েছেন: {reply}",
+  "@chat_cardBuzzReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardExpense": "{name} খরচ লিখেছেন: {category} {amount}",
+  "@chat_cardExpense": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCallMissed": "মিস্ড কল",
+  "chat_cardJoined": "{name} পরিবারে যোগ দিয়েছেন",
+  "@chat_cardJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_buzzDelivered": "পৌঁছেছে",
+  "chat_buzzSeen": "দেখেছে",
+  "chat_receiptSending": "পাঠানো হচ্ছে",
+  "chat_receiptSent": "পাঠানো হয়েছে",
+  "chat_receiptDelivered": "পৌঁছেছে",
+  "chat_receiptRead": "পড়েছে",
+  "chat_receiptFailed": "পাঠানো যায়নি",
+  "chat_listen": "শুনুন",
+  "chat_deleteForEveryone": "সবার কাছ থেকে মুছুন",
+  "chat_deleted": "মুছে ফেলা হয়েছে",
+  "chat_deleteFailed": "মোছা যায়নি। আবার চেষ্টা করুন।",
+  "chat_deleteTooLate": "২৪ ঘণ্টা পার হয়ে গেছে, আর মোছা যাবে না",
+  "chat_composerHint": "এখানে লিখুন…",
+  "chat_buzz": "কম্পন",
+  "chat_recordVoice": "ভয়েস রেকর্ড",
+  "chat_send": "পাঠান",
+  "chat_tooLong": "{max} অক্ষরের বেশি লেখা যাবে না",
+  "@chat_tooLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_retry": "আবার পাঠান",
+  "chat_typing": "{name} লিখছেন…",
+  "@chat_typing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_from": "{name} আপনাকে কম্পন দিয়েছেন",
+  "@buzz_incoming_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_speaking": "\"{phrase}\" বলা হচ্ছে",
+  "@buzz_incoming_speaking": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "buzz_incoming_coming": "আসছি",
+  "buzz_incoming_later": "পরে বলছি",
+  "buzz_incoming_call": "ফোন করি",
+  "buzz_incoming_missing": "এই কম্পনটি আর নেই।",
+  "buzz_incoming_guide": "পর্দা বন্ধ থাকলেও কম্পন দেখতে অনুমতি দিন",
+  "buzz_incoming_guideAllow": "অনুমতি দিন",
+  "chat_voice_title": "ভয়েস পাঠান",
+  "chat_voice_subtitle": "সবাইকে পাঠানো হবে · সর্বোচ্চ ১ মিনিট",
+  "chat_voice_recording": "রেকর্ড হচ্ছে",
+  "chat_voice_reviewing": "শুনে নিন",
+  "chat_voice_prompt": "ফোনের কাছে মুখ রেখে বলুন",
+  "chat_voice_info": "পাঠানোর আগে একবার শুনে নিতে পারবেন।",
+  "chat_voice_discard": "বাদ",
+  "chat_voice_stop": "থামুন, শুনুন",
+  "chat_voice_again": "আবার রেকর্ড",
+  "chat_voice_send": "পাঠান",
+  "chat_voice_tooBig": "ভয়েস অনেক বড় হয়ে গেছে",
+  "chat_voice_consent": "ভয়েস মেসেজ আমাদের সার্ভারে থাকবে, ১৮০ দিন পর মুছে যাবে।",
+  "chat_voice_consentOk": "বুঝেছি",
+  "chat_voice_startFailed": "রেকর্ড শুরু করা যায়নি",
+  "chat_video_title": "ভিডিও পাঠান",
+  "chat_video_subtitle": "সবাইকে পাঠানো হবে · সর্বোচ্চ ৩০ সেকেন্ড",
+  "chat_video_ready": "ক্যামেরা তৈরি",
+  "chat_video_prompt": "নিজের মুখ ফ্রেমে রেখে চাপুন",
+  "chat_video_recording": "রেকর্ড হচ্ছে",
+  "chat_video_remaining": "আর {seconds} সেকেন্ড",
+  "@chat_video_remaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_video_record": "রেকর্ড শুরু",
+  "chat_video_stop": "থামুন",
+  "chat_video_processing": "ভিডিও ছোট করা হচ্ছে…",
+  "chat_video_reviewing": "দেখে নিন",
+  "chat_video_discard": "বাদ",
+  "chat_video_again": "আবার রেকর্ড",
+  "chat_video_send": "পাঠান",
+  "chat_video_tooBig": "ভিডিও অনেক বড় হয়ে গেছে",
+  "chat_video_startFailed": "ক্যামেরা চালু করা যায়নি",
+  "chat_video_info": "পাঠানোর আগে একবার দেখে নিতে পারবেন।",
+  "chat_video_menu": "ভিডিও পাঠান",
+  "simple_speak": "বলুন",
+  "simple_speakHint": "খরচ বলতে এখানে চাপুন",
+  "simple_buzz": "কম্পন",
+  "simple_chat": "কথা",
+  "simple_summary": "মাসের কথা শুনুন",
+  "simple_spending": "খরচ দেখুন",
+  "simple_badge": "সব কিছু শুনিয়ে দেবে",
+  "simple_normalMode": "সাধারণ মোডে যান",
+  "fam_switch_title": "কোন পরিবার?",
+  "fam_switch_back": "পেছনে",
+  "fam_switch_subtitle": "আপনি {count} পরিবারে আছেন। ছবিতে চাপ দিন।",
+  "@fam_switch_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_countTwo": "দুটি",
+  "fam_switch_countN": "{n}টি",
+  "@fam_switch_countN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_members": "{count} জন",
+  "@fam_switch_members": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_open": "এখন এটি খোলা আছে",
+  "fam_switch_unread": "{count}টি নতুন",
+  "@fam_switch_unread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_alerts": "{count}টি সতর্কতা",
+  "@fam_switch_alerts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fam_switch_changed": "বদলানো হয়েছে",
+  "fam_switch_new": "নতুন পরিবার",
+  "fam_switch_join": "আমন্ত্রণ নিয়ে যোগ দিন",
+  "fam_switch_note": "প্রতিটি পরিবারের হিসাব আলাদা থাকে। এক পরিবারের খরচ অন্য পরিবার দেখতে পায় না।",
+  "fam_switch_pasteLabel": "আমন্ত্রণের লিংক এখানে দিন",
+  "fam_switch_pasteGo": "এগিয়ে যান",
+  "fam_switch_pasteBad": "এই লিংক ঠিক নয়। আবার দেখুন।",
+  "fam_switch_newTitle": "নতুন পরিবার",
+  "sync_title": "সিঙ্ক",
+  "sync_offlinePending": "অফলাইনে আছেন · {count}টি খরচ জমা আছে",
+  "@sync_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_offlineNone": "অফলাইনে আছেন · কোনো খরচ জমা নেই",
+  "sync_allGood": "সব ঠিক আছে · শেষ সিঙ্ক {when}",
+  "@sync_allGood": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_allGoodNever": "সব ঠিক আছে",
+  "sync_syncing": "সিঙ্ক হচ্ছে…",
+  "sync_problem": "সিঙ্কে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  "sync_now": "এখনই সিঙ্ক করুন",
+  "sync_reassure": "কোনো তথ্য হারাবে না। ইন্টারনেট এলে নিজে থেকেই যাবে।",
+  "sync_whenToday": "আজ {period}",
+  "@sync_whenToday": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_whenYesterday": "গতকাল",
+  "sync_whenEarlier": "কয়েক দিন আগে",
+  "sync_nearby_sub": "ইন্টারনেট ছাড়াই, একই পরিবারের ফোনে",
+  "sync_nearby_switch": "কাছের ফোনের সাথে সিঙ্ক চালু",
+  "sync_nearby_searching": "খুঁজছে…",
+  "sync_nearby_connected": "সংযুক্ত",
+  "sync_nearby_synced": "সিঙ্ক হয়েছে",
+  "sync_nearby_codeQ": "কোড {code} মিলছে?",
+  "@sync_nearby_codeQ": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_nearby_syncBtn": "সিঙ্ক করুন",
+  "sync_ai_title": "ইন্টারনেটের অপেক্ষায়",
+  "sync_ai_queued": "কথা থেকে খসড়া: ইন্টারনেট এলে বুঝে নেব",
+  "sync_ai_ready": "খসড়া তৈরি: আপনি দেখে ✓ দিন",
+  "sync_ai_failed": "খসড়া করা যায়নি। নিজে লিখে রাখুন।",
+  "sync_ai_waiting": "অপেক্ষায়",
+  "sync_ai_view": "দেখুন",
+  "sync_ai_delete": "মুছুন",
+  "sync_rejected_title": "যে খরচ নেওয়া যায়নি",
+  "sync_rejected_duplicate_trx_id": "এই লেনদেনের নম্বর আগেই আছে, তাই আবার নেওয়া হয়নি।",
+  "sync_rejected_forbidden": "এই কাজের অনুমতি নেই, তাই সার্ভার নেয়নি।",
+  "sync_rejected_unknown_reference": "এর সাথে জোড়া খাত বা হিসাব আর নেই, তাই নেওয়া যায়নি।",
+  "sync_rejected_other": "সার্ভার এটা নেয়নি।",
+  "sync_rejected_fix": "ঠিক করুন",
+  "sync_rejected_delete": "মুছুন",
+  "sync_last_title": "শেষ সিঙ্কের ফলাফল",
+  "sync_last_none": "এখনও সিঙ্ক হয়নি",
+  "sync_last_result": "{pushed} পাঠানো হয়েছে, {pulled} এসেছে",
+  "@sync_last_result": {
+    "placeholders": {
+      "pushed": {
+        "type": "String"
+      },
+      "pulled": {
+        "type": "String"
+      }
+    }
+  },
+  "sync_last_zero": "নতুন কিছু ছিল না",
+  "home_offlinePending": "অফলাইনে আছেন · {count}টি খরচ জমা আছে",
+  "@home_offlinePending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "err_unknown": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",
+  "err_offline": "ইন্টারনেট নেই। সংযোগ দেখে আবার চেষ্টা করুন।",
+  "err_server": "সার্ভারে সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করুন।",
+  "err_forbidden": "এটি করার অনুমতি আপনার নেই। পরিবারের প্রধানকে বলুন।",
+  "err_not_found": "এটি আর পাওয়া যাচ্ছে না। পেছনে গিয়ে আবার দেখুন।",
+  "err_quota": "এই মাসের সীমা শেষ। হাতে লিখে খরচ যোগ করুন।",
+  "err_ai_quota": "এই মাসের স্মার্ট সাহায্যের সীমা শেষ। হাতে লিখে খরচ যোগ করুন।",
+  "err_ai_unavailable": "স্মার্ট সাহায্য এখন পাওয়া যাচ্ছে না। হাতে লিখে খরচ যোগ করুন।",
+  "err_plan_member_limit": "এই প্ল্যানে আর সদস্য যোগ করা যাবে না। প্ল্যান বদলে নিন।",
+  "err_plan_required": "এটি পেতে বড় প্ল্যান লাগবে। প্ল্যান দেখুন।",
+  "err_family_suspended": "এই পরিবারের হিসাব এখন শুধু দেখা যাবে।",
+  "err_family_suspended_hint": "পরিবারের হিসাব এখন শুধু দেখা যাবে, তাই এটি বন্ধ আছে।",
+  "err_otp_invalid": "কোডটি ঠিক নয়। আবার দেখে লিখুন।",
+  "err_otp_expired": "কোডের সময় শেষ। নতুন কোড চান।",
+  "err_otp_rate_limited": "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
+  "err_duplicate_trx_id": "এই খরচ আগেই লেখা আছে।",
+  "err_clock_drift": "ফোনের তারিখ বা সময় ঠিক নেই। সেটিংসে গিয়ে ঠিক করুন।",
+  "err_nudge_rate_limited": "অনেকবার কম্পন দেওয়া হয়েছে। একটু পরে আবার দিন।",
+  "err_retry": "আবার চেষ্টা করুন",
+  "err_clock_title": "ফোনের তারিখ ও সময়",
+  "err_open_settings": "সেটিংসে যান",
+  "err_close": "ঠিক আছে",
+  "err_offline_banner": "ইন্টারনেট নেই। হিসাব ফোনেই থাকছে।",
+  "priv_title": "আমার তথ্য মুছুন",
+  "priv_back": "পেছনে",
+  "priv_goneTitle": "যা মুছে যাবে",
+  "priv_gone1": "আপনার নাম, ফোন নম্বর ও সেটিং",
+  "priv_gone2": "এই ফোন ও অন্য ফোনে ঢোকার অনুমতি",
+  "priv_staysTitle": "যা থেকে যাবে",
+  "priv_stays1": "পরিবারের হিসাবে আপনার লেখা খরচ থাকবে, নাম ছাড়া",
+  "priv_export": "আগে আমার তথ্য ডাউনলোড করুন",
+  "priv_exportWorking": "আপনার তথ্য সাজানো হচ্ছে। একটু অপেক্ষা করুন",
+  "priv_exportReady": "আপনার তথ্য তৈরি। ডাউনলোড খুলছে",
+  "priv_exportOpen": "আবার খুলুন",
+  "priv_exportFailed": "তথ্য তৈরি করা যায়নি। আবার চেষ্টা করুন",
+  "priv_ownerBlock": "আগে মালিকানা অন্য কাউকে দিন",
+  "priv_transfer": "মালিক বদলান",
+  "priv_confirm": "নিশ্চিত করতে ফোন নম্বরের শেষ ৩ সংখ্যা লিখুন",
+  "priv_mismatch": "শেষ ৩ সংখ্যা মিলছে না",
+  "priv_delete": "মুছে ফেলুন",
+  "priv_note": "৩০ দিনের মধ্যে সব মুছে যাবে। এর মধ্যে মত বদলালে আবার ঢুকলেই থাকবে।",
+  "priv_failed": "করা যায়নি। আবার চেষ্টা করুন।",
+  "priv_doneTitle": "৩০ দিনের মধ্যে মুছে যাবে। আবার ঢুকলে বাতিল হবে।",
+  "priv_doneOk": "ঠিক আছে",
+  "priv_banner": "আপনার তথ্য মোছার অনুরোধ আছে। মুছে যাবে {date}",
+  "@priv_banner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "priv_cancel": "বাতিল করুন",
+  "priv_cancelled": "মোছার অনুরোধ বাতিল হয়েছে",
+  "chat_cardCallDone": "ভিডিও কল · {duration}",
+  "@chat_cardCallDone": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_cardCallDeclined": "কল ধরেননি",
+  "chat_cardCallBusy": "ব্যস্ত ছিলেন",
+  "call_pickerTitle": "কাকে ভিডিও কল করবেন?",
+  "call_pickerEmpty": "ফোন করার মতো কেউ নেই",
+  "call_startFailed": "কল শুরু করা যায়নি। একটু পরে আবার চেষ্টা করুন",
+  "call_busyNow": "আপনি আরেকটি কলে আছেন",
+  "notif_actionCallBack": "ফোন করুন",
+  "rep_title": "রিপোর্ট",
+  "rep_income": "আয়",
+  "rep_expense": "খরচ",
+  "rep_left": "বাকি",
+  "rep_segCategory": "খাত",
+  "rep_segMember": "সদস্য",
+  "rep_segAccount": "অ্যাকাউন্ট",
+  "rep_trendTitle": "মাসে মাসে খরচ",
+  "rep_months6": "৬ মাস",
+  "rep_months12": "১২ মাস",
+  "rep_moreThanLast": "গত মাসের চেয়ে {amount} বেশি খরচ",
+  "@rep_moreThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_lessThanLast": "গত মাসের চেয়ে {amount} কম খরচ",
+  "@rep_lessThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rep_sameAsLast": "গত মাসের মতোই খরচ",
+  "rep_csv": "CSV নিন",
+  "rep_csvFailed": "CSV বানানো গেল না",
+  "rep_empty": "এই মাসে এখনো কিছু লেখা হয়নি",
+  "rep_viewerNote": "আপনি শুধু খাত অনুযায়ী মোট দেখতে পারবেন",
+  "rep_shareTiny": "খুবই সামান্য",
+  "rep_shareTenth": "প্রায় দশ ভাগের এক ভাগ",
+  "rep_shareFifth": "প্রায় পাঁচ ভাগের এক ভাগ",
+  "rep_shareQuarter": "প্রায় চার ভাগের এক ভাগ",
+  "rep_shareThird": "প্রায় তিন ভাগের এক ভাগ",
+  "rep_shareHalf": "প্রায় অর্ধেক",
+  "rep_shareTwoThirds": "প্রায় তিন ভাগের দুই ভাগ",
+  "rep_shareThreeQuarters": "প্রায় চার ভাগের তিন ভাগ",
+  "rep_shareAlmostAll": "প্রায় সবটুকু",
+  "rep_unnamed": "অন্যান্য",
+  "acct_title": "অ্যাকাউন্ট",
+  "acct_subtitle": "টাকা কোথায় কোথায় আছে",
+  "acct_total": "সব মিলিয়ে আছে",
+  "acct_ownerAll": "সবার",
+  "acct_asOfLast": "শেষ হিসাব অনুযায়ী",
+  "acct_type_cash": "ক্যাশ",
+  "acct_type_bkash": "বিকাশ",
+  "acct_type_nagad": "নগদ",
+  "acct_type_rocket": "রকেট",
+  "acct_type_upay": "উপায়",
+  "acct_type_bank": "ব্যাংক",
+  "acct_type_card": "কার্ড",
+  "acct_type_other": "অন্যান্য",
+  "acct_new": "নতুন অ্যাকাউন্ট",
+  "acct_add": "অ্যাকাউন্ট যোগ করুন",
+  "acct_editTitle": "অ্যাকাউন্ট বদলান",
+  "acct_nameHint": "অ্যাকাউন্টের নাম",
+  "acct_opening": "শুরুতে কত টাকা ছিল?",
+  "acct_ownerPick": "কার অ্যাকাউন্ট?",
+  "acct_save": "রাখুন",
+  "acct_archive": "বন্ধ করুন",
+  "acct_archiveTitle": "এই অ্যাকাউন্ট বন্ধ করবেন?",
+  "acct_archiveBody": "পুরনো হিসাব থেকে যাবে। নতুন খরচ লেখার সময় এটি আর দেখা যাবে না।",
+  "acct_archiveYes": "হ্যাঁ, বন্ধ করুন",
+  "acct_archiveNo": "না, থাকুক",
+  "acct_saveFailed": "অ্যাকাউন্ট রাখা গেল না",
+  "acct_empty": "এখনও কোনো অ্যাকাউন্ট নেই",
+  "cat_title": "খাত",
+  "cat_back": "পেছনে",
+  "cat_tabExpense": "খরচ",
+  "cat_tabIncome": "আয়",
+  "cat_hint": "চেপে ধরলে নাম বদলানো, ছবি বদলানো বা লুকানো যাবে।",
+  "cat_hidden": "লুকানো",
+  "cat_new": "নতুন খাত",
+  "cat_incomeCardTitle": "আয়ের খাত (আয় ট্যাবে)",
+  "cat_sheetNewTitle": "নতুন খাত",
+  "cat_sheetEditTitle": "খাত বদলান",
+  "cat_nameBn": "বাংলা নাম",
+  "cat_nameEn": "ইংরেজি নাম",
+  "cat_icon": "ছবি বেছে নিন",
+  "cat_hide": "লুকান",
+  "cat_show": "আবার দেখান",
+  "cat_save": "রাখুন",
+  "cat_nameRequired": "নাম লিখুন",
+  "cat_saveFailed": "খাত রাখা যায়নি। একটু পরে আবার চেষ্টা করুন",
+  "cat_defaultNote": "এটি স্বাভাবিক খাত, মোছা যায় না, শুধু লুকানো যায়।",
+  "rec_title": "প্রতি মাসের খরচ",
+  "rec_draftTitle": "এ মাসের খসড়া",
+  "rec_draftQuestion": "{name} {amount} দেওয়া হয়েছে?",
+  "@rec_draftQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_draftWhen": "আজ {day} তারিখ",
+  "@rec_draftWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_draftWhenOther": "{day} তারিখ",
+  "@rec_draftWhenOther": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_fromAccount": "{account} থেকে",
+  "@rec_fromAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_yes": "হ্যাঁ, রাখুন",
+  "rec_no": "না",
+  "rec_all": "সব নিয়মিত খরচ",
+  "rec_everyMonthOn": "প্রতি মাসের {day} তারিখ",
+  "@rec_everyMonthOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_remind": "{days} দিন আগে মনে করান",
+  "@rec_remind": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_remindSameDay": "ঐ দিনই মনে করান",
+  "rec_add": "নতুন নিয়মিত খরচ",
+  "rec_empty": "এখনো কোনো নিয়মিত খরচ নেই। বাসা ভাড়া বা বেতন যোগ করুন।",
+  "rec_added": "রাখা হয়েছে",
+  "rec_skipped": "এ মাসে বাদ দেওয়া হলো",
+  "rec_alreadyDone": "এ মাসের খরচ আগেই রাখা হয়েছে",
+  "rec_actionFailed": "করা যায়নি। একটু পরে আবার চেষ্টা করুন",
+  "rec_editTitle": "নিয়মিত খরচ বদলান",
+  "rec_newTitle": "নতুন নিয়মিত খরচ",
+  "rec_name": "নাম (যেমন বাসা ভাড়া)",
+  "rec_nameRequired": "নাম লিখুন",
+  "rec_amountRequired": "টাকার অংক লিখুন",
+  "rec_day": "মাসের কত তারিখে",
+  "rec_dayValue": "{day} তারিখ",
+  "@rec_dayValue": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rec_remindPick": "কত দিন আগে মনে করাবো",
+  "rec_category": "খাত",
+  "rec_account": "অ্যাকাউন্ট",
+  "rec_none": "ঠিক করা নেই",
+  "rec_active": "চালু আছে",
+  "rec_save": "রাখুন",
+  "rec_localReminderTitle": "নিয়মিত খরচ",
+  "rec_localReminderBody": "{name} {amount} · {day} তারিখ",
+  "@rec_localReminderBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "fest_title": "উৎসবের বাজেট",
+  "fest_back": "পেছনে",
+  "fest_which": "কোন উৎসব?",
+  "fest_defaultName": "ঈদুল আযহা",
+  "fest_start": "শুরু",
+  "fest_end": "শেষ",
+  "fest_total": "মোট কত টাকা?",
+  "fest_where": "কোথায় কত?",
+  "fest_whereHint": "(আমরা একটা ভাগ ঠিক করে দিয়েছি)",
+  "fest_catAnimal": "পশু",
+  "fest_catMarket": "বাজার",
+  "fest_catClothes": "কাপড়",
+  "fest_catCharity": "দান",
+  "fest_matched": "মোট মিলেছে · বাকি {rest}",
+  "@fest_matched": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_remaining": "আরও {rest} ভাগ করতে হবে",
+  "@fest_remaining": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_over": "{rest} বেশি হয়ে গেছে",
+  "@fest_over": {"placeholders": {"rest": {"type": "String"}}},
+  "fest_more": "{name} বাড়ান",
+  "@fest_more": {"placeholders": {"name": {"type": "String"}}},
+  "fest_less": "{name} কমান",
+  "@fest_less": {"placeholders": {"name": {"type": "String"}}},
+  "fest_endBeforeStart": "শেষের দিন শুরুর আগে হতে পারে না",
+  "fest_nameRequired": "উৎসবের নাম লিখুন",
+  "fest_amountDone": "ঠিক আছে",
+  "fest_save": "বাজেট রাখুন",
+  "fest_saveFailed": "বাজেট রাখা গেল না। আবার চেষ্টা করুন।",
+  "remit_title": "দেশের হিসাব",
+  "remit_viewerBadge": "দর্শক",
+  "remit_banner": "আপনি শুধু দেখতে পারবেন। খরচ লেখা যাবে না",
+  "remit_sentThisMonth": "এ মাসে পাঠিয়েছেন",
+  "remit_spentOf": "এর মধ্যে খরচ হয়েছে {spent} ({percent}%)",
+  "@remit_spentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_whereSpent": "কোথায় খরচ হলো?",
+  "remit_months": "মাস অনুযায়ী",
+  "remit_monthRow": "পাঠিয়েছেন {sent} · খরচ {spent}",
+  "@remit_monthRow": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "remit_privateNote": "ব্যক্তিগত খরচ এখানে দেখানো হয় না।",
+  "remit_buzz": "পরিবারকে কম্পন দিন",
+  "remit_videoCall": "ভিডিও কল",
+  "receipt_title": "মেমোর ছবি থেকে",
+  "receipt_intro": "বাজারের মেমোর ছবি তুলুন, লাইনগুলো আমি লিখে দেব।",
+  "receipt_camera": "ছবি তুলুন",
+  "receipt_gallery": "গ্যালারি থেকে নিন",
+  "receipt_reading": "ছবি পড়া হচ্ছে…",
+  "receipt_shrunk": "ছবি ছোট করে পাঠানো হয়েছে (প্রায় ৩০০ কিলোবাইট)।",
+  "receipt_groups": "{n}টি খাতে ভাগ হয়েছে",
+  "@receipt_groups": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_oneGroup": "একটি খাতে রাখা হবে",
+  "receipt_total": "মোট",
+  "receipt_listen": "শুনুন: \"{text}\"",
+  "@receipt_listen": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt_keepPhoto": "ছবি রাখুন",
+  "receipt_keepPhotoHint": "(না রাখলে মুছে যাবে)",
+  "receipt_no": "না",
+  "receipt_saveAll": "সব রাখুন",
+  "receipt_save": "রাখুন",
+  "receipt_mismatch": "যোগফল মেলেনি। অঙ্ক ঠিক করুন।",
+  "receipt_offline": "ইন্টারনেট নেই। ছবি রেখে দিয়েছি, পরে পড়ে দেখাব।",
+  "receipt_quota": "আজকের এআই সীমা শেষ। হাতে লিখে রাখুন।",
+  "receipt_unavailable": "এখন ছবি পড়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+  "receipt_tooLarge": "ছবিটি অনেক বড়। আরেকটি ছবি তুলুন।",
+  "receipt_problem": "ছবি থেকে কিছু বোঝা যায়নি। আবার তুলুন।",
+  "receipt_saveFailed": "রাখা যায়নি। আবার চেষ্টা করুন।",
+  "receipt_editAmount": "অঙ্ক ঠিক করুন",
+  "receipt_ok": "ঠিক আছে",
+  "rule_title": "যা যা মনে রেখেছি",
+  "rule_changed": "আপনি খাত বদলালেন",
+  "rule_question": "এরপর থেকে \"{merchant}\" সবসময় {category}য় রাখব?",
+  "@rule_question": {"placeholders": {"merchant": {"type": "String"}, "category": {"type": "String"}}},
+  "rule_listen": "শুনুন",
+  "rule_no": "না",
+  "rule_yes": "হ্যাঁ",
+  "rule_delete": "মুছুন",
+  "rule_note": "এই নিয়ম শুধু আপনার পরিবারের জন্য।",
+  "rule_empty": "এখনো কিছু মনে রাখা হয়নি।",
+  "rule_saved": "মনে রাখলাম",
+  "rule_queued": "মনে রাখলাম। নেট এলে জমা হবে",
+  "rule_failed": "এখন করা গেল না। একটু পরে আবার চেষ্টা করুন",
+  "ask_title": "আমার পরিবারকে জিজ্ঞেস করুন",
+  "ask_subtitle": "আপনার হিসাব থেকেই উত্তর আসবে।",
+  "ask_listenAgain": "আবার শুনুন",
+  "ask_listen": "শুনুন",
+  "ask_privacyNote": "ব্যক্তিগত খরচ এখানে ধরা হয়নি।",
+  "ask_suggestTitle": "এগুলোও জিজ্ঞেস করতে পারেন",
+  "ask_suggest1": "গত মাসের চেয়ে কী বেড়েছে?",
+  "ask_suggest2": "বিদ্যুৎ বিল কত?",
+  "ask_micLabel": "মাইক চাপুন",
+  "ask_holdToTalk": "চেপে ধরে বলুন",
+  "ask_listening": "শুনছি… ছেড়ে দিলে পাঠানো হবে",
+  "ask_or": "অথবা",
+  "ask_typeInstead": "লিখে জিজ্ঞেস করুন",
+  "ask_typeHint": "এখানে লিখুন",
+  "ask_send": "পাঠান",
+  "ask_thinking": "ভাবছি…",
+  "ask_upgradeTitle": "জিজ্ঞেস করার সুবিধা প্লাস প্ল্যানে",
+  "ask_upgradeBody": "প্ল্যান বদলে নিলে আপনার হিসাব নিয়ে প্রশ্ন করতে পারবেন।",
+  "ask_upgradeButton": "প্ল্যান দেখুন",
+  "shop_title": "বাজারের তালিকা",
+  "shop_subtitle": "পরিবারের সবাই লিখতে ও টিক দিতে পারবে।",
+  "shop_checked": "কেনা হয়েছে",
+  "shop_unchecked": "কিনতে বাকি",
+  "shop_rowBought": "{name} লিখেছেন · কেনা হয়েছে",
+  "@shop_rowBought": {"placeholders": {"name": {"type": "String"}}},
+  "shop_rowPending": "{name} লিখেছেন · বাকি",
+  "@shop_rowPending": {"placeholders": {"name": {"type": "String"}}},
+  "shop_boughtCount": "কেনা হয়েছে ({n}টি)",
+  "@shop_boughtCount": {"placeholders": {"n": {"type": "String"}}},
+  "shop_leftCount": "বাকি আছে ({n}টি)",
+  "@shop_leftCount": {"placeholders": {"n": {"type": "String"}}},
+  "shop_estimate": "আনুমানিক {amount}",
+  "@shop_estimate": {"placeholders": {"amount": {"type": "String"}}},
+  "shop_mic": "বলে যোগ করুন",
+  "shop_writeExpense": "বাজারে {amount} লিখুন",
+  "@shop_writeExpense": {"placeholders": {"amount": {"type": "String"}}},
+  "shop_hint": "চাপ দিলে খরচের খসড়া হবে। শুনে ✓ দিলে সেভ হবে।",
+  "shop_addHint": "যেমন: চাল দুই কেজি",
+  "shop_priceHint": "দাম ৳",
+  "shop_add": "যোগ করুন",
+  "shop_finish": "তালিকা শেষ",
+  "shop_remove": "{name} মুছুন",
+  "@shop_remove": {"placeholders": {"name": {"type": "String"}}},
+  "shop_empty": "তালিকা খালি। নিচে লিখুন বা বলুন।",
+  "shop_noList": "তালিকা খোলা যায়নি। নেট এলে আবার চেষ্টা করুন।",
+  "shop_micFailed": "শোনা গেল না। আবার বলুন বা লিখুন।",
+  "plan_title": "প্ল্যান",
+  "plan_quota": "এ মাসের এআই শেষ। হাতে লিখে বা অফলাইন কথায় চলবে।",
+  "plan_current": "✓ এখন আছে",
+  "plan_currentWord": "বর্তমান প্ল্যান",
+  "plan_perMonth": "/ মাস",
+  "plan_perYear": "/ বছর",
+  "plan_monthly": "মাসে",
+  "plan_yearly": "বছরে",
+  "plan_free": "ফ্রি",
+  "plan_plus": "পরিবার প্লাস",
+  "plan_probashi": "প্রবাসী",
+  "plan_members": "{n} জন সদস্য",
+  "@plan_members": {"placeholders": {"n": {"type": "String"}}},
+  "plan_membersFree": "১টি পরিবার, {n} জন সদস্য",
+  "@plan_membersFree": {"placeholders": {"n": {"type": "String"}}},
+  "plan_allHistory": "সব পুরনো হিসাব",
+  "plan_ai": "মাসে {n}টি এআই লেখা",
+  "@plan_ai": {"placeholders": {"n": {"type": "String"}}},
+  "plan_aiExtras": "রসিদের ছবি, \"জিজ্ঞেস করুন\"",
+  "plan_history": "{n} মাসের হিসাব",
+  "@plan_history": {"placeholders": {"n": {"type": "String"}}},
+  "plan_allPlus": "প্লাসের সব কিছু",
+  "plan_remit": "রেমিট্যান্স পরিকল্পনা, রিয়াল/দিরহাম/রিঙ্গিত থেকে টাকা",
+  "plan_noPin": "আমরা আপনার বিকাশের পিন চাই না।",
+  "plan_payBkash": "বিকাশ দিয়ে দিন",
+  "plan_payNagad": "নগদ দিয়ে দিন",
+  "plan_payCard": "কার্ড দিয়ে দিন",
+  "plan_tellOwner": "মালিককে জানান",
+  "plan_tellOwnerHint": "প্ল্যান বদলাতে পারেন শুধু মালিক।",
+  "plan_activated": "প্ল্যান চালু হয়েছে",
+  "plan_waiting": "পেমেন্টের খবরের অপেক্ষায়…",
+  "plan_timeout": "এখনো খবর আসেনি। একটু পরে আবার দেখুন।",
+  "plan_failed": "পেমেন্ট হয়নি। আবার চেষ্টা করুন।",
+  "plan_openFailed": "পেমেন্টের পাতা খোলা যায়নি। আবার চেষ্টা করুন।",
+  "plan_loadFailed": "প্ল্যান দেখা যায়নি। নেট এলে আবার চেষ্টা করুন।",
+  "plan_cancel": "প্ল্যান বাতিল করুন",
+  "plan_cancelled": "প্ল্যান বাতিল হয়েছে",
+  "plan_cancelAsk": "প্ল্যান বাতিল করবেন? মেয়াদ শেষ পর্যন্ত চালু থাকবে।",
+  "plan_cancelYes": "হ্যাঁ, বাতিল",
+  "plan_cancelNo": "না, থাক",
+  "plan_invoices": "বিলের তালিকা",
+  "plan_invoicesEmpty": "এখনো কোনো বিল নেই।",
+  "plan_invoicePaid": "শোধ হয়েছে",
+  "plan_invoicePending": "বাকি আছে",
+  "plan_invoiceFailed": "হয়নি",
+  "dhar_title": "ধার",
+  "dhar_tabLent": "আমি পাব",
+  "dhar_tabBorrowed": "আমি দেব",
+  "dhar_totalLent": "মোট পাব",
+  "dhar_totalBorrowed": "মোট দেব",
+  "dhar_privacy": "ধারের হিসাব শুধু আপনি দেখেন। পরিবার দেখে না।",
+  "dhar_settleLent": "ফেরত পেয়েছি",
+  "dhar_settleBorrowed": "ফেরত দিয়েছি",
+  "dhar_partLent": "কিছু পেয়েছি",
+  "dhar_partBorrowed": "কিছু দিয়েছি",
+  "dhar_edit": "বদলান",
+  "dhar_new": "নতুন ধার",
+  "dhar_dueLent": "দেবে: {date}",
+  "@dhar_dueLent": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_dueBorrowed": "দিতে হবে: {date}",
+  "@dhar_dueBorrowed": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_wasDueLent": "দেওয়ার কথা ছিল: {date}",
+  "@dhar_wasDueLent": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_wasDueBorrowed": "দেওয়ার কথা ছিল: {date}",
+  "@dhar_wasDueBorrowed": {"placeholders": {"date": {"type": "String"}}},
+  "dhar_noDue": "দেওয়ার দিন ঠিক নেই",
+  "dhar_daysLeft": "{n} দিন বাকি",
+  "@dhar_daysLeft": {"placeholders": {"n": {"type": "String"}}},
+  "dhar_daysLate": "{n} দিন দেরি",
+  "@dhar_daysLate": {"placeholders": {"n": {"type": "String"}}},
+  "dhar_dueToday": "আজই দেওয়ার দিন",
+  "dhar_statusOpen": "বাকি আছে",
+  "dhar_statusPartLent": "অর্ধেক পেয়েছি",
+  "dhar_statusPartBorrowed": "অর্ধেক দিয়েছি",
+  "dhar_statusSettled": "মিটে গেছে",
+  "dhar_left": "বাকি {amount}",
+  "@dhar_left": {"placeholders": {"amount": {"type": "String"}}},
+  "dhar_emptyLent": "কারও কাছে পাওনা নেই। নিচে নতুন ধার লিখুন।",
+  "dhar_emptyBorrowed": "কারও কাছে দেনা নেই। নিচে নতুন ধার লিখুন।",
+  "dhar_private": "শুধু আপনি দেখেন",
+  "dhar_failed": "এখন করা গেল না। নেট এলে আবার চেষ্টা করুন।",
+  "dhar_sheetNew": "নতুন ধার",
+  "dhar_sheetEdit": "ধার বদলান",
+  "dhar_whoLent": "কাকে দিয়েছেন?",
+  "dhar_whoBorrowed": "কার কাছ থেকে নিয়েছেন?",
+  "dhar_namePerson": "নাম",
+  "dhar_phone": "ফোন নম্বর (ইচ্ছা হলে)",
+  "dhar_amount": "কত টাকা",
+  "dhar_dueWhen": "কবে ফেরত",
+  "dhar_due7": "৭ দিন পরে",
+  "dhar_due15": "১৫ দিন পরে",
+  "dhar_due30": "৩০ দিন পরে",
+  "dhar_dueNone": "ঠিক নেই",
+  "dhar_duePick": "তারিখ বাছুন",
+  "dhar_note": "মনে রাখার কথা",
+  "dhar_privateSwitch": "শুধু আমি দেখব",
+  "dhar_save": "রাখুন",
+  "dhar_repayTitleLent": "কত টাকা পেয়েছেন?",
+  "dhar_repayTitleBorrowed": "কত টাকা দিয়েছেন?",
+  "dhar_repayOver": "বাকির চেয়ে বেশি হতে পারে না",
+  "dhar_repaySave": "ঠিক আছে"
 }

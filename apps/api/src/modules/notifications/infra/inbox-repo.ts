@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db.js";
 import type { InboxItemDto } from "../app/notify-types.js";
 import { inboxItems } from "../schema.js";
@@ -98,4 +98,10 @@ export async function listChanges(
     .orderBy(inboxItems.seq)
     .limit(limit);
   return rows.map(toDto);
+}
+
+/** Deletes inbox items created before `before`; returns the count (FR-PRIV-06). */
+export async function purgeInboxBefore(db: Db, before: Date): Promise<number> {
+  const rows = await db.delete(inboxItems).where(lt(inboxItems.createdAt, before)).returning({ id: inboxItems.id });
+  return rows.length;
 }

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 
-const LENGTH = 6;
+const DEFAULT_LENGTH = 6;
 
 export interface OtpBoxesProps {
   onChange?: (code: string) => void;
@@ -12,9 +12,19 @@ export interface OtpBoxesProps {
   disabled?: boolean;
   /** Marks every box as wrong (3 px danger border via aria-invalid). */
   invalid?: boolean;
+  /** Number of boxes (default 6; the delete-account confirmation uses 3). */
+  length?: number;
 }
 
-export function OtpBoxes({ onChange, onComplete, boxLabel, disabled, invalid }: OtpBoxesProps) {
+export function OtpBoxes({
+  onChange,
+  onComplete,
+  boxLabel,
+  disabled,
+  invalid,
+  length = DEFAULT_LENGTH,
+}: OtpBoxesProps) {
+  const LENGTH = length;
   const [digits, setDigits] = useState<string[]>(() => Array<string>(LENGTH).fill(""));
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 

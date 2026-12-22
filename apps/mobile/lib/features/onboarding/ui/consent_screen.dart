@@ -28,7 +28,11 @@ final onboardingFinishProvider = Provider<Future<void> Function()>(
 /// A user who already has a family and only has to accept a newer policy version sees the same
 /// screen without the family fields.
 class ConsentScreen extends ConsumerStatefulWidget {
-  const ConsentScreen({super.key});
+  const ConsentScreen({super.key, this.createOnly = false});
+
+  /// Opened from the family switcher (T-MOB-53): consent is already given, only a new family is
+  /// created and then it becomes the active one.
+  final bool createOnly;
 
   @override
   ConsumerState<ConsentScreen> createState() => _ConsentScreenState();
@@ -86,6 +90,66 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     }
   }
 
+  /// Create-only mode: consent is already stored, so only the family is created.
+  Future<void> _createOnly() async {
+    if (_busy || !_nameOk) return;
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    try {
+      final repo = ref.read(onboardingRepositoryProvider);
+      final FamilyInfo family = await repo.createFamily(_nameCtl.text.trim());
+      await ref.read(onboardingFinishProvider)();
+      await ref.read(activeFamilyIdProvider.notifier).select(family.id);
+      if (mounted) GoRouter.maybeOf(context)?.go(Routes.home);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _createOnlyView(AppLocalizations l10n) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 24),
+          _title(l10n.fam_switch_newTitle),
+          const SizedBox(height: 18),
+          _label(l10n.onb_consent_nameLabel),
+          const SizedBox(height: 8),
+          _NameField(
+            controller: _nameCtl,
+            hint: l10n.onb_consent_nameHint,
+            label: l10n.onb_consent_nameLabel,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_failed) ...[
+            const SizedBox(height: 8),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.onb_consent_error,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppTokens.danger,
+                ),
+              ),
+            ),
+          ],
+          const Spacer(),
+          const SizedBox(height: 16),
+          BigButton(
+            key: const Key('consent_submit'),
+            label: l10n.onb_consent_submit,
+            height: 72,
+            onPressed: _nameOk && !_busy ? _createOnly : null,
+          ),
+          const SizedBox(height: 28),
+        ],
+      );
+
   Future<void> _finish({required bool tutorial}) async {
     ref.read(tutorialDoneProvider.notifier).state = !tutorial;
     if (!tutorial) {
@@ -113,9 +177,11 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: box.maxHeight),
               child: IntrinsicHeight(
-                child: _step2
-                    ? _stepTwo(l10n, digits)
-                    : _stepOne(l10n, digits, hasFamily),
+                child: widget.createOnly
+                    ? _createOnlyView(l10n)
+                    : _step2
+                        ? _stepTwo(l10n, digits)
+                        : _stepOne(l10n, digits, hasFamily),
               ),
             ),
           ),

@@ -8,6 +8,7 @@ import '../../family/state/active_family.dart';
 import '../../family/state/family_providers.dart';
 import '../../home/state/home_providers.dart';
 import '../data/budget_repository.dart';
+import '../data/festival_repository.dart';
 import 'spoken_alert_controller.dart';
 
 /// The budgets of the active family. Tests override it with [FakeBudgetRepository].
@@ -26,6 +27,13 @@ final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
       ).refresh(family.id);
     },
   );
+});
+
+/// Festival budgets of the active family (T-MOB-57). Tests override it with [FakeFestivalRepository].
+final festivalRepositoryProvider = Provider<FestivalRepository>((ref) {
+  final family = ref.watch(activeFamilyProvider);
+  if (family == null) return const EmptyFestivalRepository();
+  return ApiFestivalRepository(ref.watch(budgetApiProvider), family.id);
 });
 
 /// This month's budgets with spend and level.

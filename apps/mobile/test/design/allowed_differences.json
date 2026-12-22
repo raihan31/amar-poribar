@@ -1,1 +1,77 @@
-[]
+[
+  {
+    "screen": "ChatList",
+    "design": "কম্পন: খেতে আসুন",
+    "reason": "Buzz preview: the phrase is the last message's content (phrase catalogue), after the ARB word chat_list_previewBuzz."
+  },
+  {
+    "screen": "ChatList",
+    "design": "হোম",
+    "reason": "Tab bar label: the five tabs are fixed in lib/ui/bottom_tabs.dart (T-MOB-08, FR-NAV-01), drawn by the shell, not by this screen."
+  },
+  {
+    "screen": "Chat",
+    "design": "আজ বাজারে ইলিশ উঠেছে, নেব",
+    "reason": "Sample message text on the board: user content from the chat repository, not app copy."
+  },
+  {
+    "screen": "Chat",
+    "design": "হ্যাঁ, দুই কেজি নিন",
+    "reason": "Sample message text on the board: user content from the chat repository, not app copy."
+  },
+  {
+    "screen": "Buzz",
+    "design": "খেতে আসুন",
+    "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "design": "ফোন করুন",
+    "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "design": "বাড়ি আসুন",
+    "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "design": "খরচ লিখুন",
+    "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "design": "ওষুধ খান",
+    "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Buzz",
+    "design": "শুধু ডাকছি",
+    "reason": "Buzz phrases come from the phrase catalogue (server, seeded in Drift), not app_bn.arb (FR-NUDGE-01)."
+  },
+  {
+    "screen": "Members",
+    "design": "দর্শক · রিয়াদ",
+    "reason": "The place after the viewer role word is the member's profile data; the app copy is fam_tab_viewerAt \"দর্শক · {place}\"."
+  },
+  {
+    "screen": "Members",
+    "design": "হোম",
+    "reason": "Bottom tab label drawn by the shared AppBottomTabs (constants there, T-MOB-08), not by the family screen."
+  },
+  {
+    "screen": "Dhar",
+    "design": "রফিক ভাই",
+    "reason": "Sample person name on the board: a name the user types."
+  },
+  {
+    "screen": "Dhar",
+    "design": "সালমা খালা",
+    "reason": "Sample person name on the board: a name the user types."
+  },
+  {
+    "screen": "Dhar",
+    "design": "দেবে: ঈদের পরে",
+    "reason": "Sample row on the board: a free-text due date; the app uses a due date picker and words from dhar_dueLent."
+  }
+]

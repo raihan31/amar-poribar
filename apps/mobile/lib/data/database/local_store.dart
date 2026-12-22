@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -48,6 +49,9 @@ class LocalStore {
   final DateTime Function() _now;
   Hlc _clock;
 
+  /// Called after each local write is stamped (T-MOB-48: triggers the debounced background sync).
+  void Function()? onLocalWrite;
+
   LocalStore._(this.db, this.nodeId, this._clock, this._now);
 
   /// Opens the store. A device keeps the same node id and clock across restarts.
@@ -77,6 +81,7 @@ class LocalStore {
 
   Future<Hlc> _tick() async {
     _clock = _clock.send(_now());
+    onLocalWrite?.call();
     await db.into(db.meta).insertOnConflictUpdate(
           MetaCompanion.insert(key: _clockKey, value: _clock.toString()),
         );
@@ -94,10 +99,18 @@ class LocalStore {
       .into(db.meta)
       .insertOnConflictUpdate(MetaCompanion.insert(key: key, value: value));
 
-  /// Deletes every local row (transactions, caches, queued entries, meta) but keeps this
-  /// device's node id. Used when a different person signs in on this phone (T-MOB-16).
+  /// Deletes local rows and downloaded media but keeps this device's node id.
+  /// Used when a different person signs in on this phone (T-MOB-16).
   Future<void> wipeLocalData() async {
     await db.transaction(() async {
+      for (final entry in await db.select(db.mediaCache).get()) {
+        final file = File(entry.localPath);
+        try {
+          await file.delete();
+        } on FileSystemException {
+          if (await file.exists()) rethrow;
+        }
+      }
       for (final table in db.allTables) {
         if (table == db.meta) {
           await (db.delete(db.meta)..where((m) => m.key.equals(_nodeKey).not()))
@@ -471,6 +484,20 @@ class LocalStore {
           error: Value(error),
         ),
       );
+
+  /// Same as [pending], live (F4 shows the queue as it changes).
+  Stream<List<PendingEntry>> watchPending() => (db.select(db.pendingEntries)
+        ..orderBy([
+          (p) => OrderingTerm.asc(p.queueOrder),
+          (p) => OrderingTerm.asc(p.subOrder),
+        ]))
+      .watch();
+
+  /// A `Meta` value as it changes (null while unset).
+  Stream<String?> watchMeta(String key) =>
+      (db.select(db.meta)..where((m) => m.key.equals(key)))
+          .watchSingleOrNull()
+          .map((m) => m?.value);
 
   Future<void> deletePending(String id) =>
       (db.delete(db.pendingEntries)..where((p) => p.id.equals(id))).go();

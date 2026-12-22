@@ -17,6 +17,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../presentation/providers/auth_provider.dart';
 import '../presentation/providers/providers.dart';
 import 'router.dart';
+import 'sync_wiring.dart';
 
 const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
@@ -30,6 +31,11 @@ final foregroundPushHandlerProvider =
   final inbox = ref.watch(inboxRepositoryProvider);
   final scheduler = ref.watch(reminderSchedulerProvider);
   return (m) {
+    if (m.type == 'sync') {
+      try {
+        ref.read(syncSchedulerProvider).onPush(m.type);
+      } catch (_) {}
+    }
     if (m.type == 'reminder') unawaited(scheduler.onServerReminder());
     unawaited(inbox.put(inboxItemFromPush(m, DateTime.now())));
   };

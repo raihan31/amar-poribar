@@ -42,6 +42,7 @@ class FakeFamilyRepository implements FamilyRepository {
       role: FamilyRole.viewer,
       phoneLast3: '004',
       avatarIndex: 3,
+      place: 'রিয়াদ',
     ),
   ];
 

@@ -23,3 +23,21 @@ export const PRIVATE_FIELDS = [
 ] as const;
 
 export type PrivateField = (typeof PRIVATE_FIELDS)[number];
+
+/**
+ * Prefixes of the sentinel strings the staff data boundary crawler plants in every private field of a
+ * fixture family (AC-31, T-ADM-13). No `/admin/v1` response, header, CSV export or audit entry may contain
+ * a string that starts with one of them.
+ */
+export const SENTINEL_PREFIXES = [
+  "SENTINEL_NOTE_",
+  "SENTINEL_CPTY_",
+  "SENTINEL_TRX_",
+  "SENTINEL_MSG_",
+  "SENTINEL_MEDIA_",
+  "SENTINEL_DHAR_",
+  "SENTINEL_SHOP_",
+  "SENTINEL_NAME_",
+  "SENTINEL_FCM_",
+  "SENTINEL_KEY_",
+] as const;

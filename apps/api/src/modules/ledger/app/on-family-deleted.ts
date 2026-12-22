@@ -6,4 +6,5 @@ import { queryRepo } from "../infra/query-repo.js";
 export async function onFamilyDeleted(x: Executor, storage: ObjectStorage, familyId: string): Promise<void> {
   await queryRepo.deleteFamilyRows(x, familyId);
   await storage.deleteMany(`receipt/${familyId}/`);
+  await storage.deleteMany(`receipts/${familyId}/`);
 }
