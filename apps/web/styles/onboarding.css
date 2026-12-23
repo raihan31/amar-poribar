@@ -123,3 +123,7 @@
   max-height: 60vh;
   overflow: auto;
 }
+
+.expired-card .ui-btn {
+  width: 100%;
+}

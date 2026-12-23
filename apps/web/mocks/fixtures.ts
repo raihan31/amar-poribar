@@ -27,6 +27,15 @@ export interface DemoFamily {
   transactions: DemoTransaction[];
 }
 
+const CATEGORY_EMOJI: Record<string, string> = {
+  bazar: "🛒",
+  transport: "🛺",
+  utilities: "💡",
+  education: "📚",
+  health: "💊",
+  rent: "🏠",
+};
+
 const CATEGORIES: Array<[string, string, string]> = [
   ["bazar", "বাজার", "Groceries"],
   ["transport", "যাতায়াত", "Transport"],
@@ -64,7 +73,7 @@ export function demoFamily(): DemoFamily {
     kind: "expense",
     nameBn,
     nameEn,
-    icon: null,
+    icon: CATEGORY_EMOJI[key] ?? null,
   }));
   const accounts: Account[] = [
     { id: fid("a", 1), name: "নগদ", type: "cash" },
@@ -78,7 +87,7 @@ export function demoFamily(): DemoFamily {
     categoryId: categories[i % categories.length]!.id,
     accountId: accounts[i % accounts.length]!.id,
     paidByUserId: members[i % members.length]!.userId,
-    occurredAt: new Date(Date.UTC(2026, 0, 1 + (i % 28), 6, 0, 0)).toISOString(),
+    occurredAt: new Date(Date.UTC(2026, 10, 11 - (i % 11), 6, 0, 0)).toISOString(),
     note: null,
   }));
   const budgets: BudgetRow[] = categories.map((c, i) => ({

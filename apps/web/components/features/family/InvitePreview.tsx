@@ -41,7 +41,7 @@ export function InvitePreview({ data, onAccept, onDecline, busy, error, now: now
   const faces = [name || data.familyName, data.familyName, data.familyName];
 
   return (
-    <section className="invite">
+    <section className="invite" style={{ display: "flex", flexDirection: "column", minHeight: "calc(100dvh - 48px)" }}>
       <div className="invite__faces" style={{ display: "flex", justifyContent: "center" }}>
         {faces.map((n, i) => (
           <span key={i} style={{ marginLeft: i === 0 ? 0 : -16 }}>
@@ -64,10 +64,16 @@ export function InvitePreview({ data, onAccept, onDecline, busy, error, now: now
       <Card>
         <h2 style={{ fontSize: 18, margin: "0 0 8px" }}>{t("join.canTitle")}</h2>
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
-          {(["join.can1", "join.can2", "join.can3"] as const).map((k) => (
-            <li key={k} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <Icon name="check" size={20} />
-              {t(k)}
+          {(
+            [
+              ["join.can1", "receipt"],
+              ["join.can2", "chat"],
+              ["join.can3", "lock"],
+            ] as const
+          ).map(([k, icon]) => (
+            <li key={k} style={{ display: "flex", gap: 12, alignItems: "center", textAlign: "start" }}>
+              <Icon name={icon} size={26} />
+              <span style={{ flex: 1, textAlign: "start" }}>{t(k)}</span>
             </li>
           ))}
         </ul>
@@ -78,10 +84,23 @@ export function InvitePreview({ data, onAccept, onDecline, busy, error, now: now
           {error}
         </p>
       )}
+      <div style={{ flex: 1 }} />
       <Button size="xl" disabled={busy} onClick={onAccept} style={{ width: "100%", minHeight: 76 }}>
         {t("join.accept")}
       </Button>
-      <Button variant="secondary" onClick={onDecline} style={{ width: "100%" }}>
+      <Button
+        variant="secondary"
+        onClick={onDecline}
+        style={{
+          width: "100%",
+          minHeight: 52,
+          border: 0,
+          background: "transparent",
+          color: "var(--muted)",
+          textDecoration: "underline",
+          margin: "6px 0 24px",
+        }}
+      >
         {t("join.decline")}
       </Button>
     </section>

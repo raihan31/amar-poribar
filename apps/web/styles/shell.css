@@ -69,6 +69,11 @@
 .back-header {
   justify-content: flex-start;
 }
+/* Design: the back button is 56 px (boards Buzz, Accounts, Profile …). */
+.back-header .ui-iconbtn {
+  min-width: 56px;
+  min-height: 56px;
+}
 .family-page,
 .switch-page {
   padding-bottom: 24px;

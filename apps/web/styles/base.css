@@ -340,13 +340,24 @@ details.card summary {
   font-weight: 600;
   border: 2px solid transparent;
 }
+.ui-btn--md {
+  font-size: calc(17px * var(--text-scale));
+}
+/* Design: 19 px labels on 56–64 px buttons, 24 px on the 72–76 px onboarding buttons. */
+.ui-btn--lg {
+  font-size: calc(19px * var(--text-scale));
+}
+.ui-btn--xl {
+  font-size: calc(24px * var(--text-scale));
+  font-weight: 700;
+}
 .ui-btn[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .ui-btn--primary {
-  /* Primary actions: 56 px, 72 px in Simple mode (FR-A11Y-02, FR-VOICE-09); wins over the size prop. */
-  min-height: max(56px, var(--primary-height)) !important;
+  /* Primary actions: at least 56 px, 72 px in Simple mode (FR-A11Y-02, FR-VOICE-09); the size prop can only make them taller (design: 72 px onboarding buttons). */
+  min-height: max(56px, var(--btn-h, 56px), var(--primary-height)) !important;
   background: var(--green-700);
   color: var(--on-green);
 }
@@ -508,9 +519,12 @@ details.card summary {
 }
 .ui-banner--warn {
   border-color: var(--amber);
+  /* Design: amber tint for cautions, red tint for errors (the default green is for info). */
+  background: color-mix(in srgb, var(--amber) 24%, var(--card));
 }
 .ui-banner--danger {
-  border-color: var(--danger);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--danger) 18%, var(--card));
 }
 .ui-dialog {
   border: 1px solid var(--border);

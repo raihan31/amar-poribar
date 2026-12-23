@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { amountInWords } from "@amar-poribar/shared";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/icons";
 import { Dialog } from "@/components/ui/Dialog";
 import { api } from "@/lib/api/client";
 import { ApiProblem } from "@/lib/api/errors";
@@ -135,17 +136,26 @@ export function TransactionDetail({ familyId, txnId }: { familyId: string; txnId
       </section>
 
       {failed && <Banner tone="danger">{t("txn.failed")}</Banner>}
-      <div className="ledger-actions">
+      <div className="txn-actions">
         {locked ? (
           <Button size="lg" variant="secondary" disabled>
+            <Icon name="edit" size={26} />
             {t("txn.edit")}
           </Button>
         ) : (
           <Link className="ui-btn ui-btn--secondary" style={{ minHeight: 56 }} href={`/add?edit=${txnId}`}>
+            <Icon name="edit" size={26} />
             {t("txn.edit")}
           </Link>
         )}
-        <Button size="lg" variant="danger" disabled={locked || busy} onClick={() => setConfirm(true)}>
+        <Button
+          size="lg"
+          variant="secondary"
+          className="txn-actions__delete"
+          disabled={locked || busy}
+          onClick={() => setConfirm(true)}
+        >
+          <Icon name="trash" size={26} />
           {t("txn.delete")}
         </Button>
       </div>
