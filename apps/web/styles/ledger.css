@@ -225,3 +225,28 @@
   margin: 0;
   text-align: center;
 }
+
+/* Transaction detail (design TxnDetail): two outlined 64 px buttons side by side at the bottom, delete in red. */
+.txn-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 56px);
+}
+.txn-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.txn-actions .ui-btn {
+  min-height: 64px !important;
+  border-width: 3px;
+  background: var(--surface, #fff);
+  font-size: 19px;
+  font-weight: 700;
+}
+.txn-actions .txn-actions__delete {
+  color: var(--danger);
+  border-color: var(--danger);
+}

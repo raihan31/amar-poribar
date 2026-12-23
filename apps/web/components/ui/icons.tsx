@@ -21,6 +21,8 @@ const PATHS = {
       <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
     </>
   ),
+  edit: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  trash: <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />,
   play: <path d="M7 4v16l13-8L7 4Z" />,
   pause: <path d="M8 5v14M16 5v14" />,
   speaker: <path d="M4 9v6h4l5 4V5L8 9H4Zm13 0c2 2 2 4 0 6" />,

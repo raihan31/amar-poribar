@@ -34,8 +34,8 @@ export function Button({
       type={type}
       aria-disabled={disabled ? true : undefined}
       onClick={handle}
-      className={cx("ui-btn", `ui-btn--${variant}`, className)}
-      style={{ minHeight: BUTTON_HEIGHT[size], ...style }}
+      className={cx("ui-btn", `ui-btn--${variant}`, `ui-btn--${size}`, className)}
+      style={{ minHeight: BUTTON_HEIGHT[size], ["--btn-h" as string]: `${BUTTON_HEIGHT[size]}px`, ...style }}
     />
   );
 }

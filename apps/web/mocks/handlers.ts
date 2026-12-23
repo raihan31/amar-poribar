@@ -44,6 +44,36 @@ const inbox = [
 }));
 
 /** One handler per route a screen uses; all answer from the deterministic demo family. */
+/** One demo transaction in the API's list-item shape (what the list screen groups by `dayKey`). */
+function listItem(x: (typeof demo.transactions)[number]) {
+  const cat = demo.categories.find((c) => c.id === x.categoryId);
+  const acct = demo.accounts.find((a) => a.id === x.accountId);
+  const who = demo.members.find((m) => m.userId === x.paidByUserId);
+  return {
+    id: x.id,
+    type: x.kind,
+    amountPaisa: x.amountPaisa,
+    feePaisa: 0,
+    occurredAt: x.occurredAt,
+    dayKey: new Date(Date.parse(x.occurredAt) + 6 * 3_600_000).toISOString().slice(0, 10),
+    categoryId: x.categoryId,
+    categoryNameBn: cat?.nameBn ?? null,
+    categoryNameEn: cat?.nameEn ?? null,
+    accountId: x.accountId,
+    accountName: acct?.name ?? null,
+    paidByUserId: x.paidByUserId,
+    paidByName: who?.name ?? null,
+    createdBy: x.paidByUserId,
+    note: x.note,
+    counterparty: null,
+    source: "manual",
+    isPrivate: false,
+    isMine: true,
+    hasAttachment: false,
+    splitGroupId: null,
+  };
+}
+
 export const handlers: HttpHandler[] = [
   http.get("*/v1/me", () =>
     HttpResponse.json({
@@ -87,7 +117,13 @@ export const handlers: HttpHandler[] = [
   http.get(`${F}/members`, () => HttpResponse.json(demo.members)),
   http.get(`${F}/budgets`, () => HttpResponse.json({ budgets: demo.budgets })),
   http.get(`${F}/festival-budgets`, () => HttpResponse.json([])),
-  http.get(`${F}/transactions`, () => HttpResponse.json({ items: demo.transactions.slice(0, 50), nextCursor: null })),
+  http.get(`${F}/transactions`, () => {
+    const items = [...demo.transactions]
+      .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+      .slice(0, 50)
+      .map(listItem);
+    return HttpResponse.json({ items, nextCursor: null });
+  }),
   http.get(`${F}/transactions/:txnId`, ({ params }) => {
     const id = String(params.txnId);
     const x = demo.transactions.find((r) => r.id === id);
