@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/tokens.dart';
 import '../core/theme/ui_scale.dart';
 
-enum BigButtonStyle { primary, amber, outline, danger, quiet }
+enum BigButtonStyle { primary, amber, outline, danger, dangerOutline, quiet }
 
 /// Big pill button used on every screen. Board: Home.dc.html (primary actions).
 class BigButton extends ConsumerWidget {
@@ -15,9 +15,14 @@ class BigButton extends ConsumerWidget {
     this.icon,
     this.style = BigButtonStyle.primary,
     this.height,
+    this.stacked = false,
   });
 
   static const double labelSize = 18;
+
+  /// Design: 24 px labels on the 72 px+ buttons, 19 px on 56-71 px ones.
+  static double labelSizeFor(double height) =>
+      height >= 72 ? 24 : (height >= 56 ? 19 : labelSize);
   static const double iconSize = 24;
 
   final String label;
@@ -25,6 +30,9 @@ class BigButton extends ConsumerWidget {
   final IconData? icon;
   final BigButtonStyle style;
   final double? height;
+
+  /// Icon above the label (the design's narrow "না" buttons).
+  final bool stacked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,6 +46,11 @@ class BigButton extends ConsumerWidget {
           AppTokens.green
         ),
       BigButtonStyle.danger => (AppTokens.danger, AppTokens.white, null),
+      BigButtonStyle.dangerOutline => (
+          AppTokens.white,
+          AppTokens.danger,
+          AppTokens.danger
+        ),
       BigButtonStyle.quiet => (AppTokens.greenTint, AppTokens.deepGreen, null),
     };
     final enabled = onPressed != null;
@@ -59,7 +72,10 @@ class BigButton extends ConsumerWidget {
           shape: StadiumBorder(
             side: border == null
                 ? BorderSide.none
-                : BorderSide(color: border, width: 2),
+                : BorderSide(
+                    color: border,
+                    width: style == BigButtonStyle.dangerOutline ? 3 : 2,
+                  ),
           ),
           child: InkWell(
             customBorder: const StadiumBorder(),
@@ -68,26 +84,43 @@ class BigButton extends ConsumerWidget {
               height: h,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: iconSize, color: fg),
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: labelSize,
-                          fontWeight: FontWeight.w700,
-                          color: fg,
-                        ),
+                child: stacked
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (icon != null)
+                            Icon(icon, size: iconSize, color: fg),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: fg,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon, size: iconSize, color: fg),
+                            const SizedBox(width: 10),
+                          ],
+                          Flexible(
+                            child: Text(
+                              label,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: labelSizeFor(h),
+                                fontWeight: FontWeight.w700,
+                                color: fg,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),

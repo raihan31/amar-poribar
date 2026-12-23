@@ -44,9 +44,10 @@ class AppHeader extends ConsumerWidget {
                 child: SizedBox(
                   width: size,
                   height: size,
+                  // Design: a chevron, not an arrow.
                   child: const Icon(
-                    Icons.arrow_back,
-                    size: 30,
+                    Icons.chevron_left,
+                    size: 38,
                     color: AppTokens.ink,
                   ),
                 ),

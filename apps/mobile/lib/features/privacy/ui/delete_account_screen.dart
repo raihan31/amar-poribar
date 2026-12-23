@@ -349,6 +349,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               BigButton(
                 key: const Key('priv_delete'),
                 label: l10n.priv_delete,
+                icon: Icons.delete_outline,
                 style: BigButtonStyle.danger,
                 height: AppTokens.primaryMin,
                 onPressed: canErase ? _erase : null,

@@ -407,10 +407,15 @@ class _Result extends ConsumerWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: _chips(context, ref, d.type, d.categoryKey),
+          // Design A5: three equal chips in one row.
+          Row(
+            children: [
+              for (final (i, chip)
+                  in _chips(context, ref, d.type, d.categoryKey).indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: chip),
+              ],
+            ],
           ),
         ],
       ],
@@ -453,11 +458,11 @@ class _Result extends ConsumerWidget {
           onTap: () =>
               ref.read(smsPasteControllerProvider.notifier).setCategory(key),
           child: Material(
-            color: on ? AppTokens.green : AppTokens.white,
+            color: on ? AppTokens.greenTint : AppTokens.white,
             shape: StadiumBorder(
               side: BorderSide(
                 color: on ? AppTokens.green : AppTokens.inputBorder,
-                width: 2,
+                width: on ? 3 : 2,
               ),
             ),
             child: InkWell(
@@ -467,22 +472,27 @@ class _Result extends ConsumerWidget {
                   .read(smsPasteControllerProvider.notifier)
                   .setCategory(key),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 52),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                constraints: const BoxConstraints(minHeight: 64),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (on) ...[
-                      const Icon(Icons.check, size: 22, color: AppTokens.white),
-                      const SizedBox(width: 6),
+                      const Icon(Icons.check, size: 20, color: AppTokens.green),
+                      const SizedBox(width: 4),
                     ],
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: on ? AppTokens.white : AppTokens.ink,
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: on ? AppTokens.green : AppTokens.ink,
+                        ),
                       ),
                     ),
                   ],

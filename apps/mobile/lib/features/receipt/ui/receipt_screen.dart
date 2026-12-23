@@ -128,7 +128,7 @@ class _ReceiptState extends ConsumerState<ReceiptScreen> {
           excludeSemantics: true,
           onTap: _leave,
           child: IconButton(
-            icon: const Icon(Icons.arrow_back, size: 28),
+            icon: const Icon(Icons.chevron_left, size: 36),
             onPressed: _leave,
           ),
         ),
@@ -358,7 +358,8 @@ class _ReceiptState extends ConsumerState<ReceiptScreen> {
                 key: const Key('receipt_discard'),
                 label: l10n.receipt_no,
                 icon: Icons.close,
-                style: BigButtonStyle.danger,
+                style: BigButtonStyle.dangerOutline,
+                stacked: true,
                 height: 72,
                 onPressed: saving
                     ? null
