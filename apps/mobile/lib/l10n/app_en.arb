@@ -1212,7 +1212,7 @@
   "priv_transfer": "Change owner",
   "priv_confirm": "To confirm, type the last 3 digits of your phone number",
   "priv_mismatch": "The last 3 digits do not match",
-  "priv_delete": "Delete",
+  "priv_delete": "Delete my data",
   "priv_note": "Everything is deleted within 30 days. If you change your mind, signing in again keeps it.",
   "priv_failed": "Could not do it. Please try again.",
   "priv_doneTitle": "It will be deleted within 30 days. Signing in again cancels it.",
