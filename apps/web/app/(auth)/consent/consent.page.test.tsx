@@ -39,7 +39,7 @@ describe("consent page", () => {
     await userEvent.click(screen.getByRole("button", { name: "পরিবার তৈরি করুন" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
     expect(calls).toEqual(["consent", "family"]);
-    expect(consentBody).toEqual({ kind: "privacy", version: "2026-01", locale: "bn" });
+    expect(consentBody).toEqual({ kind: "privacy_policy", version: "2026-01", locale: "bn" });
     expect(document.cookie).toContain("ap_fid=f9");
   });
 });

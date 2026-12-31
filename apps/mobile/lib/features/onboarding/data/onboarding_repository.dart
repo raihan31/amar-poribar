@@ -34,7 +34,7 @@ class PolicyDoc {
 abstract class OnboardingRepository {
   Future<PolicyDoc> policy(Locale locale);
 
-  /// `POST /v1/me/consents {kind: "privacy", version, locale}`.
+  /// `POST /v1/me/consents {kind: "privacy_policy", version, locale}`.
   Future<void> acceptConsent(String version, Locale locale);
 
   /// `POST /v1/families`.
