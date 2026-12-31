@@ -91,9 +91,33 @@ Future<Tokens> refreshTokens(
   return tokensFromJson(r, (now ?? DateTime.now)());
 }
 
-Tokens tokensFromJson(Map<String, dynamic> r, DateTime now) => Tokens(
-      access: r['accessToken'] as String,
-      refresh: r['refreshToken'] as String,
-      accessExpiresAt:
-          now.add(Duration(seconds: (r['expiresIn'] as num).toInt())),
+/// Used when the access token carries no readable expiry. A wrong guess is
+/// harmless: a 401 triggers a refresh anyway.
+const _defaultAccessLifetime = Duration(minutes: 15);
+
+/// The API sends no expiry field; the lifetime is read from the access token.
+Tokens tokensFromJson(Map<String, dynamic> r, DateTime now) {
+  final access = r['accessToken'] as String;
+  return Tokens(
+    access: access,
+    refresh: r['refreshToken'] as String,
+    accessExpiresAt: now.add(_jwtLifetime(access) ?? _defaultAccessLifetime),
+  );
+}
+
+/// `exp - iat` of a JWT (not verified), so a wrong device clock does not matter.
+Duration? _jwtLifetime(String token) {
+  final parts = token.split('.');
+  if (parts.length != 3) return null;
+  try {
+    final claims = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
     );
+    if (claims case {'exp': final num exp, 'iat': final num iat}) {
+      return Duration(seconds: (exp - iat).toInt());
+    }
+  } on FormatException {
+    // Not a JWT.
+  }
+  return null;
+}

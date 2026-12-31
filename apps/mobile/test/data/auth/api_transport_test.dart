@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:amar_poribar/data/api/api_exception.dart';
 import 'package:amar_poribar/data/api/api_transport.dart';
+import 'package:amar_poribar/data/api/auth_api.dart';
 import 'package:amar_poribar/data/auth/session_manager.dart';
 import 'package:amar_poribar/data/auth/token_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,5 +77,68 @@ void main() {
       ),
     );
     expect(requests, 2);
+  });
+
+  // The API returns only the two tokens; the lifetime is inside the JWT.
+  String jwt(Map<String, Object> claims) {
+    String part(Object o) =>
+        base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
+    return '${part({'alg': 'HS256'})}.${part(claims)}.sig';
+  }
+
+  // iat is an hour off the device clock on purpose.
+  final iat = now.add(const Duration(hours: 1)).millisecondsSinceEpoch ~/ 1000;
+  final access = jwt({'sub': 'u1', 'iat': iat, 'exp': iat + 600});
+
+  test('verifyOtp signs in from a body with only the two tokens', () async {
+    final store = MemoryTokenStore();
+    final session = SessionManager(
+      store: store,
+      refresh: (_) => throw StateError('no refresh expected'),
+      now: () => now,
+    );
+    final t = ApiTransport(
+      MockClient(
+        (_) async => http.Response(
+          jsonEncode({'accessToken': access, 'refreshToken': 'r1'}),
+          200,
+        ),
+      ),
+      'http://x',
+      session: session,
+    );
+    await AuthApi(t).verifyOtp('017', '111111');
+    final saved = await store.read();
+    expect(session.state, SessionState.signedIn);
+    expect([saved?.access, saved?.refresh], [access, 'r1']);
+    expect(saved?.accessExpiresAt, now.add(const Duration(minutes: 10)));
+  });
+
+  test('refreshTokens reads the lifetime from the new token', () async {
+    final r = await refreshTokens(
+      MockClient(
+        (_) async => http.Response(
+          jsonEncode({'accessToken': access, 'refreshToken': 'r2'}),
+          200,
+        ),
+      ),
+      'http://x',
+      'r1',
+      now: () => now,
+    );
+    expect(r.refresh, 'r2');
+    expect(r.accessExpiresAt, now.add(const Duration(minutes: 10)));
+  });
+
+  test('an unreadable access token falls back to 15 minutes', () {
+    for (final bad in [
+      'tok',
+      'a.b.c',
+      'a.!!.c',
+      jwt({'sub': 'u1'}),
+    ]) {
+      final r = tokensFromJson({'accessToken': bad, 'refreshToken': 'r'}, now);
+      expect(r.accessExpiresAt, now.add(const Duration(minutes: 15)));
+    }
   });
 }
