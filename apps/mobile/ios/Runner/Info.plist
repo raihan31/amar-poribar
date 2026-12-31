@@ -26,6 +26,14 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Amar Poribar uses the camera for receipt photos, video messages and video calls with your family.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Amar Poribar uses the microphone for voice entry, voice and video messages, and calls with your family.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Amar Poribar opens your photos so you can attach a receipt.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Amar Poribar turns your speech into text so you can add expenses by voice.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

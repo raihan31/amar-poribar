@@ -13,7 +13,7 @@ class PrivacyApi {
     await _t.send(
       'POST',
       '/v1/me/consents',
-      body: {'kind': 'privacy', 'version': version, 'locale': locale},
+      body: {'kind': 'privacy_policy', 'version': version, 'locale': locale},
     );
   }
 

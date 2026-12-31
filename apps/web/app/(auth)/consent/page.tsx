@@ -34,7 +34,7 @@ export default function ConsentPage() {
     setError(null);
     try {
       const policy = await fetchPolicy(locale);
-      await api("/v1/me/consents", { body: { kind: "privacy", version: policy.version, locale } });
+      await api("/v1/me/consents", { body: { kind: "privacy_policy", version: policy.version, locale } });
       const family = await api<Family>("/v1/families", { body: { name } });
       writeFid(family.id);
       await qc.invalidateQueries({ queryKey: qk.me() });

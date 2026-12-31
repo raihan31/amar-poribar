@@ -159,6 +159,16 @@ void main() {
     expect(r.url, '/v1/families/f1/subscription/invoices');
   });
 
+  test('PrivacyApi consent uses the kind the API accepts', () async {
+    final r = Recorder(null, status: 204);
+    await PrivacyApi(r.transport()).acceptConsent('2026-11-01', 'bn');
+    expect([r.method, r.url], ['POST', '/v1/me/consents']);
+    expect(
+      r.sent,
+      {'kind': 'privacy_policy', 'version': '2026-11-01', 'locale': 'bn'},
+    );
+  });
+
   test('PrivacyApi export and erasure', () async {
     final r = Recorder({
       'id': 'p1',
